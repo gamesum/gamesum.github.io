@@ -2615,6 +2615,10 @@
       ctlCard('First seen', d.enrolledAt ? new Date(ctlMillis(d.enrolledAt)).toLocaleString() : '.'),
       ctlCard('Home IP / code', [dev.ip, dev.hostname ? String(dev.hostname).replace(/^ag-/, '').toUpperCase() : ''].filter(Boolean).join(' · ')),
       ctlCard('Faults', Array.isArray(dev.faults) && dev.faults.length ? dev.faults.join(' ') : 'none'),
+      // fw 1.8.2+: backtrace of the last crash ("<fw> core<n> <pc> ..."); decode
+      // with addr2line against that release's firmware.elf.
+      ctlCard('Last crash', diag.crash ? String(diag.crash) : 'none recorded'),
+      ctlCard('Out of memory (answered busy)', typeof diag.oomRefusals === 'number' ? String(diag.oomRefusals) : '0'),
       ctlCard('WiFi signal', typeof diag.rssi === 'number' ? diag.rssi + ' dBm' : '.'),
       ctlCard('Clock', diag.clockSynced ? 'set (' + (diag.timezone || '') + ')' : 'NOT set'),
       ctlCard('Up for', typeof diag.uptimeS === 'number' ? Math.round(diag.uptimeS / 3600) + ' h' : '.'),
