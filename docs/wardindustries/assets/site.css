@@ -360,3 +360,11 @@ img,svg{max-width:100%}
 .fig.empty{display:grid;place-items:center;color:var(--steel);font-size:.9rem;font-stretch:90%}
 .fig.photo{background:var(--paper-2)}
 @media (max-width:860px){.tiles .tile .fig{height:calc(100cqw * .75)}}
+
+/* ---------- Desktop screenshots (web app) ---------- */
+.desks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px;padding:28px;background:var(--paper-2)}
+.desks figure{margin:0}
+.desks figure.lead{grid-column:1 / -1}
+.desks img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--rule)}
+.desks figcaption{margin-top:10px;font-size:.9rem;color:var(--steel)}
+@media (max-width:860px){.desks{grid-template-columns:1fr;padding:16px;gap:14px}}

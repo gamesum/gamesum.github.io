@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Porchlight | Ward Industries</title>
-<meta name="description" content="Door-knocking map for the AFTERGLO sales team.">
+<meta name="description" content="Open source field sales and operations app for home service companies: door knocking, CRM, quotes, payments, calls and texts, installs, inventory, and books.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%23D24E0A' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,30 +24,68 @@
   <section class="hero sub">
     <div>
       <h1>Porchlight</h1>
-      <p class="todo lede"><span>To be written</span>Porchlight: what a rep does with it (two sentences).</p>
+      <p class="lede">Porchlight runs a home service company from one app. Reps knock doors and book quotes. Closers send quotes that customers approve and pay online. Crews run the installs, and the office handles calls, texts, scheduling, stock and the books. It is open source and made to run on your own Firebase project, so any small company can use it for its own team.</p>
     </div>
     <dl class="titleblock">
-      <div class="wide"><dt>Part</dt><dd>Porchlight: Door Knocking</dd></div><div class="wide"><dt>Built for</dt><dd>The <a href="../afterglo/">AFTERGLO Lighting</a> sales team</dd></div><div class="wide"><dt>Built with</dt><dd>Flutter, Firebase, Google Maps</dd></div><div class="wide"><dt>Status</dt><dd>Web prototype working, Flutter app in development</dd></div>
+      <div class="wide"><dt>Part</dt><dd>Field sales and operations app</dd></div><div class="wide"><dt>Built for</dt><dd>Home service teams: setters, closers, installers, and the office. First used at <a href="../afterglo/">AFTERGLO Lighting</a>.</dd></div><div class="wide"><dt>Built with</dt><dd>Flutter, Firebase, Cloud Functions, Google Maps, Stripe, Twilio</dd></div><div class="wide"><dt>Status</dt><dd>In daily use. Source release in preparation.</dd></div>
     </dl>
   </section>
 
   <section class="sec">
-    <div class="sec-head"><h2>Screens</h2></div>
-    <div class="shotpair"><figure class="brand"><img src="img/porchlight-logo.png" width="600" height="427" loading="lazy" alt="Porchlight logo"><figcaption>The logo: a navy house shaped like a P, with a lit door and an amber porch light</figcaption></figure><figure class="screen wide"><img src="img/porchlight-proto.jpg" width="1250" height="1838" loading="lazy" alt="Porchlight web prototype screens"><figcaption>The web prototype: map, logging a door, creating a lead, pins by status, contact book, home stats</figcaption></figure></div><div class="screens"><figure class="screen"><img src="img/pl-home.jpg" width="960" height="2142" loading="lazy" alt="Home stats"><figcaption>Home stats</figcaption></figure><figure class="screen"><img src="img/pl-map.jpg" width="960" height="2142" loading="lazy" alt="A knocking session"><figcaption>A knocking session</figcaption></figure><figure class="screen"><img src="img/pl-zone.jpg" width="960" height="2142" loading="lazy" alt="Drawing a zone"><figcaption>Drawing a zone</figcaption></figure><figure class="screen"><img src="img/pl-calendar.jpg" width="960" height="2142" loading="lazy" alt="Calendar"><figcaption>Calendar</figcaption></figure></div><p class="source">The Flutter app, September 2026.</p>
+    <div class="sec-head"><h2>On a phone</h2></div>
+    <div class="screens"><figure class="screen"><img src="img/pl2-home.jpg" width="960" height="2097" loading="lazy" alt="Home screen with the next install and quick actions"><figcaption>Home: what's next, follow-ups due, quick actions</figcaption></figure><figure class="screen"><img src="img/pl2-customer.jpg" width="960" height="2097" loading="lazy" alt="A customer page"><figcaption>A customer: stage, follow-up, call, text, email, history</figcaption></figure><figure class="screen"><img src="img/pl2-calls.jpg" width="960" height="2097" loading="lazy" alt="Call history in the Inbox"><figcaption>Calls: missed, in and out, call back, how it went</figcaption></figure><figure class="screen"><img src="img/pl2-calendar.jpg" width="960" height="2097" loading="lazy" alt="Company calendar"><figcaption>Company calendar: quotes, installs, take-downs</figcaption></figure></div><p class="source">The Android app with made-up demo data, December 2026.</p>
   </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>On the web</h2></div>
+    <div class="desks"><figure class="lead"><img src="img/pl2-desk-pipeline.jpg" width="1600" height="1000" loading="lazy" alt="Pipeline board"><figcaption>Pipeline: drag a card to change its stage. Follow-ups and quote totals show on every card.</figcaption></figure><figure><img src="img/pl2-desk-quote.jpg" width="1600" height="1000" loading="lazy" alt="A quote with two options"><figcaption>A quote with options. The customer picks one and approves it online.</figcaption></figure><figure><img src="img/pl2-desk-quotes.jpg" width="1600" height="1000" loading="lazy" alt="Quotes list"><figcaption>Quotes: waiting, approved, close rate</figcaption></figure><figure><img src="img/pl2-desk-customer.jpg" width="1600" height="1000" loading="lazy" alt="Customer page on the web"><figcaption>A lead with its automatic follow-up running</figcaption></figure><figure><img src="img/pl2-desk-home.jpg" width="1600" height="589" loading="lazy" alt="Dashboard"><figcaption>Dashboard, with the full menu down the side</figcaption></figure></div><p class="source">The same Flutter code in a browser, with made-up demo data.</p>
+  </section>
+
   <section class="sec">
     <div class="sec-head"><h2>Specifications</h2></div>
-    <dl class="spec" style="margin-top:8px"><dt>Replaces</dt><dd>Harvast, which forced full customer info on every door</dd><dt>Who uses it</dt><dd>Setters work the map and log doors. Closers work the appointments and leads the setters create.</dd><dt>Sessions</dt><dd>Start a door-knocking session before pins can drop, so panning the map never logs a house by accident</dd><dt>Results</dt><dd>One tap per door: not home, not interested, conversation, call back, interested, no soliciting</dd><dt>Leads</dt><dd>Convert a pin to a lead and book a published calendar slot</dd><dt>Texts</dt><dd>One-tap customer texts: the setter's confirmation and the closer's on my way</dd><dt>Home</dt><dd>Today, 3-day, week, month, year, and all-time stats, lead generation bars, coming up, and CSV export</dd><dt>Shifts</dt><dd>Time on the clock, doors per hour, and doors per appointment</dd><dt>Zones</dt><dd>Draw a zone on the map by its corners</dd><dt>Calendar</dt><dd>Managers set and publish hours day by day. Setters book the open slots.</dd><dt>Backend</dt><dd>Firebase: email, Google, and Apple sign-in, Firestore, Storage, push notifications, Crashlytics, Cloud Functions</dd><dt>Maps</dt><dd>Google Maps</dd></dl>
+    <dl class="spec" style="margin-top:8px"><dt>Door knocking</dt><dd>Start a session, then one tap per door: not home, not interested, conversation, call back, interested, no soliciting. Draw zones, see pins by result, and turn a yes into a lead with a booked quote.</dd><dt>CRM</dt><dd>Customers, a drag-and-drop pipeline, follow-ups with due times, tasks, tags, notes, photos, and a full history of every call, text, email and stage change</dd><dt>Quotes</dt><dd>Price list, several options per quote, add-ons, discounts and deposits. The customer opens a link, picks an option, and approves it.</dd><dt>Agreements</dt><dd>The installation agreement goes out for e-signature with the first deposit</dd><dt>Invoices and payments</dt><dd>Deposit, balance and seasonal invoices, paid by card or bank transfer through Stripe. Cash and checks are logged by hand.</dd><dt>Inbox</dt><dd>Two-way texts from the company number, one-to-one emails, and every call in or out, grouped by customer</dd><dt>Calls</dt><dd>Call from the browser with the company caller ID. Missed calls become follow-ups, and each call gets an outcome: talked, voicemail, call back, booked, not interested, wrong number.</dd><dt>Automations</dt><dd>Lead follow-up series, appointment and on-our-way texts, quote follow-ups, invoice reminders, review requests. A catalog shows what sends, when, and why something was held back.</dd><dt>Texting rules</dt><dd>Texts only to numbers with a written opt-in, STOP honored per number, business hours only, no marketing by text, and a log of every blocked message</dd><dt>Calendar</dt><dd>One company calendar for quote appointments, installs and take-downs, with month, week, day and list views</dd><dt>Installs</dt><dd>Schedule a crew, send on-our-way, start and finish the job, log photos and materials, and hand off from sales to install</dd><dt>Inventory</dt><dd>Stock in the shop and on each truck, with materials logged against jobs</dd><dt>Team</dt><dd>Roles for owner, manager, closer, setter, installer, bookkeeper and marketing. Time clock, team chat, and training courses with video lessons.</dd><dt>Books</dt><dd>Simple bookkeeping, cash on hand, and reports</dd><dt>Assistant</dt><dd>An AI assistant on every screen answers questions about the business</dd><dt>Runs on</dt><dd>Android, iPhone and the web, from one Flutter codebase</dd></dl>
   </section>
+
   <section class="sec">
-    <div class="sec-head"><h2>How it got built</h2></div>
-    <p class="todo"><span>To be written</span>Why the team needed Porchlight and how it's used on a knocking day.</p>
+    <div class="sec-head"><h2>Run it yourself</h2></div>
+    <dl class="spec" style="margin-top:8px"><dt>Backend</dt><dd>Your own Firebase project: Authentication, Firestore, Storage, Cloud Functions, and push notifications</dd><dt>Companies</dt><dd>Each company is its own organization. People join with a code or an invite and get a role.</dd><dt>Payments</dt><dd>Your Stripe account</dd><dt>Calls and texts</dt><dd>Your Twilio number, connected from the app</dd><dt>Maps</dt><dd>Your Google Maps key</dd><dt>Security</dt><dd>Firestore rules give each role only what it needs, and an emulator test suite covers them. Payments, texts and agreements run only on the server.</dd><dt>Bring in data</dt><dd>CSV import for customers</dd><dt>Source</dt><dd>Release in preparation</dd></dl>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Revision history</h2></div>
+    <ol class="revs">
+      <li>
+        <span class="tri" aria-label="Revision A">A</span>
+        <div><h3>Web prototype</h3></div>
+        <p>A door-knocking map to replace Harvast, which asked for full customer details at every door.</p>
+      </li>
+      <li>
+        <span class="tri" aria-label="Revision B">B</span>
+        <div><h3>Flutter app</h3></div>
+        <p>Knocking sessions, zones, a published booking calendar, and home stats per rep.</p>
+      </li>
+      <li>
+        <span class="tri" aria-label="Revision C">C</span>
+        <div><h3>CRM and money</h3></div>
+        <p>Customers, pipeline, quotes with options, e-signed agreements, invoices, and online payments.</p>
+      </li>
+      <li>
+        <span class="tri" aria-label="Revision D">D</span>
+        <div><h3>Operations</h3></div>
+        <p>Installs and crews, inventory, time clock, training, and the books.</p>
+      </li>
+      <li>
+        <span class="tri" aria-label="Revision E">E</span>
+        <div><h3>Conversations</h3></div>
+        <p>Two-way texts, email, and calls in one Inbox, with automations held to strict texting rules.</p>
+      </li>
+    </ol>
+    <div class="shotpair"><figure class="brand"><img src="img/porchlight-logo.png" width="600" height="427" loading="lazy" alt="Porchlight logo"><figcaption>The logo: a navy house shaped like a P, with a lit door and an amber porch light</figcaption></figure><figure class="screen wide"><img src="img/porchlight-proto.jpg" width="1250" height="1838" loading="lazy" alt="Porchlight web prototype screens"><figcaption>Revision A, the web prototype: map, logging a door, creating a lead, pins by status, contact book, home stats</figcaption></figure></div><div class="screens"><figure class="screen"><img src="img/pl-home.jpg" width="960" height="2142" loading="lazy" alt="Home stats"><figcaption>Home stats</figcaption></figure><figure class="screen"><img src="img/pl-map.jpg" width="960" height="2142" loading="lazy" alt="A knocking session"><figcaption>A knocking session</figcaption></figure><figure class="screen"><img src="img/pl-zone.jpg" width="960" height="2142" loading="lazy" alt="Drawing a zone"><figcaption>Drawing a zone</figcaption></figure><figure class="screen"><img src="img/pl-calendar.jpg" width="960" height="2142" loading="lazy" alt="Calendar"><figcaption>Calendar</figcaption></figure></div><p class="source">Revision B, the first Flutter app, September 2026.</p>
   </section>
 
   <nav class="pager" aria-label="Pages">
     <a href="../thimble/"><small>Item 11</small><strong>Thimble</strong></a>
     <a class="up" href="../"><small>Up to</small><strong>Index</strong></a>
-    <a class="next" href="../tabletop-treads/"><small>Item 13</small><strong>Tabletop Treads</strong></a>
   </nav>
   <footer class="colophon">
     <span>Ward Industries, South Jordan, Utah</span>
