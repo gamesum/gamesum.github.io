@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>.aglo show format | Ward Industries</title>
+<meta name="description" content="A light show file that adapts to whatever props a house has. In progress.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%23D24E0A' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="sheet" aria-hidden="true"></div>
+
+<div class="page">
+  <header class="masthead">
+    <a class="mark" href="../">Ward Industries</a>
+    <nav aria-label="Site"><a href="../#parts">Projects</a><a href="../#about">About</a></nav>
+  </header>
+  <p class="crumbs"><a href="../">Index</a> / <a href="./">AFTERGLO</a> / Item 1.6</p>
+
+  <section class="hero sub">
+    <div>
+      <h1>.aglo<br>show format</h1>
+      <p class="lede">Music light shows that play on any house. Write a show once, and it adapts to the props each customer actually has.</p>
+    </div>
+    <dl class="titleblock">
+      <div class="wide"><dt>Part</dt><dd>Portable show file and compiler</dd></div>
+      <div><dt>Authoring</dt><dd>xLights</dd></div>
+      <div><dt>Transport</dt><dd>DDP</dd></div>
+      <div class="wide"><dt>Status</dt><dd>In progress, not finished. Design stage, no release.</dd></div>
+    </dl>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>The problem</h2></div>
+    <dl class="spec" style="margin-top:8px">
+      <dt>Today</dt><dd>An xLights show is built for one house's exact props and channels</dd>
+      <dt>Goal</dt><dd>Share a show with any customer and have it fit their setup automatically</dd>
+    </dl>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>How it works</h2></div>
+    <dl class="spec" style="margin-top:8px">
+      <dt>Author</dt><dd>Build the show in xLights</dd>
+      <dt>File</dt><dd><code>.aglo</code>, built in five layers so a sequence can move between different prop setups</dd>
+      <dt>Discover</dt><dd>Each controller announces its prop type</dd>
+      <dt>Map</dt><dd>Channels are assigned automatically over DDP</dd>
+      <dt>Play</dt><dd>Adapt and play on the app, the controller, or a Raspberry Pi</dd>
+    </dl>
+    <p class="todo"><span>To be written</span>Name the five layers, one line each.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Roadmap</h2></div>
+    <ol class="revs">
+      <li>
+        <span class="tri" aria-label="Step 1">1</span>
+        <div><h3>By hand</h3><span class="when">Near term</span></div>
+        <p>Shows compiled on a computer for each house, until the pro controllers exist.</p>
+      </li>
+      <li>
+        <span class="tri" aria-label="Step 2">2</span>
+        <div><h3>Show store</h3><span class="when">Long term</span></div>
+        <p>The customer picks a show, Firebase compiles it for their setup, and they send it to their controller. Same idea as slicing a print in the cloud and sending it to the printer.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Ties to</h2></div>
+    <dl class="spec" style="margin-top:8px">
+      <dt>Controller</dt><dd><a href="controller.html">AFTERGLO controller</a> (item 1.1), and the planned pro tier with show storage</dd>
+      <dt>App</dt><dd><a href="app.html">AFTERGLO app</a> (item 1.2): picking and sending shows</dd>
+      <dt>Player</dt><dd><a href="shows.html">Show system</a> (item 1.5): the Raspberry Pi show player</dd>
+    </dl>
+  </section>
+
+  <nav class="pager" aria-label="Pages">
+    <a href="shows.html"><small>Item 1.5</small><strong>Show system</strong></a>
+    <a class="up" href="./"><small>Up to</small><strong>AFTERGLO Lighting</strong></a>
+  </nav>
+  <footer class="colophon">
+    <span>Ward Industries, South Jordan, Utah</span>
+    <span>Drawn and built by Shane Ward</span>
+  </footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

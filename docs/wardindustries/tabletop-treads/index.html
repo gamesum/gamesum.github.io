@@ -24,7 +24,7 @@
   <section class="hero sub">
     <div>
       <h1>Tabletop<br>Treads</h1>
-      <p class="lede">Wind-up toy tanks fight across a kitchen table, with building-brick walls, coin stacks for cover, and corks and marbles for ammo. Play it solo, with a friend on the couch, or online against anyone.</p>
+      <p class="lede">Wind-up toy tanks fight across a kitchen table: brick walls, coin-stack cover, cork and marble ammo. Solo, couch co-op, or online.</p>
     </div>
     <dl class="titleblock">
       <div class="wide"><dt>Part</dt><dd>Tank battle game</dd></div><div><dt>Built with</dt><dd>Godot 4, GDScript</dd></div><div><dt>Runs on</dt><dd>Windows, the browser</dd></div><div class="wide"><dt>Status</dt><dd>Playable, online server live</dd></div>
@@ -35,12 +35,12 @@
     <div class="sec-head"><h2>The game</h2></div>
     <figure class="feature full"><img src="img/title.jpg" width="1600" height="675" loading="lazy" alt="Tabletop Treads title screen over a brick arena on a wooden table"></figure>
     <div class="photos concept pairs"><figure><img src="img/mission.jpg" loading="lazy" alt="Campaign mission: player tanks against toy enemy tanks"><figcaption>Campaign: shots bank off the bricks</figcaption></figure><figure><img src="img/mission-late.jpg" loading="lazy" alt="Two-player campaign mission on a picnic tablecloth"><figcaption>Two players on one screen, a different table</figcaption></figure><figure><img src="img/ctf.jpg" loading="lazy" alt="Online capture the flag match with eight tanks"><figcaption>Online capture the flag, eight tanks</figcaption></figure><figure><img src="img/garage.jpg" loading="lazy" alt="The garage, with a tank on a turntable"><figcaption>The garage: Buttons buy paint, flags, trails</figcaption></figure></div>
-    <p class="source">Every screenshot is from the game itself. All models, textures, and sounds are generated in code. There is no AI art and there are no bought assets.</p>
+    <p class="source">Screenshots from the game. Models, textures, and sounds are made in code: no AI art, no bought assets.</p>
   </section>
 
   <section class="sec">
     <div class="sec-head"><h2>Specifications</h2></div>
-    <dl class="spec" style="margin-top:8px"><dt>Play</dt><dd><a href="https://treads.thewarden.site">treads.thewarden.site</a> in the browser, or the Windows build on <a href="https://ward-industries.itch.io">itch.io</a></dd><dt>Campaign</dt><dd>20 missions, solo or two players on one screen, with one-hit rules and a growing enemy roster</dd><dt>Online</dt><dd>Free-for-all, team battle, capture the flag, and online co-op through the campaign. Optional fog of war, and bots fill empty seats.</dd><dt>Tanks</dt><dd>7 turrets: Cork Cannon, Pea Shooter, Slingshot, Hair Dryer, Rubber Band Sniper, Marble Mortar, Glue Gun. 3 hulls: Skate, Brick, Anvil. Every part is open to everyone, so matches stay fair.</dd><dt>Progression</dt><dd>Matches and missions pay out Buttons, which buy cosmetics only: paint, patterns, treads, wind-up keys, flags, trails, and destruction effects</dd><dt>Bots</dt><dd>Plan ricochet shots, dodge incoming fire, step around mines, heal teammates, and play flag roles</dd><dt>Server</dt><dd>A headless Godot build in Docker on a home server. Desktop players connect over UDP and browser players over WebSocket, and both land in the same rooms.</dd><dt>Browser</dt><dd>Same game, exported to WebAssembly, served behind a Cloudflare Tunnel</dd><dt>Updates</dt><dd>The desktop build updates itself in chunks over the game connection. No separate download server.</dd><dt>Testing</dt><dd>Headless runs where bots play every mission and full online matches. That is how balance changes get checked before they ship.</dd></dl>
+    <dl class="spec" style="margin-top:8px"><dt>Play</dt><dd><a href="https://treads.thewarden.site">treads.thewarden.site</a> in the browser, or the Windows build on <a href="https://ward-industries.itch.io">itch.io</a></dd><dt>Campaign</dt><dd>20 missions, solo or two players on one screen</dd><dt>Online</dt><dd>Free-for-all, teams, capture the flag, and campaign co-op. Bots fill empty seats.</dd><dt>Tanks</dt><dd><ul class="ticks"><li>7 turrets, from Cork Cannon to Glue Gun</li><li>3 hulls: Skate, Brick, Anvil</li><li>Every part open to everyone, so matches stay fair</li></ul></dd><dt>Progression</dt><dd>Buttons earned in play buy cosmetics only</dd><dt>Bots</dt><dd>Bank shots, dodge fire, avoid mines, heal teammates</dd><dt>Server</dt><dd>Headless Godot in Docker on the <a href="../home-server/">home server</a>. Desktop and browser players share rooms.</dd><dt>Browser</dt><dd>Same game in WebAssembly, behind a Cloudflare Tunnel</dd><dt>Updates</dt><dd>The desktop build updates itself over the game connection</dd><dt>Testing</dt><dd>Bots play every mission and full matches headless before balance changes ship</dd></dl>
   </section>
 
   <section class="sec">
@@ -51,6 +51,7 @@
   <nav class="pager" aria-label="Pages">
     <a href="../porchlight/"><small>Item 12</small><strong>Porchlight</strong></a>
     <a class="up" href="../"><small>Up to</small><strong>Index</strong></a>
+    <a class="next" href="../home-server/"><small>Item 14</small><strong>Home server</strong></a>
   </nav>
   <footer class="colophon">
     <span>Ward Industries, South Jordan, Utah</span>

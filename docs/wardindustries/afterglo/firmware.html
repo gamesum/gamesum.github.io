@@ -33,35 +33,35 @@
 
   <section class="sec">
     <div class="sec-head"><h2>Specifications</h2></div>
-    <dl class="spec" style="margin-top:8px"><dt>Installer</dt><dd>ESP Web Tools v10 and the Web Serial API</dd><dt>Install</dt><dd>Flash from Chrome or Edge over a USB-C cable. No software to install, no drivers.</dd><dt>Updates</dt><dd>The WLED fork has OTA disabled by design. The new firmware takes updates over WiFi, offered through the app from a hosted manifest. Each image is pinned by SHA-256 and names the oldest app build it needs. Rolling back is one line in the manifest.</dd><dt>Current</dt><dd>Roofline 1.8.3, released December 1, 2026</dd><dt>Remote support</dt><dd>Opt-in check-in to an admin panel: signal, memory, uptime, run hours, last crash with backtrace, and support commands such as restart, flash to identify, and reset WiFi. WiFi passwords and location are stripped from every check-in.</dd><dt>Fault codes</dt><dd>E01 to E10, shown in the app and the admin panel</dd><dt>Power safety</dt><dd>Soft start, a power-supply budget, relay re-assert, and an 80% output cap across the fleet</dd><dt>Tests</dt><dd>124 native tests, plus a bench OTA test before releases</dd><dt>Live installer</dt><dd><a href="https://afterglolighting.org/firmware.html">afterglolighting.org/firmware</a></dd></dl><div class="photos"><figure><img src="img/installer-2026-12.jpg" loading="lazy" alt="The installer on afterglolighting.org, serving roofline 1.8.3"><figcaption>The installer on afterglolighting.org, serving 1.8.3 from the same manifest as the app. December 2026.</figcaption></figure><figure><img src="img/installer.jpg" loading="lazy" alt="The installer on afterglolighting.org, September 2026"><figcaption>The same page, September 2026</figcaption></figure></div>
+    <dl class="spec" style="margin-top:8px"><dt>Installer</dt><dd>ESP Web Tools v10 and the Web Serial API</dd><dt>Install</dt><dd>From Chrome or Edge over USB-C. No software, no drivers.</dd><dt>Updates</dt><dd><ul class="ticks"><li>Over WiFi, offered by the app from a hosted manifest</li><li>Each image pinned by SHA-256 and tied to a minimum app build</li><li>Rollback is one line in the manifest</li><li>The old WLED fork had updates off by design</li></ul></dd><dt>Current</dt><dd>Roofline 1.8.3, released December 1, 2026</dd><dt>Remote support</dt><dd><ul class="ticks"><li>Opt-in check-in to an admin panel</li><li>Signal, memory, uptime, run hours, last crash with backtrace</li><li>Support can restart, flash to identify, or reset WiFi</li><li>WiFi passwords and location are never sent</li></ul></dd><dt>Fault codes</dt><dd>E01 to E10, shown in the app and the admin panel</dd><dt>Power safety</dt><dd>Soft start, power-supply budget, relay re-assert, 80% output cap</dd><dt>Tests</dt><dd>124 native tests, plus a bench OTA test before releases</dd><dt>Live installer</dt><dd><a href="https://afterglolighting.org/firmware.html">afterglolighting.org/firmware</a></dd></dl><div class="photos"><figure><img src="img/installer-2026-12.jpg" loading="lazy" alt="The installer on afterglolighting.org, serving roofline 1.8.3"><figcaption>The installer, serving 1.8.3 from the app's manifest. December 2026.</figcaption></figure><figure><img src="img/installer.jpg" loading="lazy" alt="The installer on afterglolighting.org, September 2026"><figcaption>The same page, September 2026</figcaption></figure></div>
   </section>
   <section class="sec">
-    <div class="sec-head"><h2>Release log</h2><p>Second-generation roofline firmware, released through a public GitHub releases repo.</p></div>
+    <div class="sec-head"><h2>Release log</h2><p>Second-generation roofline firmware, published on GitHub.</p></div>
     <ol class="revs">
       <li>
         <span class="balloon">1.8</span>
         <div><h3>Field hardening</h3><span class="when">1.8.0 to 1.8.3, November 20 to December 1, 2026</span></div>
-        <p>Pause a moving look, and safeguards so an update can never change the strip type. 1.8.1 fixed random flashes on moving looks seen since 1.4.0: bench testing proved frame tearing in the newer LED driver, so it went back to the driver 1.3.1 used. 1.8.2 answers "busy" when memory runs short instead of crashing, and reports any crash's backtrace. 1.8.3 protects the first pixel: no data goes into the strip while its power is off or still coming up.</p>
+        <ul class="ticks"><li>Pause a moving look; updates can't change the strip type</li><li>1.8.1: fixed random flashes on moving looks. Bench tests proved frame tearing in the newer LED driver, so it went back to the old one.</li><li>1.8.2: answers "busy" on low memory instead of crashing, and reports crash backtraces</li><li>1.8.3: no data into the strip while its power is off or coming up</li></ul>
       </li>
       <li>
         <span class="balloon">1.7</span>
         <div><h3>Exact whites, section timers</h3><span class="when">November 16, 2026</span></div>
-        <p>Chase edges and twinkle fades take their white from the white LED. Includes 1.6.0: a timer per section, remote WiFi readout and reset for support, and a run-hours odometer with a backup copy. Bench OTA from 1.5.0 kept every setting.</p>
+        <ul class="ticks"><li>Chase edges and twinkle fades use the white LED for white</li><li>From 1.6.0: a timer per section, remote WiFi readout and reset, backed-up run-hours odometer</li><li>Bench update from 1.5.0 kept every setting</li></ul>
       </li>
       <li>
         <span class="balloon">1.4</span>
         <div><h3>Remote support</h3><span class="when">1.4.0 and 1.5.0, November 11, 2026</span></div>
-        <p>Moved to Arduino core 3 and ESP-IDF 5.3 so DIRECT connect works with Android 17. Added the remote support check-in, a look per section, a setup sign-in page, and sections that play backwards.</p>
+        <ul class="ticks"><li>Arduino core 3 and ESP-IDF 5.3, so DIRECT connect works on Android 17</li><li>Remote support check-in</li><li>A look per section, reversed sections, setup sign-in page</li></ul>
       </li>
       <li>
         <span class="balloon">1.3</span>
         <div><h3>Sections and power safety</h3><span class="when">November 7, 2026</span></div>
-        <p>Named sections and reversed runs, exact whites on RGBW strips, fault codes E01 to E10, soft start, a power-supply budget, and an 80% output cap.</p>
+        <ul class="ticks"><li>Named sections and reversed runs</li><li>Exact whites on RGBW strips</li><li>Fault codes E01 to E10</li><li>Soft start, power budget, 80% output cap</li></ul>
       </li>
       <li>
         <span class="balloon">1.1</span>
         <div><h3>Timers v2</h3><span class="when">October 27, 2026</span></div>
-        <p>Sunset and sunrise timers with offsets, a look per timer with a fade, seasonal dates, pause, catch-up of missed on and off edges across reboots and WiFi drops, and the run-hours odometer.</p>
+        <ul class="ticks"><li>Sunset and sunrise timers with offsets</li><li>A look per timer, with a fade</li><li>Seasonal dates and pause</li><li>Catches up missed on and off times after reboots and WiFi drops</li><li>Run-hours odometer</li></ul>
       </li>
     </ol>
   </section>
@@ -71,17 +71,17 @@
       <li>
         <span class="tri" aria-label="Revision A">A</span>
         <div><h3>WLED fork</h3></div>
-        <p>Rebranded WLED with OTA disabled. The scheduler was rewritten after a customer's lights wouldn't turn off: now simple on and off edges with a catch-up window, and the clock keeps itself synced over NTP without the app open.</p>
+        <p>Rebranded WLED, updates off. The scheduler was rewritten after a customer's lights wouldn't turn off.</p>
       </li>
       <li>
         <span class="tri" aria-label="Revision B">B</span>
         <div><h3>Arch controller</h3></div>
-        <p>Separate firmware for light arches on a WT32-ETH01: three zones with segments, 60+ presets, sunrise and sunset timers, and DDP for xLights and Falcon Player.</p>
+        <p>Separate firmware for light arches on a WT32-ETH01: three zones, 60+ presets, sun timers, DDP for xLights.</p>
       </li>
       <li>
         <span class="tri" aria-label="Revision C">C</span>
         <div><h3>New firmware</h3></div>
-        <p>Written alongside the Flutter app. A versioned /api/v1, effects that run on the controller, the same 30 presets as the app, and 11 hardware-free tests.</p>
+        <p>Written with the Flutter app: a versioned API, effects on the controller, the app's presets.</p>
       </li>
     </ol><div class="photos"><figure><img src="img/arch-bench.jpg" loading="lazy" alt="Arch development on the bench"><figcaption>Arch development on the bench</figcaption></figure><figure><img src="img/arch-yard.jpg" loading="lazy" alt="Arches in the yard"><figcaption>Arches in the yard</figcaption></figure></div>
   </section>

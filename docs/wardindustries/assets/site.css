@@ -368,3 +368,17 @@ img,svg{max-width:100%}
 .desks img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--rule)}
 .desks figcaption{margin-top:10px;font-size:.9rem;color:var(--steel)}
 @media (max-width:860px){.desks{grid-template-columns:1fr;padding:16px;gap:14px}}
+
+/* ---------- Readability (Rev B): short lines, dash lists, quieter placeholders ---------- */
+.spec dd{max-width:62ch;line-height:1.5}
+.ticks{list-style:none;margin:0;padding:0}
+.ticks li{position:relative;padding-left:18px}
+.ticks li + li{margin-top:4px}
+.ticks li::before{content:"";position:absolute;left:0;top:.78em;width:9px;height:1.5px;background:var(--steel)}
+.revs .ticks{max-width:60ch}
+.spec-group{margin:36px 0 0;font-stretch:85%;font-weight:650;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:var(--steel)}
+.spec-group + .spec{border-top:1.5px solid var(--ink)}
+.todo{font-size:.9rem;padding:8px 12px}
+.todo.lede{font-size:.95rem;max-width:44ch}
+@media (max-width:860px){.revs li > .ticks{grid-column:2}}
+.revs .ticks li{display:block;padding:0 0 0 18px;border:0;gap:0}

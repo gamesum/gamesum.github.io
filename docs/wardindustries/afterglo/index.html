@@ -24,7 +24,7 @@
   <section class="hero sub">
     <div>
       <h1>AFTERGLO<br>Lighting</h1>
-      <p class="lede">Permanent roofline lighting for homes in the Salt Lake Valley. It started as a rebranded open-source app and grew into its own controller board, firmware, and software, plus the tools the sales team uses to sell it.</p>
+      <p class="lede">Permanent roofline lighting in the Salt Lake Valley. It started as a rebranded open-source app and grew into its own board, firmware, app, and sales tools.</p>
     </div>
     <dl class="titleblock">
       <div class="wide"><dt>Company</dt><dd>Ward Legacy Group LLC, doing business as AFTERGLO Lighting Co.</dd></div>
@@ -37,7 +37,7 @@
   <section class="sec">
     <div class="sec-head">
       <h2>Installed system</h2>
-      <p>What goes on the house. The pieces below are what Shane built to run it and sell it.</p>
+      <p>What goes on the house.</p>
     </div>
     <dl class="spec">
       <dt>Lights</dt><dd>12V and 24V RGB and RGBWW puck LEDs in powder-coated aluminum track</dd>
@@ -72,7 +72,7 @@
   <section class="sec">
     <div class="sec-head">
       <h2>Sub-assemblies</h2>
-      <p>Each piece of the AFTERGLO system, from the board on the wall to the map in the sales rep's pocket.</p>
+      <p>Each piece, from the board on the wall to the app on the customer's phone.</p>
     </div>
     <table class="plist">
       <thead><tr><th>Item</th><th>Name</th><th>What it is</th><th>Built with</th><th>Status</th></tr></thead>
@@ -80,44 +80,44 @@
         <tr class="linked">
           <td class="c-item"><span class="balloon">1.1</span></td>
           <td class="c-name"><a class="name" href="controller.html">Controller</a></td>
-          <td class="desc">The board that runs each install. Wired Ethernet first, four RGBW outputs, RS485, and a status screen.</td>
+          <td class="desc">Runs each install: wired Ethernet, four RGBW outputs, RS485, a status screen.</td>
           <td class="built">ESP32-S3, KiCad 9</td>
           <td><span class="status">Prototype</span></td>
         </tr>
         <tr class="linked">
           <td class="c-item"><span class="balloon">1.2</span></td>
           <td class="c-name"><a class="name" href="app.html">AFTERGLO app</a></td>
-          <td class="desc">One app for iPhone and Android: presets, a pattern builder, schedules, and presets written by AI from a description.</td>
+          <td class="desc">Presets, a pattern builder, timers, and AI-written looks. iPhone and Android.</td>
           <td class="built">Flutter, Firebase, Claude API</td>
           <td><span class="status live">On the App Store and Google Play</span></td>
         </tr>
         <tr class="linked">
           <td class="c-item"><span class="balloon">1.3</span></td>
           <td class="c-name"><a class="name" href="firmware.html">Firmware and web installer</a></td>
-          <td class="desc">Started as a locked-down fork of WLED, now its own firmware: updates over WiFi from the app, remote support, and a browser installer.</td>
+          <td class="desc">WLED fork turned own firmware. Updates over WiFi, remote support, browser installer.</td>
           <td class="built">WLED fork, then own firmware; ESP Web Tools</td>
           <td><span class="status live">In service, 1.8.3</span></td>
         </tr>
         <tr class="linked">
           <td class="c-item"><span class="balloon">1.4</span></td>
           <td class="c-name"><a class="name" href="visualizer.html">House visualizer</a></td>
-          <td class="desc">Upload a photo of your house, place lights along the roofline, and see it lit before you buy.</td>
+          <td class="desc">Try lights on a photo of your own house before buying.</td>
           <td class="built">HTML canvas, JavaScript</td>
           <td><span class="status live">Built</span></td>
         </tr>
         <tr class="linked">
           <td class="c-item"><span class="balloon">1.5</span></td>
-          <td class="c-name"><a class="name" href="direct-mail.html">Direct mail engine</a></td>
-          <td class="desc">Draw a box on a map, and every eligible house in it gets a postcard showing lights on their own home.</td>
-          <td class="built">Street-level imagery, AI rendering, print-and-mail API</td>
-          <td><span class="status">In design</span></td>
+          <td class="c-name"><a class="name" href="shows.html">Show system</a></td>
+          <td class="desc">Scheduled shows with no PC, controllers kept in sync, music to car radios out front.</td>
+          <td class="built">Raspberry Pi 4, Falcon Player, DDP and E1.31, FM transmitter</td>
+          <td><span class="status">Working prototype</span></td>
         </tr>
         <tr class="linked">
           <td class="c-item"><span class="balloon">1.6</span></td>
-          <td class="c-name"><a class="name" href="shows.html">Show system</a></td>
-          <td class="desc">Plays scheduled light shows with no PC attached, keeps several controllers in sync, and sends the music to car radios parked out front.</td>
-          <td class="built">Raspberry Pi 4, Falcon Player, DDP and E1.31, FM transmitter</td>
-          <td><span class="status">Working prototype</span></td>
+          <td class="c-name"><a class="name" href="aglo.html">.aglo show format</a></td>
+          <td class="desc">One show file that adapts to whatever props a house has.</td>
+          <td class="built">xLights, DDP, Firebase</td>
+          <td><span class="status">In progress, not finished</span></td>
         </tr>
       </tbody>
     </table>
@@ -126,16 +126,16 @@
   <section class="sec">
     <div class="sec-head">
       <h2>Latest releases</h2>
-      <p>What shipped in October, November, and December 2026. Details on the <a href="app.html">app</a> and <a href="firmware.html">firmware</a> pages.</p>
+      <p>October to December 2026. More on the <a href="app.html">app</a> and <a href="firmware.html">firmware</a> pages.</p>
     </div>
     <div class="screens"><figure class="screen"><img src="img/app5-home.jpg" width="600" height="1298" loading="lazy" alt="App home screen"><figcaption>Home</figcaption></figure><figure class="screen"><img src="img/app5-presets.jpg" width="600" height="1298" loading="lazy" alt="App presets screen"><figcaption>Presets</figcaption></figure><figure class="screen"><img src="img/app5-timers.jpg" width="600" height="1298" loading="lazy" alt="App timers screen"><figcaption>Timers</figcaption></figure><figure class="screen"><img src="img/app5-setup.jpg" width="600" height="1298" loading="lazy" alt="App setup screen"><figcaption>Setup</figcaption></figure></div><p class="source">App 5.4 in test mode, December 2026.</p>
     <dl class="spec">
-      <dt>Firmware 1.8.3</dt><dd>December 1. Fixes the random flashes on moving looks, survives low memory instead of crashing, reports crash backtraces, and protects the first pixel at power-up.</dd>
-      <dt>Remote support</dt><dd>November 11. Controllers check in to an admin panel with signal, uptime, memory, run hours, and crashes, so support can see the problem before anyone drives out.</dd>
-      <dt>Sections</dt><dd>November. Named sections of the roofline, each with its own look and timer, and sections that run backwards.</dd>
-      <dt>Approved colors</dt><dd>November. A picker built from LED-tested colors, with every preset snapped to it, so what's on the phone is what's on the roof.</dd>
-      <dt>Timers v2</dt><dd>October 27. Sunset and sunrise timers, a look per timer, seasonal dates, and a run-hours odometer that serves as the warranty record.</dd>
-      <dt>App 5.4</dt><dd>In testing. Setup and reconnect rebuilt, and DIRECT connect on iPhone.</dd>
+      <dt>Firmware 1.8.3</dt><dd>December 1. Fixes random flashes, survives low memory, reports crashes.</dd>
+      <dt>Remote support</dt><dd>November 11. Controllers report their health to an admin panel, so support sees the problem before driving out.</dd>
+      <dt>Sections</dt><dd>November. Named roofline sections, each with its own look and timer.</dd>
+      <dt>Approved colors</dt><dd>November. LED-tested colors only, so the phone matches the roof.</dd>
+      <dt>Timers v2</dt><dd>October 27. Sunset and sunrise timers, seasonal dates, and a run-hours warranty record.</dd>
+      <dt>App 5.4</dt><dd>In testing. Rebuilt setup and reconnect, and DIRECT connect on iPhone.</dd>
     </dl>
   </section>
 
@@ -148,17 +148,17 @@
       <li>
         <span class="tri" aria-label="Revision A">A</span>
         <div><h3>Ridgeline Lighting</h3></div>
-        <p>Forked the open-source WLED Android app and rebuilt its look from the ground up, with a new name, icon, and mountain-dusk color scheme. Gave it its own package name and signed a release build for the Play Store.</p>
+        <p>Forked the open-source WLED Android app. New name, icon, and colors, signed for the Play Store.</p>
       </li>
       <li>
         <span class="tri" aria-label="Revision B">B</span>
         <div><h3>Mesa Lighting</h3></div>
-        <p>First website and the house visualizer, a lead magnet that lets homeowners try lights on a photo of their own house.</p>
+        <p>First website, and the house visualizer.</p>
       </li>
       <li>
         <span class="tri" aria-label="Revision C">C</span>
         <div><h3>AFTERGLO Lighting Co.</h3></div>
-        <p>Custom controller board, a single Flutter app replacing two native ones, a browser-based firmware installer, and the sales tools: <a href="../porchlight/">Porchlight</a> and the direct mail engine.</p>
+        <p>Custom controller board, one Flutter app replacing two native ones, a browser firmware installer, and <a href="../porchlight/">Porchlight</a> for sales.</p>
       </li>
     </ol>
   </section>
