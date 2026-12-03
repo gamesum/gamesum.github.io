@@ -33,7 +33,37 @@
 
   <section class="sec">
     <div class="sec-head"><h2>Specifications</h2></div>
-    <dl class="spec" style="margin-top:8px"><dt>Installer</dt><dd>ESP Web Tools v10 and the Web Serial API</dd><dt>Install</dt><dd>Flash from Chrome or Edge over a USB-C cable. No software to install, no drivers.</dd><dt>Updates</dt><dd>The WLED fork has OTA disabled by design. The new firmware takes updates offered through the app, from a hosted manifest.</dd><dt>Live installer</dt><dd><a href="https://afterglolighting.org/firmware.html">afterglolighting.org/firmware</a></dd></dl><div class="photos"><figure><img src="img/installer.jpg" loading="lazy" alt="The installer on afterglolighting.org"><figcaption>The installer on afterglolighting.org</figcaption></figure></div>
+    <dl class="spec" style="margin-top:8px"><dt>Installer</dt><dd>ESP Web Tools v10 and the Web Serial API</dd><dt>Install</dt><dd>Flash from Chrome or Edge over a USB-C cable. No software to install, no drivers.</dd><dt>Updates</dt><dd>The WLED fork has OTA disabled by design. The new firmware takes updates over WiFi, offered through the app from a hosted manifest. Each image is pinned by SHA-256 and names the oldest app build it needs. Rolling back is one line in the manifest.</dd><dt>Current</dt><dd>Roofline 1.8.3, released December 1, 2026</dd><dt>Remote support</dt><dd>Opt-in check-in to an admin panel: signal, memory, uptime, run hours, last crash with backtrace, and support commands such as restart, flash to identify, and reset WiFi. WiFi passwords and location are stripped from every check-in.</dd><dt>Fault codes</dt><dd>E01 to E10, shown in the app and the admin panel</dd><dt>Power safety</dt><dd>Soft start, a power-supply budget, relay re-assert, and an 80% output cap across the fleet</dd><dt>Tests</dt><dd>124 native tests, plus a bench OTA test before releases</dd><dt>Live installer</dt><dd><a href="https://afterglolighting.org/firmware.html">afterglolighting.org/firmware</a></dd></dl><div class="photos"><figure><img src="img/installer-2026-12.jpg" loading="lazy" alt="The installer on afterglolighting.org, serving roofline 1.8.3"><figcaption>The installer on afterglolighting.org, serving 1.8.3 from the same manifest as the app. December 2026.</figcaption></figure><figure><img src="img/installer.jpg" loading="lazy" alt="The installer on afterglolighting.org, September 2026"><figcaption>The same page, September 2026</figcaption></figure></div>
+  </section>
+  <section class="sec">
+    <div class="sec-head"><h2>Release log</h2><p>Second-generation roofline firmware, released through a public GitHub releases repo.</p></div>
+    <ol class="revs">
+      <li>
+        <span class="balloon">1.8</span>
+        <div><h3>Field hardening</h3><span class="when">1.8.0 to 1.8.3, November 20 to December 1, 2026</span></div>
+        <p>Pause a moving look, and safeguards so an update can never change the strip type. 1.8.1 fixed random flashes on moving looks seen since 1.4.0: bench testing proved frame tearing in the newer LED driver, so it went back to the driver 1.3.1 used. 1.8.2 answers "busy" when memory runs short instead of crashing, and reports any crash's backtrace. 1.8.3 protects the first pixel: no data goes into the strip while its power is off or still coming up.</p>
+      </li>
+      <li>
+        <span class="balloon">1.7</span>
+        <div><h3>Exact whites, section timers</h3><span class="when">November 16, 2026</span></div>
+        <p>Chase edges and twinkle fades take their white from the white LED. Includes 1.6.0: a timer per section, remote WiFi readout and reset for support, and a run-hours odometer with a backup copy. Bench OTA from 1.5.0 kept every setting.</p>
+      </li>
+      <li>
+        <span class="balloon">1.4</span>
+        <div><h3>Remote support</h3><span class="when">1.4.0 and 1.5.0, November 11, 2026</span></div>
+        <p>Moved to Arduino core 3 and ESP-IDF 5.3 so DIRECT connect works with Android 17. Added the remote support check-in, a look per section, a setup sign-in page, and sections that play backwards.</p>
+      </li>
+      <li>
+        <span class="balloon">1.3</span>
+        <div><h3>Sections and power safety</h3><span class="when">November 7, 2026</span></div>
+        <p>Named sections and reversed runs, exact whites on RGBW strips, fault codes E01 to E10, soft start, a power-supply budget, and an 80% output cap.</p>
+      </li>
+      <li>
+        <span class="balloon">1.1</span>
+        <div><h3>Timers v2</h3><span class="when">October 27, 2026</span></div>
+        <p>Sunset and sunrise timers with offsets, a look per timer with a fade, seasonal dates, pause, catch-up of missed on and off edges across reboots and WiFi drops, and the run-hours odometer.</p>
+      </li>
+    </ol>
   </section>
   <section class="sec">
     <div class="sec-head"><h2>Revision history</h2></div>
