@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tabletop Treads | Ward Industries</title>
+<meta name="description" content="Wind-up toy tank battles on the kitchen table. A campaign, online matches, and a garage, built in Godot.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%23D24E0A' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="sheet" aria-hidden="true"></div>
+
+<div class="page">
+  <header class="masthead">
+    <a class="mark" href="../">Ward Industries</a>
+    <nav aria-label="Site"><a href="../#parts">Projects</a><a href="../#about">About</a></nav>
+  </header>
+  <p class="crumbs"><a href="../">Index</a> / Item 13</p>
+
+  <section class="hero sub">
+    <div>
+      <h1>Tabletop<br>Treads</h1>
+      <p class="lede">Wind-up toy tanks fight across a kitchen table, with building-brick walls, coin stacks for cover, and corks and marbles for ammo. Play it solo, with a friend on the couch, or online against anyone.</p>
+    </div>
+    <dl class="titleblock">
+      <div class="wide"><dt>Part</dt><dd>Tank battle game</dd></div><div><dt>Built with</dt><dd>Godot 4, GDScript</dd></div><div><dt>Runs on</dt><dd>Windows, the browser</dd></div><div class="wide"><dt>Status</dt><dd>Playable, online server live</dd></div>
+    </dl>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>The game</h2></div>
+    <figure class="feature full"><img src="img/title.jpg" width="1600" height="675" loading="lazy" alt="Tabletop Treads title screen over a brick arena on a wooden table"></figure>
+    <div class="photos concept pairs"><figure><img src="img/mission.jpg" loading="lazy" alt="Campaign mission: player tanks against toy enemy tanks"><figcaption>Campaign: shots bank off the bricks</figcaption></figure><figure><img src="img/mission-late.jpg" loading="lazy" alt="Two-player campaign mission on a picnic tablecloth"><figcaption>Two players on one screen, a different table</figcaption></figure><figure><img src="img/ctf.jpg" loading="lazy" alt="Online capture the flag match with eight tanks"><figcaption>Online capture the flag, eight tanks</figcaption></figure><figure><img src="img/garage.jpg" loading="lazy" alt="The garage, with a tank on a turntable"><figcaption>The garage: Buttons buy paint, flags, trails</figcaption></figure></div>
+    <p class="source">Every screenshot is from the game itself. All models, textures, and sounds are generated in code. There is no AI art and there are no bought assets.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Specifications</h2></div>
+    <dl class="spec" style="margin-top:8px"><dt>Play</dt><dd><a href="https://treads.thewarden.site">treads.thewarden.site</a> in the browser, or the Windows build on <a href="https://ward-industries.itch.io">itch.io</a></dd><dt>Campaign</dt><dd>20 missions, solo or two players on one screen, with one-hit rules and a growing enemy roster</dd><dt>Online</dt><dd>Free-for-all, team battle, capture the flag, and online co-op through the campaign. Optional fog of war, and bots fill empty seats.</dd><dt>Tanks</dt><dd>7 turrets: Cork Cannon, Pea Shooter, Slingshot, Hair Dryer, Rubber Band Sniper, Marble Mortar, Glue Gun. 3 hulls: Skate, Brick, Anvil. Every part is open to everyone, so matches stay fair.</dd><dt>Progression</dt><dd>Matches and missions pay out Buttons, which buy cosmetics only: paint, patterns, treads, wind-up keys, flags, trails, and destruction effects</dd><dt>Bots</dt><dd>Plan ricochet shots, dodge incoming fire, step around mines, heal teammates, and play flag roles</dd><dt>Server</dt><dd>A headless Godot build in Docker on a home server. Desktop players connect over UDP and browser players over WebSocket, and both land in the same rooms.</dd><dt>Browser</dt><dd>Same game, exported to WebAssembly, served behind a Cloudflare Tunnel</dd><dt>Updates</dt><dd>The desktop build updates itself in chunks over the game connection. No separate download server.</dd><dt>Testing</dt><dd>Headless runs where bots play every mission and full online matches. That is how balance changes get checked before they ship.</dd></dl>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>How it got built</h2></div>
+    <p class="todo"><span>To be written</span>Why a tank game, and what playing it with friends and family has changed.</p>
+  </section>
+
+  <nav class="pager" aria-label="Pages">
+    <a href="../porchlight/"><small>Item 12</small><strong>Porchlight</strong></a>
+    <a class="up" href="../"><small>Up to</small><strong>Index</strong></a>
+  </nav>
+  <footer class="colophon">
+    <span>Ward Industries, South Jordan, Utah</span>
+    <span>Drawn and built by Shane Ward</span>
+  </footer>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

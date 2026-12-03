@@ -312,6 +312,7 @@ img,svg{max-width:100%}
 .photos img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--paper-2)}
 .photos figcaption{margin-top:8px;font-size:.9rem;color:var(--steel)}
 .photos.installs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.photos.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .photos.installs figure:first-child{grid-column:span 2;grid-row:span 2}
 .photos.installs figure:first-child img{aspect-ratio:auto;height:calc(100% - 30px)}
 
@@ -346,6 +347,7 @@ img,svg{max-width:100%}
   .hero.home{grid-template-columns:1fr}
   .tiles{grid-template-columns:1fr}
   .photos.installs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .photos.pairs{grid-template-columns:1fr}
   .screens{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px;gap:14px}
   .tile.wide{grid-column:auto}
   .tile .fig{height:auto;aspect-ratio:4/3}
