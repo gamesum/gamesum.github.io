@@ -10,6 +10,7 @@
   <link rel="icon" type="image/png" href="afterglo-favicon.png" />
   <link rel="apple-touch-icon" href="afterglo-favicon.png" />
   <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/css/a11y.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -32,7 +33,7 @@
       --bg:       #FAF8F3;
       --bg2:      #F6F3EA;
       --bg3:      #FFFFFF;
-      --accent:   #A8791E;
+      --accent:   #85600F;
       --accent2:  #8f6a17;
       --text:     #201F1C;
       --muted:    #6B6659;
@@ -750,6 +751,7 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Christmas light shows and yard props", "description": "Pixel LED arches, trees, and yard props synchronized to music for Christmas light shows.", "serviceType": "Christmas light shows and yard props", "provider": {"@type": "LocalBusiness", "name": "AFTERGLO", "url": "https://afterglolighting.org/", "telephone": "+13853374144"}, "areaServed": {"@type": "State", "name": "Utah"}, "url": "https://afterglolighting.org/arches.html"}</script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
     <!-- ─── NAVBAR ──────────────────────────────────────────────── -->
   <nav id="navbar">
@@ -825,7 +827,7 @@
         <!-- Right: text -->
         <div class="hero-text-col fade-in fade-delay-1">
           <div class="section-label">Beyond the Roofline</div>
-          <h1 class="hero-headline">
+          <span id="main-content" tabindex="-1"></span><h1 class="hero-headline">
             Custom LED Arches<br>&amp; <span>Yard Props</span>
           </h1>
           <p class="hero-sub">
@@ -984,7 +986,7 @@
               </div>
               <div class="pm-sub"><div class="pm-dot"></div><span>10.0.0.51 ▾</span></div>
             </div>
-            <div class="pm-body">
+            <div class="pm-body" tabindex="0" aria-label="Phone app preview">
               <div class="pm-grid" id="archPresets"></div>
             </div>
           </div>
@@ -1108,9 +1110,11 @@
       </div>
 
       <div class="footer-bottom">
-        <p class="footer-copy">© 2026 Ward Legacy Group LLC. Afterglo is a division of Ward Legacy Group LLC. Licensed &amp; Insured in Utah.</p>
+        <p class="footer-copy">© 2026 Ward Legacy Group LLC. Afterglo is a division of Ward Legacy Group LLC. Fully insured in Utah.</p>
         <div class="footer-legal">
           <a href="privacy.html">Privacy Policy</a>
+          <a href="warranty.html">Warranty</a>
+          <a href="accessibility.html">Accessibility</a>
           <a href="terms.html">Terms of Service</a>
           <a href="dmca.html">DMCA</a>
           <a href="landing.html">Landing Page</a>

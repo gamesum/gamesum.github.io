@@ -43,10 +43,10 @@
       "package-lock.json"
     ],
     "redirects": [
-      { "regex": "^/wardindustries$", "destination": "/wardindustries/", "type": 301 }
+      { "regex": "^/wardindustries$", "destination": "/wardindustries/", "type": 301 },
+      { "regex": "^/giveaway(\\.html)?$", "destination": "/", "type": 301 }
     ],
     "rewrites": [
-      { "source": "/giveaway", "destination": "/giveaway.html" },
       { "source": "/api/purchases", "function": "purchases" },
       { "source": "/api/signup",    "function": "emailSignup" },
       { "source": "/api/sequences", "function": "sequenceList" },

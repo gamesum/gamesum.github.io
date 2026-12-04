@@ -10,6 +10,7 @@
   <meta name="robots" content="noindex, follow" />
   <link rel="icon" type="image/png" href="afterglo-favicon.png" />
   <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/css/a11y.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -28,7 +29,7 @@
       --bg:      #FAF8F3;
       --bg2:     #F6F3EA;
       --bg3:     #FFFFFF;
-      --accent:  #A8791E;
+      --accent:  #85600F;
       --accent2: #8f6a17;
       --text:    #201F1C;
       --muted:   #6B6659;
@@ -96,6 +97,7 @@
   </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header>
     <div class="container">
@@ -113,7 +115,7 @@
       </div>
 
       <div class="code">Error 404</div>
-      <h1>This one's burned out.</h1>
+      <span id="main-content" tabindex="-1"></span><h1>This one's burned out.</h1>
       <p class="sub">The page you were after does not exist, or it moved. Everything else is still lit.</p>
 
       <div class="actions">
@@ -146,7 +148,7 @@
   <footer>
     <div class="container">
       <div class="foot">
-        <span>© 2026 Ward Legacy Group LLC. Licensed &amp; Insured in Utah.</span>
+        <span>© 2026 Ward Legacy Group LLC. Fully insured in Utah.</span>
         <span><a href="tel:+13853374144">(385) 337 4144</a> · <a href="mailto:afterglolights@gmail.com">afterglolights@gmail.com</a></span>
       </div>
     </div>

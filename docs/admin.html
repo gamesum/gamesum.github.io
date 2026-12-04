@@ -10,6 +10,7 @@
   <title>Admin Dashboard | AFTERGLO</title>
   <meta name="description" content="AFTERGLO internal admin console." />
   <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/css/a11y.css" />
   <!-- Firebase SDK (compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
@@ -454,6 +455,7 @@
   </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
 <!-- ─── NAVBAR ─────────────────────────────────────────────────────── -->
 <nav id="navbar">
@@ -530,7 +532,7 @@
     </aside>
     <main>
     <div class="page-head">
-      <h1 id="pageTitle">Controllers</h1>
+      <span id="main-content" tabindex="-1"></span><h1 id="pageTitle">Controllers</h1>
       <div class="sub" id="pageSub"></div>
     </div>
     <div class="retired-note" id="retiredNote" style="display:none;">The community marketplace is no longer run. These records are kept for reference, refunds and legal requests.</div>

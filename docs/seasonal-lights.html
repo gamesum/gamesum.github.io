@@ -9,6 +9,7 @@
   <meta name="description" content="Traditional C9 string Christmas lights, installed on your roofline and trees, maintained all season, and taken down after the holidays. Full service seasonal lighting across Utah." />
   <link rel="icon" type="image/png" href="afterglo-favicon.png" />
   <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/css/a11y.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -30,7 +31,7 @@
       --bg:       #FAF8F3;
       --bg2:      #F6F3EA;
       --bg3:      #FFFFFF;
-      --accent:   #A8791E;
+      --accent:   #85600F;
       --accent2:  #8f6a17;
       --text:     #201F1C;
       --muted:    #6B6659;
@@ -240,6 +241,7 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Christmas light installation", "description": "Seasonal Christmas light installation, takedown, and storage for Utah homes.", "serviceType": "Christmas light installation", "provider": {"@type": "LocalBusiness", "name": "AFTERGLO", "url": "https://afterglolighting.org/", "telephone": "+13853374144"}, "areaServed": {"@type": "State", "name": "Utah"}, "url": "https://afterglolighting.org/seasonal-lights.html"}</script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- ─── NAVBAR ──────────────────────────────────────────── -->
   <nav id="navbar">
@@ -277,7 +279,7 @@
     <div class="container">
       <div class="page-hero-inner fade-in">
         <div class="section-label">Traditional Christmas Lighting</div>
-        <h1 class="hero-headline">Classic String Lights.<br><span>Done for You.</span></h1>
+        <span id="main-content" tabindex="-1"></span><h1 class="hero-headline">Classic String Lights.<br><span>Done for You.</span></h1>
         <p class="hero-sub">Real hand hung C9 Christmas string lights on your roofline, gutters, and trees. We handle the ladder work: install before Thanksgiving, service through the season, and take it all down after New Year's.</p>
         <div class="hero-actions">
           <a href="contact.html" class="btn btn-primary">
@@ -475,9 +477,11 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p class="footer-copy">© 2026 Ward Legacy Group LLC. Afterglo is a division of Ward Legacy Group LLC. Licensed &amp; Insured in Utah.</p>
+        <p class="footer-copy">© 2026 Ward Legacy Group LLC. Afterglo is a division of Ward Legacy Group LLC. Fully insured in Utah.</p>
         <div class="footer-legal">
           <a href="privacy.html">Privacy Policy</a>
+          <a href="warranty.html">Warranty</a>
+          <a href="accessibility.html">Accessibility</a>
           <a href="terms.html">Terms of Service</a>
           <a href="dmca.html">DMCA</a>
           <a href="landing.html">Landing Page</a>
@@ -525,7 +529,7 @@
   </div>
   <div id="dealBackdrop"></div>
   <div id="dealBadge">
-    <button type="button" id="dealBadgeBtn" aria-label="Two hundred dollars off offer">
+    <button type="button" id="dealBadgeBtn">
       <span class="db-icon">
         <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24L4 3a1 1 0 0 0-1 1l.24 5.59a2 2 0 0 0 .59 1.41l9.58 9.58a2 2 0 0 0 2.83 0l4.35-4.35a2 2 0 0 0 0-2.82z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
       </span>

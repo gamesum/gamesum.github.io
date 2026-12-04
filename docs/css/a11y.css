@@ -1,0 +1,17 @@
+/* Accessibility helpers shared by every page. */
+.skip-link {
+  position: absolute; left: 8px; top: -60px; z-index: 10000;
+  padding: 10px 16px; border-radius: 8px;
+  background: #0F0F11; color: #F2F2F4; font: 600 14px/1.2 'Inter', sans-serif;
+  text-decoration: none; transition: top .15s;
+}
+.skip-link:focus { top: 8px; }
+/* A visible keyboard focus ring on every control (WCAG 2.4.7). The blue
+   meets 3:1 on both the dark and the light page backgrounds. */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #3B82F6 !important; outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

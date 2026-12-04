@@ -23,6 +23,7 @@
   <meta name="description" content="Update your AFTERGLO controller's firmware directly from your browser over USB. No software to install." />
   <link rel="icon" type="image/png" href="afterglo-favicon.png" />
   <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/css/a11y.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -44,7 +45,7 @@
       --bg:       #FAF8F3;
       --bg2:      #F6F3EA;
       --bg3:      #FFFFFF;
-      --accent:   #A8791E;
+      --accent:   #85600F;
       --accent2:  #8f6a17;
       --text:     #201F1C;
       --muted:    #6B6659;
@@ -210,6 +211,7 @@
     .mobile-theme-toggle .tt-moon { display: none; }
     [data-theme="light"] .mobile-theme-toggle .tt-sun { display: none; }
     [data-theme="light"] .mobile-theme-toggle .tt-moon { display: block; }
+      #fwNoticeText a { text-decoration: underline; }
   </style>
   <link rel="canonical" href="https://afterglolighting.org/firmware.html" />
   <meta property="og:title" content="Firmware Update | AFTERGLO Lighting Co." />
@@ -223,6 +225,7 @@
   <meta name="twitter:image" content="https://afterglolighting.org/og-image.jpg" />
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- ─── NAVBAR ──────────────────────────────────────────── -->
   <nav id="navbar">
@@ -262,7 +265,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         Browser-Based Flasher
       </div>
-      <h1 class="section-title fade-in fade-delay-1">Update Your<br>Controller Firmware.</h1>
+      <span id="main-content" tabindex="-1"></span><h1 class="section-title fade-in fade-delay-1">Update Your<br>Controller Firmware.</h1>
       <p class="section-sub fade-in fade-delay-2">Flash the latest AFTERGLO firmware straight from Chrome or Edge over a USB-C cable. No software to install, no drivers required.</p>
     </div>
   </section>
@@ -273,7 +276,7 @@
 
       <div class="fw-notice fade-in" id="fwNotice" style="display:none;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span id="fwNoticeText">Couldn't reach the firmware server. Try reloading this page in a minute, or email <a href="mailto:afterglolights@gmail.com" style="color:var(--accent);">afterglolights@gmail.com</a>.</span>
+        <span id="fwNoticeText">Couldn't reach the firmware server. Try reloading this page in a minute, or email <a href="mailto:afterglolights@gmail.com" style="color:var(--accent);text-decoration:underline;">afterglolights@gmail.com</a>.</span>
       </div>
 
       <div class="fw-panel fade-in">
@@ -425,9 +428,11 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p class="footer-copy">© 2026 Ward Legacy Group LLC. Afterglo is a division of Ward Legacy Group LLC. Licensed &amp; Insured in Utah.</p>
+        <p class="footer-copy">© 2026 Ward Legacy Group LLC. Afterglo is a division of Ward Legacy Group LLC. Fully insured in Utah.</p>
         <div class="footer-legal">
           <a href="privacy.html">Privacy Policy</a>
+          <a href="warranty.html">Warranty</a>
+          <a href="accessibility.html">Accessibility</a>
           <a href="terms.html">Terms of Service</a>
           <a href="dmca.html">DMCA</a>
           <a href="landing.html">Landing Page</a>

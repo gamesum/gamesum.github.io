@@ -15,6 +15,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://afterglolighting.org/og-image.jpg" />
   <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/css/a11y.css" />
   <!-- Google Identity Services (same client ID as signin.html) -->
   <meta name="google-signin-client_id" content="358004783589-kvqgqvvjgqsa57gcip6nfumbp0a1ntsp.apps.googleusercontent.com" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1126,7 +1127,7 @@
       flex-wrap: wrap;
       gap: 12px;
     }
-    .footer-bottom p { font-size: 0.82rem; color: #444; }
+    .footer-bottom p { font-size: 0.82rem; color: #8A8A92; }
     .footer-bottom a { color: var(--muted); transition: color 0.2s; }
     .footer-bottom a:hover { color: var(--accent); }
 
@@ -1595,6 +1596,7 @@
   <meta property="og:site_name" content="AFTERGLO Lighting" />
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
 <!-- ─── NAVBAR ──────────────────────────────────────────────────────── -->
 <nav id="navbar">
@@ -1635,7 +1637,7 @@
   <div class="hero-bg"></div>
   <div class="hero-content">
     <div class="hero-badge">✦ Community-Powered Light Shows</div>
-    <h1 class="hero-title">The <span class="gold">AFTERGLO</span><br>Light Show Store</h1>
+    <span id="main-content" tabindex="-1"></span><h1 class="hero-title">The <span class="gold">AFTERGLO</span><br>Light Show Store</h1>
     <div class="hero-stats">
       <div class="hero-stat">
         <div class="hero-stat-num">Free</div>
@@ -1868,9 +1870,9 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2026 AFTERGLO. All rights reserved. Licensed &amp; Insured in Utah.</p>
+      <p>&copy; 2026 AFTERGLO. All rights reserved. Fully insured in Utah.</p>
       <div style="display:flex; gap:20px;">
-        <a href="privacy.html">Privacy</a>
+        <a href="privacy.html">Privacy</a> &middot; <a href="warranty.html">Warranty</a> &middot; <a href="accessibility.html">Accessibility</a>
         <a href="terms.html">Terms</a>
         <a href="creator-agreement.html">Creator Agreement</a>
         <a href="dmca.html">DMCA</a>

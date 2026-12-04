@@ -9,6 +9,7 @@
   <meta name="description" content="Manage your AFTERGLO account. Profile, privacy, and security settings." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/css/a11y.css" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script>window.AFTERGLO_APPCHECK_SITE_KEY = "6Lc_jcgsAAAAADt2B0iAUvbhQefKVWpLE_Wuf8yp";</script>
@@ -141,6 +142,7 @@
   </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
 <nav id="navbar">
   <div class="container">
@@ -175,7 +177,7 @@
       <div class="settings-header">
         <div class="settings-avatar" id="settingsAvatar">U</div>
         <div>
-          <h1 id="settingsName">My Account</h1>
+          <span id="main-content" tabindex="-1"></span><h1 id="settingsName">My Account</h1>
           <p id="settingsEmail"></p>
         </div>
         <div style="margin-left:auto;">

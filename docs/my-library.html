@@ -8,6 +8,7 @@
   <title>My Light Shows | AFTERGLO</title>
   <meta name="description" content="Your AFTERGLO light show library: downloads, purchases, and uploaded sequences." />
   <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/css/a11y.css" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
@@ -1290,6 +1291,7 @@
   <meta name="robots" content="noindex" />
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
 <!-- ─── NAVBAR ─────────────────────────────────────────────────────── -->
 <nav id="navbar">
@@ -1389,7 +1391,7 @@
             <input type="file" id="profilePicInput" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="onProfilePicSelected(event)" />
           </div>
           <div class="profile-info">
-            <h1 id="profileName">Loading…<button class="edit-name-btn" onclick="startEditName()" title="Edit display name" aria-label="Edit display name"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></h1>
+            <span id="main-content" tabindex="-1"></span><h1 id="profileName">Loading…<button class="edit-name-btn" onclick="startEditName()" title="Edit display name" aria-label="Edit display name"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></h1>
             <p id="profileEmail"></p>
           </div>
         </div>

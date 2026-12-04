@@ -83,6 +83,7 @@
 </script>
 
 <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/css/a11y.css" />
 
 <style>
   /* Tokens copied from landing.html so both sides of the test look the same. */
@@ -102,7 +103,7 @@
     --bg:       #FAF8F3;
     --bg2:      #F6F3EA;
     --bg3:      #FFFFFF;
-    --accent:   #A8791E;
+    --accent:   #85600F;
     --text:     #201F1C;
     --muted:    #6B6659;
     --border:   #E9E2D0;
@@ -256,6 +257,7 @@
   </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
 <header id="topbar">
   <div class="bar">
@@ -278,7 +280,7 @@
 
 <main class="wrap">
   <section class="intro">
-    <h1>See your house with permanent lights. Free.</h1>
+    <span id="main-content" tabindex="-1"></span><h1>See your house with permanent lights. Free.</h1>
     <p class="lede">Send us your address and we'll text you a picture of your own house lit up. No obligation, no sales visit unless you ask for one.</p>
     <p class="price">Installs start at <strong>$1,500</strong>, priced by the foot.</p>
 
@@ -335,9 +337,9 @@
 
   <section class="trust">
     <p><b>Local Utah team.</b> Two engineers who build our own controllers and software, and show up to every install ourselves.</p>
-    <p><b>5-year warranty.</b> Every install is covered.</p>
+    <p><b>Lifetime LED warranty.</b> Every install is covered. <a href="/warranty.html">Details</a></p>
     <p><b>Real white, not fake white.</b> Our lights have a dedicated warm white diode, so warm white actually looks warm.</p>
-    <p><b>Licensed and insured in Utah.</b></p>
+    <p><b>Fully insured in Utah.</b></p>
   </section>
 </main>
 

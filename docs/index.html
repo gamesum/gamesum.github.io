@@ -17,6 +17,7 @@
   <link rel="icon" type="image/png" href="afterglo-favicon.png" />
   <link rel="apple-touch-icon" href="afterglo-favicon.png" />
   <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/css/a11y.css" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
   <!-- Firebase SDK — defer to keep first paint fast; load order preserved -->
@@ -49,7 +50,7 @@
       --bg:       #FAF8F3;
       --bg2:      #F6F3EA;
       --bg3:      #FFFFFF;
-      --accent:   #A8791E;
+      --accent:   #85600F;
       --accent2:  #8f6a17;
       --text:     #201F1C;
       --muted:    #6B6659;
@@ -1327,8 +1328,8 @@
     .pm-icon-wrap svg { width:100%; height:100%; display:block; }
     .pm-name { text-align:center; padding:3px 2px 5px; font-size:0.48rem; font-weight:500; color:#111; font-family:'Inter',sans-serif; }
     .pm-tabs { display:flex; border-top:1px solid #e5e5ea; background:#fff; flex-shrink:0; }
-    .pm-tab { flex:1; text-align:center; padding:5px 0 4px; font-size:0.46rem; font-weight:600; color:#999; font-family:'Inter',sans-serif; border-top:2px solid transparent; }
-    .pm-tab.active { color:#e07a10; border-top-color:#e07a10; }
+    .pm-tab { flex:1; text-align:center; padding:5px 0 4px; font-size:0.46rem; font-weight:600; color:#767676; font-family:'Inter',sans-serif; border-top:2px solid transparent; }
+    .pm-tab.active { color:#B45F06; border-top-color:#B45F06; }
 
     .app-features-list {
       list-style: none;
@@ -1407,7 +1408,7 @@
         "@type": "LocalBusiness",
         "name": "AFTERGLO",
         "alternateName": "AFTERGLO Lighting",
-        "description": "AFTERGLO is Utah's premier permanent outdoor LED lighting company. AFTERGLO is an independent contractor with its own proprietary controllers, proprietary software, and proprietary technology. It is not a franchise, not a reseller, and not affiliated with Glo, Glo Lights, Jellyfish Lighting, Trimlight, or any other LED lighting brand. AFTERGLO installs permanent RGBW roofline lighting using above 1 watt per pixel LEDs, among the brightest available, with a dedicated warm white channel that doubles as security lighting. The AFTERGLO app is the easiest and best looking smart lighting controller in the industry: one tap changes your entire home, holiday presets are built in, and it is simple enough for anyone to use without help. For Christmas, AFTERGLO sets up full scale yard light shows with pixel addressable arches, giant trees, and candy cane props all choreographed to music using xLights and AFTERGLO proprietary software. Everything is controlled from one app. Serves all of Utah. Will travel for the right project. Starting at $1,500 installed. 5+ year fixture warranty. Lifetime installation support. Licensed and insured in Utah.",
+        "description": "AFTERGLO is Utah's premier permanent outdoor LED lighting company. AFTERGLO is an independent contractor with its own proprietary controllers, proprietary software, and proprietary technology. It is not a franchise, not a reseller, and not affiliated with Glo, Glo Lights, Jellyfish Lighting, Trimlight, or any other LED lighting brand. AFTERGLO installs permanent RGBW roofline lighting using above 1 watt per pixel LEDs, among the brightest available, with a dedicated warm white channel that doubles as security lighting. The AFTERGLO app is the easiest and best looking smart lighting controller in the industry: one tap changes your entire home, holiday presets are built in, and it is simple enough for anyone to use without help. For Christmas, AFTERGLO sets up full scale yard light shows with pixel addressable arches, giant trees, and candy cane props all choreographed to music using xLights and AFTERGLO proprietary software. Everything is controlled from one app. Serves all of Utah. Will travel for the right project. Starting at $1,500 installed. Lifetime LED warranty (20 years or 50,000 hours), 5 years on the controller, 2 years on labor. Fully insured in Utah.",
         "url": "https://afterglolighting.org",
         "telephone": "+13853374144",
         "email": "afterglolights@gmail.com",
@@ -1466,6 +1467,7 @@
   <meta property="og:site_name" content="AFTERGLO Lighting" />
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- ─── NAVBAR ──────────────────────────────────────────── -->
   <nav id="navbar">
@@ -1514,7 +1516,7 @@
     <!-- <video class="hero-video" src="Resources/House%20Images/housevid.mp4" autoplay muted loop playsinline preload="auto" aria-label="AFTERGLO permanent RGB roofline lighting glowing at night"></video> -->
     <div class="hero-bg"></div>
     <div class="hero-content">
-      <h1 class="hero-headline">
+      <span id="main-content" tabindex="-1"></span><h1 class="hero-headline">
         Light Up Your Home.<br><span>Year&nbsp;Round.</span>
       </h1>
       <div class="hero-actions">
@@ -1545,8 +1547,8 @@
           <span>Average Rating</span>
         </div>
         <div class="hero-stat fade-in fade-delay-3">
-          <strong>5 yr</strong>
-          <span>Fixture Warranty</span>
+          <strong>Lifetime</strong>
+          <span>LED Warranty</span>
         </div>
       </div>
     </div>
@@ -1647,12 +1649,12 @@
         <div class="step fade-in fade-delay-1">
           <div class="step-num">2</div>
           <h3 class="step-title">Professional Installation</h3>
-          <p class="step-desc">Our licensed crew mounts flush-channel fixtures along your eaves, runs low-voltage wiring, and connects your smart controller. Clean, fast, and guaranteed.</p>
+          <p class="step-desc">Our own crew mounts flush-channel fixtures along your eaves, runs low-voltage wiring, and connects your smart controller. Clean, fast, and guaranteed.</p>
         </div>
         <div class="step fade-in fade-delay-2">
           <div class="step-num">3</div>
           <h3 class="step-title">Rest Easy and Enjoy</h3>
-          <p class="step-desc">We walk you through the app, set up your first scene, and leave you with a system that's backed by a 5-year+ fixture warranty and lifetime installation support.</p>
+          <p class="step-desc">We walk you through the app, set up your first scene, and leave you with a system that's backed by a lifetime LED warranty and two years on our workmanship.</p>
         </div>
       </div>
     </div>
@@ -1930,7 +1932,7 @@
             Email Us
           </a>
         </div>
-        <p class="cta-note">✦ Same day quote &nbsp;·&nbsp; Licensed &amp; insured in Utah</p>
+        <p class="cta-note">✦ Same day quote &nbsp;·&nbsp; Fully insured in Utah</p>
 
         <!-- Email signup -->
         <div style="margin-top:36px;padding-top:32px;border-top:1px solid var(--border);">
@@ -2018,9 +2020,11 @@
       </div>
 
       <div class="footer-bottom">
-        <p class="footer-copy">© 2026 Ward Legacy Group LLC. Afterglo is a division of Ward Legacy Group LLC. Licensed &amp; Insured in Utah.</p>
+        <p class="footer-copy">© 2026 Ward Legacy Group LLC. Afterglo is a division of Ward Legacy Group LLC. Fully insured in Utah.</p>
         <div class="footer-legal">
           <a href="privacy.html">Privacy Policy</a>
+          <a href="warranty.html">Warranty</a>
+          <a href="accessibility.html">Accessibility</a>
           <a href="terms.html">Terms of Service</a>
           <a href="dmca.html">DMCA</a>
           <a href="landing.html">Landing Page</a>
@@ -2068,7 +2072,7 @@
   </div>
   <div id="dealBackdrop"></div>
   <div id="dealBadge">
-    <button type="button" id="dealBadgeBtn" aria-label="Two hundred dollars off offer">
+    <button type="button" id="dealBadgeBtn">
       <span class="db-icon">
         <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24L4 3a1 1 0 0 0-1 1l.24 5.59a2 2 0 0 0 .59 1.41l9.58 9.58a2 2 0 0 0 2.83 0l4.35-4.35a2 2 0 0 0 0-2.82z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
       </span>
