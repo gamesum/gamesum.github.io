@@ -13,6 +13,8 @@
   var LEAD_LABEL = 'bn3XCLK7qZcdEJiXt_dE';  // "Website Lead" conversion action
 
   window.afterGloGoogleLead = function () {};
+  // Global Privacy Control = opt-out of ad sharing (privacy.html §6).
+  if (navigator.globalPrivacyControl) return;
   if (!ID) {
     console.warn('[AFTERGLO] Google Ads tag not configured. Set ID and LEAD_LABEL in js/google-ads.js.');
     return;

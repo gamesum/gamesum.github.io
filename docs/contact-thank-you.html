@@ -14,6 +14,8 @@
     window.AFTERGLO_META_PIXEL_ID = '1452623813370700'; // <-- same id as landing.html
     (function () {
       var id = window.AFTERGLO_META_PIXEL_ID;
+      // Global Privacy Control = opt-out of ad sharing (privacy.html §6).
+      if (navigator.globalPrivacyControl) return;
       if (!id) {
         console.warn('[AFTERGLO] Meta Pixel not configured — this Lead conversion is NOT being tracked.');
         return;
@@ -39,9 +41,7 @@
     window.afterGloGoogleLead(new URLSearchParams(location.search).get('lead'));
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 

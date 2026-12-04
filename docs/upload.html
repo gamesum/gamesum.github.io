@@ -7,9 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Upload a Show | AFTERGLO Platform</title>
   <meta name="description" content="Share your xLights light show sequence with the AFTERGLO community. Upload your FSEQ, set a price, and earn revenue on every download." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
   <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
@@ -1967,7 +1965,7 @@
     for (let i = 0; i < showPhotos.length; i++) {
       const p = showPhotos[i];
       const ref = firebase.storage().ref('sequence_photos/' + sequenceId + '/' + i + '.jpg');
-      await ref.put(p.blob, { contentType: 'image/jpeg' });
+      await ref.put(p.blob, { contentType: 'image/jpeg', customMetadata: { owner: firebase.auth().currentUser.uid } });
       const url = await ref.getDownloadURL();
       p.uploadedUrl = url;
       urls.push(url);

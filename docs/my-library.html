@@ -7,9 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Light Shows | AFTERGLO</title>
   <meta name="description" content="Your AFTERGLO light show library: downloads, purchases, and uploaded sequences." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
@@ -2879,7 +2877,7 @@
     const blob = await _compressShowPhoto(file, 1200, 0.82);
     const fname = 'p' + Date.now() + Math.random().toString(36).slice(2, 6) + '.jpg';
     const ref = firebase.storage().ref('sequence_photos/' + _editUploadCtx.id + '/' + fname);
-    await ref.put(blob, { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000' });
+    await ref.put(blob, { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000', customMetadata: { owner: firebase.auth().currentUser.uid } });
     return await ref.getDownloadURL();
   }
 

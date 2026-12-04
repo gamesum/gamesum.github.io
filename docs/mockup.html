@@ -24,6 +24,8 @@
   window.AFTERGLO_META_PIXEL_ID = '1452623813370700';
   (function () {
     var id = window.AFTERGLO_META_PIXEL_ID;
+    // Global Privacy Control = opt-out of ad sharing (privacy.html §6).
+    if (navigator.globalPrivacyControl) return;
     if (!id) {
       console.warn('[AFTERGLO] Meta Pixel not configured — no ad tracking.');
       return;
@@ -48,6 +50,7 @@
   <script>
     window.withMetaCookies = function (a) {
       a = a || {};
+      if (navigator.globalPrivacyControl) { a.gpc = true; return a; }
       try {
         document.cookie.split('; ').forEach(function (c) {
           var i = c.indexOf('='), k = c.slice(0, i);
@@ -67,6 +70,7 @@
       var any = false;
       fields.forEach(function (f) {
         var v = qs.get(f);
+        if (navigator.globalPrivacyControl && /clid|braid/.test(f)) v = null;
         if (v) { found[f] = v.slice(0, 200); any = true; }
       });
       if (any) {
@@ -78,9 +82,7 @@
   })();
 </script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css" />
 
 <style>
   /* Tokens copied from landing.html so both sides of the test look the same. */

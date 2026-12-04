@@ -20,20 +20,26 @@ service firebase.storage {
       allow write: if false;
     }
 
-    // Sequence cover/gallery photos: public read; any authed user can write
-    // images that meet the size/type/name constraints. We don't gate on the
-    // creatorUid via cross-service Firestore lookup because (a) sequenceIds
-    // are UUIDv4 / unguessable, (b) cross-service Firestore reads from
-    // storage.rules are fragile in some bucket configurations, and (c) the
-    // auth + size + type + filename guards still bound abuse. Server-side
-    // userDeleteUpload + adminDeleteUpload still own the destructive paths.
+    // Sequence cover/gallery photos: public read. Each file records its
+    // uploader in customMetadata.owner (set by upload.html / my-library.html).
+    // A new file must name the uploader as owner; replacing or deleting an
+    // existing file needs that same owner, or an admin. Older files without
+    // an owner can only be removed by an admin or the server
+    // (userDeleteUpload / adminDeleteUpload use the Admin SDK).
     match /sequence_photos/{sequenceId}/{fileName} {
+      function isAdmin() { return request.auth != null && request.auth.token.admin == true; }
+      function ownsExisting() {
+        return request.auth != null
+               && resource.metadata.get('owner', '') == request.auth.uid;
+      }
       allow read: if true;
       allow write: if request.auth != null
                    && request.resource.size < 5 * 1024 * 1024
                    && request.resource.contentType.matches('image/(png|jpeg|webp)')
-                   && fileName.matches('^[A-Za-z0-9_.-]{1,80}\\.(png|jpg|jpeg|webp)$');
-      allow delete: if request.auth != null;
+                   && fileName.matches('^[A-Za-z0-9_.-]{1,80}\\.(png|jpg|jpeg|webp)$')
+                   && request.resource.metadata.get('owner', '') == request.auth.uid
+                   && (resource == null || ownsExisting() || isAdmin());
+      allow delete: if ownsExisting() || isAdmin();
     }
 
     match /{allPaths=**} {
