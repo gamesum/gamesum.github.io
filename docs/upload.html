@@ -1038,6 +1038,7 @@
       .step-label { display: none; }
     }
   </style>
+  <meta name="robots" content="noindex" />
 </head>
 <body>
 
@@ -1289,7 +1290,7 @@
           <input type="url" class="form-input" id="youtubeShowUrl" placeholder="https://youtube.com/watch?v=..." />
           <div class="form-hint">Link to a YouTube or social video showing this show in action. Helps buyers see the full effect before downloading.</div>
           <div class="yt-preview" id="ytShowPreview">
-            <img id="ytShowThumb" src="" alt="Show YouTube preview" />
+            <img loading="lazy" decoding="async" id="ytShowThumb" src="" alt="Show YouTube preview" />
           </div>
         </div>
 
@@ -1910,7 +1911,7 @@
       const tile = document.createElement('div');
       tile.className = 'photo-tile';
       tile.innerHTML =
-        '<img src="' + p.previewUrl + '" alt="Show photo ' + (idx + 1) + '" />' +
+        '<img loading="lazy" decoding="async" src="' + p.previewUrl + '" alt="Show photo ' + (idx + 1) + '" />' +
         '<button type="button" class="photo-tile-remove" title="Remove photo">✕</button>';
       tile.querySelector('.photo-tile-remove').addEventListener('click', () => removePhoto(p.id));
       grid.appendChild(tile);

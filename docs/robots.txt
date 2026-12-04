@@ -1,10 +1,4 @@
 User-agent: *
-Disallow: /admin.html
-Disallow: /account.html
-Disallow: /creator-dashboard.html
-Disallow: /my-library.html
-Disallow: /upload.html
-Disallow: /signin.html
 Disallow: /_private/
 Disallow: /_secrets/
 Disallow: /scripts/
