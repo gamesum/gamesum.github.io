@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="strict-origin-when-cross-origin" name="referrer"/>
+<meta content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://js.stripe.com https://apis.google.com https://accounts.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://www.google.com https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net https://*.run.app https://firebasestorage.googleapis.com https://api.stripe.com wss://*.firebaseio.com; frame-src https://js.stripe.com https://hooks.stripe.com https://accounts.google.com https://*.firebaseapp.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com" http-equiv="Content-Security-Policy"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Garantía limitada | AFTERGLO</title>
+<meta content="Lo que cubre la garantía de iluminación permanente de AFTERGLO: LEDs, riel y cableado por 20 años o 50,000 horas, controlador y fuentes de poder por 5 años, mano de obra de instalación por 2 años." name="description"/>
+<link href="/fonts/fonts.css" rel="stylesheet"/>
+<link href="/css/a11y.css" rel="stylesheet"/>
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #17171B;
+      --bg2:      #1B1B1F;
+      --bg3:      #111111;
+      --bg4:      #1a1a1a;
+      --accent:   #D4A43A;
+      --accent2:  #d4a843;
+      --silver:   #b8b8b8;
+      --text:     #e2e8f0;
+      --muted:    #B0BAC4;
+      --border:   #2E2E34;
+      --border2:  #2a2a2a;
+      --radius:   12px;
+      --nav-h:    72px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; line-height: 1.15; }
+    a { text-decoration: none; color: inherit; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      box-shadow: 0 4px 20px rgba(212,164,58,0.35);
+    }
+    .btn-primary:hover {
+      background: var(--accent2);
+      box-shadow: 0 6px 28px rgba(212,164,58,0.5);
+    }
+    .btn-sm { padding: 8px 16px; font-size: 0.82rem; }
+
+    /* ─── NAVBAR ──────────────────────────────────────────────────── */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      z-index: 1000;
+      background: rgba(13,17,23,0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--nav-h);
+    }
+
+    .nav-logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .nav-logo span {
+      color: var(--accent);
+      text-shadow: 0 0 20px rgba(212,164,58,0.8), 0 0 40px rgba(212,164,58,0.4);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #fff; }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 10px;
+      min-width: 44px;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: var(--nav-h); left: 0; right: 0;
+      background: rgba(13,17,23,0.98);
+      backdrop-filter: blur(16px);
+      padding: 24px;
+      flex-direction: column;
+      gap: 24px;
+      z-index: 999;
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--text);
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* ─── PAGE CONTENT ────────────────────────────────────────────── */
+    .page-content {
+      padding-top: calc(var(--nav-h) + 60px);
+      padding-bottom: 100px;
+    }
+
+    .legal-hero {
+      background: linear-gradient(135deg, var(--bg2), var(--bg3));
+      border-bottom: 1px solid var(--border);
+      padding: 52px 0 44px;
+      margin-bottom: 56px;
+    }
+
+    .legal-hero-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .legal-hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+
+    .legal-hero-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* ─── LEGAL BODY ──────────────────────────────────────────────── */
+    .legal-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .legal-toc {
+      position: sticky;
+      top: calc(var(--nav-h) + 24px);
+    }
+
+    .legal-toc h3 {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .legal-toc ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .legal-toc ul a {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: background 0.2s, color 0.2s;
+      border-left: 2px solid transparent;
+    }
+
+    .legal-toc ul a:hover {
+      background: var(--bg2);
+      color: var(--text);
+      border-left-color: var(--accent);
+    }
+
+    .legal-body section {
+      margin-bottom: 44px;
+    }
+
+    .legal-body h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .legal-body p {
+      font-size: 0.925rem;
+      color: var(--text);
+      margin-bottom: 12px;
+      line-height: 1.75;
+    }
+
+    .legal-body ul {
+      list-style: none;
+      margin: 0 0 12px 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legal-body ul li {
+      font-size: 0.925rem;
+      color: var(--text);
+      padding-left: 18px;
+      position: relative;
+      line-height: 1.7;
+    }
+
+    .legal-body ul li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .legal-body a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .legal-body a:hover { color: var(--accent2); }
+
+    .legal-highlight {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+
+    .legal-highlight p {
+      margin-bottom: 0;
+      font-size: 0.875rem;
+      color: var(--silver);
+    }
+
+    /* ─── FOOTER ──────────────────────────────────────────────────── */
+    footer {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      padding: 56px 0 32px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 40px;
+    }
+
+    .footer-brand .nav-logo { font-size: 1.3rem; }
+
+    .footer-brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 14px;
+      line-height: 1.7;
+    }
+
+    .footer-brand-sub {
+      font-size: 0.8rem;
+      color: #444;
+      margin-top: 10px;
+    }
+
+    .footer-col h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 10px; }
+    .footer-col ul a {
+      font-size: 0.85rem;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    .footer-col ul a:hover { color: var(--text); }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-bottom p { font-size: 0.82rem; color: #8A8A92; }
+    .footer-bottom a { color: var(--muted); transition: color 0.2s; text-decoration: none; }
+    .footer-bottom a:hover { color: var(--accent); }
+
+    /* ─── RESPONSIVE ──────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .legal-layout { grid-template-columns: 1fr; }
+      .legal-toc { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    }
+    @media (max-width: 600px) {
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+<link href="https://afterglolighting.org/garantia.html" rel="canonical"/>
+<meta content="Garantía limitada | AFTERGLO" property="og:title"/>
+<meta content="Lo que cubre la garantía de iluminación permanente de AFTERGLO: LEDs, riel y cableado por 20 años o 50,000 horas, controlador y fuentes de poder por 5 años, mano de obra de instalación por 2 años." property="og:description"/>
+<meta content="https://afterglolighting.org/garantia.html" property="og:url"/>
+<meta content="https://afterglolighting.org/og-image.jpg" property="og:image"/>
+<meta content="Una casa con luces permanentes AFTERGLO en el techo al atardecer" property="og:image:alt"/>
+<meta content="website" property="og:type"/>
+<meta content="AFTERGLO Lighting" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="https://afterglolighting.org/og-image.jpg" name="twitter:image"/>
+
+
+
+<meta content="es_US" property="og:locale"/><link href="https://afterglolighting.org/warranty.html" hreflang="en" rel="alternate"/>
+<link href="https://afterglolighting.org/garantia.html" hreflang="es" rel="alternate"/>
+<link href="https://afterglolighting.org/warranty.html" hreflang="x-default" rel="alternate"/>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+<!-- ─── NAVBAR ─────────────────────────────────────────────────────── -->
+<nav id="navbar">
+<div class="container">
+<div class="nav-inner">
+<a class="nav-logo" href="es.html">AFTER<span>GLO</span></a>
+<ul class="nav-links">
+<li><a href="es.html">Inicio</a></li>
+<li><a href="luces-permanentes.html">Luces permanentes</a></li>
+<li><a href="luces-navidenas.html">Luces de temporada</a></li>
+<li><a href="nosotros.html">Nosotros</a></li>
+<li><a href="galeria.html">Galería</a></li>
+<li style="display:none;"><a href="platform.html">Tienda de espectáculos de luces</a></li>
+<li style="display:none;"><a href="afterglo-visualizer.html" style="color:var(--accent);" title="Vea cómo se ve un espectáculo de luces en una casa antes de descargarlo">✦ Visualizador</a></li>
+
+<li><a class="lang-switch" href="warranty.html" hreflang="en" lang="en">English</a></li></ul>
+<div class="nav-right">
+<a class="btn btn-ghost btn-sm nav-cta" href="signin.html" id="navAccountBtn">Cuenta</a>
+<a class="btn btn-primary btn-sm nav-cta" href="es.html#cta">Pida una cotización</a>
+</div>
+<button aria-label="Abrir o cerrar el menú" class="hamburger" id="hamburger">
+<span></span><span></span><span></span>
+</button>
+</div>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+<a href="es.html" onclick="closeMenu()">Inicio</a>
+<a href="luces-permanentes.html" onclick="closeMenu()">Luces permanentes</a>
+<a href="luces-navidenas.html" onclick="closeMenu()">Luces de temporada</a>
+<a href="nosotros.html" onclick="closeMenu()">Nosotros</a>
+<a href="galeria.html" onclick="closeMenu()">Galería</a>
+
+<a href="signin.html" id="mobileAccountBtn" onclick="closeMenu()" style="display:none;">Cuenta</a>
+<a class="btn btn-primary" href="es.html#cta" onclick="closeMenu()">Pida una cotización</a>
+<a class="lang-switch" href="warranty.html" hreflang="en" lang="en">English</a></div>
+</nav>
+<!-- ─── HERO ───────────────────────────────────────────────────────── -->
+<div class="page-content">
+<div class="legal-hero">
+<div class="container">
+<div class="legal-hero-label">Legal</div>
+<span id="main-content" tabindex="-1"></span><h1>Garantía limitada</h1>
+<p class="legal-hero-meta">Instalaciones de iluminación permanente · Aplica a contratos firmados a partir del 11 de noviembre de 2026</p>
+</div>
+</div>
+<div class="container">
+<div class="legal-layout">
+<nav aria-label="En esta página" class="legal-toc">
+<h3>En esta página</h3>
+<ul>
+<li><a href="#summary">1. Resumen</a></li>
+<li><a href="#parts">2. LEDs, riel y cableado</a></li>
+<li><a href="#controller">3. Controlador y fuentes de poder</a></li>
+<li><a href="#labor">4. Mano de obra de instalación</a></li>
+<li><a href="#after">5. Después de la garantía de mano de obra</a></li>
+<li><a href="#not-covered">6. Lo que no está cubierto</a></li>
+<li><a href="#claims">7. Cómo presentar un reclamo</a></li>
+<li><a href="#legal">8. Sus derechos</a></li>
+<li><a href="#contact">9. Contáctenos</a></li>
+</ul>
+</nav>
+<div class="legal-body">
+<section id="summary">
+<h2>1. Resumen</h2>
+<p>Esta garantía la otorga Ward Legacy Group LLC, que opera como AFTERGLO Lighting Co. ("AFTERGLO", "nosotros"), al cliente que aparece en un Contrato de Instalación de AFTERGLO, para el sistema de iluminación permanente instalado en esa casa.</p>
+<ul>
+<li><strong>LEDs, riel, cableado y conectores:</strong> De por vida, es decir, 20 años desde la instalación o 50,000 horas de funcionamiento, lo que ocurra primero.</li>
+<li><strong>Controlador y fuentes de poder:</strong> 5 años desde la instalación.</li>
+<li><strong>Mano de obra e instalación:</strong> 2 años desde la instalación.</li>
+</ul>
+<p>Esta página resume la Sección 7 del Contrato de Instalación. Si algo aquí es distinto a su contrato firmado, manda el contrato firmado. Puede pedirnos una copia de los términos completos de la garantía en cualquier momento, incluso antes de comprar.</p>
+</section>
+<section id="parts">
+<h2>2. LEDs, riel y cableado (de por vida)</h2>
+<p>Garantizamos las luces LED, el riel, el cableado y los conectores contra defectos de fabricación y fallas prematuras con uso normal durante la vida útil de las luces. "De por vida" significa la vida útil nominal de los LEDs: <strong>20 años desde la fecha en que se termina la instalación, o 50,000 horas de funcionamiento, lo que ocurra primero.</strong></p>
+<p>Cuando esté disponible, podemos usar las horas de funcionamiento que registra su controlador para determinar si ese periodo ya terminó.</p>
+</section>
+<section id="controller">
+<h2>3. Controlador y fuentes de poder (5 años)</h2>
+<p>El controlador, las fuentes de poder y otros componentes electrónicos tienen garantía contra defectos de fabricación y fallas prematuras con uso normal por <strong>5 años</strong> desde la fecha en que se termina la instalación.</p>
+</section>
+<section id="labor">
+<h2>4. Mano de obra de instalación (2 años)</h2>
+<p>Garantizamos nuestra mano de obra e instalación por <strong>2 años</strong> desde la fecha en que se termina la instalación. Esto cubre defectos en la mano de obra, montaje o fijación incorrectos, y fallas de conexión causadas por errores de instalación.</p>
+<p>También tiene 48 horas después de la instalación para revisar el trabajo y avisarnos de cualquier inquietud. Los defectos de instalación que nos reporte en ese plazo se arreglan sin costo.</p>
+</section>
+<section id="after">
+<h2>5. Después de la garantía de mano de obra</h2>
+<p>Cuando termina la garantía de mano de obra de 2 años, las piezas de repuesto cubiertas siguen siendo gratis mientras dure su garantía, pero se cobra una tarifa por cada visita de servicio. La tarifa depende de la ubicación y del trabajo, y se la cotizamos antes de la visita. Cuando termina la garantía de una pieza, las reparaciones se cobran con la tarifa de servicio cotizada más las piezas.</p>
+</section>
+<section id="not-covered">
+<h2>6. Lo que no está cubierto</h2>
+<ul>
+<li>Daños por clima severo, tormentas, granizo, vientos fuertes, rayos u otros casos de fuerza mayor</li>
+<li>Mal uso, abuso o negligencia</li>
+<li>Manipular, abrir, modificar, reprogramar o reparar el controlador, las fuentes de poder o cualquier otra pieza, por cualquier persona que no sea AFTERGLO o sus técnicos autorizados</li>
+<li>Daños causados por animales, plagas o vegetación</li>
+<li>Daños por no mantener la propiedad o el sistema</li>
+<li>Picos de voltaje, problemas eléctricos o suministro eléctrico insuficiente</li>
+<li>Desgaste normal después del periodo de garantía correspondiente</li>
+<li>Problemas estéticos que no afectan el funcionamiento del sistema</li>
+<li>Uso fuera de la iluminación residencial normal</li>
+</ul>
+<p>Los colores pueden verse distintos en la pantalla del teléfono, desde distintos ángulos y con distinta luz, y pueden variar un poco entre LEDs dentro de los estándares de la industria. Eso no es un defecto.</p>
+</section>
+<section id="claims">
+<h2>7. Cómo presentar un reclamo</h2>
+<ol>
+<li>Avísenos por escrito (un correo electrónico está bien) dentro de los 30 días después de notar el problema.</li>
+<li>Inspeccionaremos el sistema en un tiempo razonable y decidiremos si el problema está cubierto.</li>
+<li>Si está cubierto, reparamos o reemplazamos la pieza defectuosa sin costo, sujeto a la Sección 5.</li>
+<li>Si no está cubierto, podemos cotizar la reparación a nuestras tarifas normales.</li>
+</ol>
+</section>
+<section id="legal">
+<h2>8. Sus derechos</h2>
+<p>Esta garantía le da derechos legales específicos, y es posible que también tenga otros derechos que varían de un estado a otro.</p>
+</section>
+<section id="contact">
+<h2>9. Contáctenos</h2>
+<ul>
+<li><strong>Correo electrónico:</strong> <a href="mailto:afterglolights@gmail.com">afterglolights@gmail.com</a></li>
+<li><strong>Teléfono:</strong> <a href="tel:+13853374144">(385) 337-4144</a></li>
+<li><strong>Correo postal:</strong> Ward Legacy Group LLC, DBA AFTERGLO Lighting Co., 11615 S 1300 W, South Jordan, Utah 84095</li>
+</ul>
+<p>Relacionado: <a href="terms.html">Términos de servicio</a>  ·  <a href="privacy.html">Política de privacidad</a></p>
+</section>
+</div>
+</div>
+</div>
+</div><!-- /page-content -->
+<!-- ─── FOOTER ──────────────────────────────────────────────────────── -->
+<footer>
+<div class="container">
+<div class="footer-grid">
+<div class="footer-brand">
+<span class="nav-logo">AFTER<span>GLO</span></span>
+<p>Iluminación LED permanente en techos, instalada en todo Utah. Espectáculos navideños sincronizados con música. Y una biblioteca creciente de secuencias FSEQ para la comunidad de xLights.</p>
+<p class="footer-brand-sub">Salt Lake City, Utah • (385) 337 4144</p>
+</div>
+<div class="footer-col">
+<h4>Plataforma</h4>
+<ul>
+<li><a href="platform.html#sequences">Ver secuencias</a></li>
+<li><a href="platform.html#categories">Categorías</a></li>
+</ul>
+</div>
+<div class="footer-col">
+<h4>Empresa</h4>
+<ul>
+<li><a href="es.html">Inicio</a></li>
+<li><a href="arcos.html">Espectáculos de luces</a></li>
+<li><a href="afterglo-visualizer.html">Visualizador</a></li>
+<li><a href="es.html#cta">Pida una cotización</a></li>
+</ul>
+</div>
+<div class="footer-col">
+<h4>Legal</h4>
+<ul>
+<li><a href="privacy.html">Política de privacidad</a></li>
+<li><a href="garantia.html">Garantía</a></li>
+<li><a href="accessibility.html">Accesibilidad</a></li>
+<li><a href="terms.html">Términos de servicio</a></li>
+<li><a href="creator-agreement.html">Acuerdo para creadores</a></li>
+<li><a href="dmca.html">DMCA</a></li>
+</ul>
+</div>
+</div>
+<div class="footer-bottom">
+<p>© 2026 AFTERGLO por Ward Legacy Group LLC. Todos los derechos reservados.</p>
+<div style="display:flex; gap:20px;">
+<a href="privacy.html">Privacidad</a>
+<a href="terms.html">Términos</a>
+<a href="creator-agreement.html">Acuerdo para creadores</a>
+<a href="dmca.html">DMCA</a>
+</div>
+</div>
+</div>
+</footer>
+<script>
+  const hamburger  = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  let menuOpen = false;
+
+  hamburger.addEventListener('click', () => {
+    menuOpen = !menuOpen;
+    mobileMenu.classList.toggle('open', menuOpen);
+    const spans = hamburger.querySelectorAll('span');
+    if (menuOpen) {
+      spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+      spans[1].style.opacity   = '0';
+      spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
+    } else {
+      spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+    }
+  });
+
+  function closeMenu() {
+    menuOpen = false;
+    mobileMenu.classList.remove('open');
+    hamburger.querySelectorAll('span').forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+  }
+
+  document.addEventListener('click', e => {
+    if (menuOpen && !mobileMenu.contains(e.target) && !hamburger.contains(e.target)) closeMenu();
+  });
+</script>
+<!-- Firebase + nav Account button toggle -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+<script>window.AFTERGLO_APPCHECK_SITE_KEY = "6Lc_jcgsAAAAADt2B0iAUvbhQefKVWpLE_Wuf8yp";</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="js/firebase-auth.js"></script>
+<script src="js/nav-account.js"></script>
+</body>
+</html>

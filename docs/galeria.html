@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<script>(function(){try{var t=localStorage.getItem('afterglo-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<meta charset="utf-8"/>
+<meta content="strict-origin-when-cross-origin" name="referrer"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Galería | AFTERGLO Lighting Co.</title>
+<meta content="Vea instalaciones reales de AFTERGLO en todo Utah: iluminación permanente RGBW en techos y espectáculos navideños a gran escala sincronizados con música." name="description"/>
+<link href="afterglo-favicon.png" rel="icon" type="image/png"/>
+<link href="/fonts/fonts.css" rel="stylesheet"/>
+<link href="/css/a11y.css" rel="stylesheet"/>
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #17171B;
+      --bg2:      #1B1B1F;
+      --bg3:      #232328;
+      --accent:   #D4A43A;
+      --accent2:  #d4a843;
+      --text:     #F2F2F4;
+      --muted:    #ADADB6;
+      --border:   #2E2E34;
+      --radius:   12px;
+      --nav-h:    72px;
+      --heading:  #fff;
+    }
+
+    [data-theme="light"] {
+      --bg:       #FAF8F3;
+      --bg2:      #F6F3EA;
+      --bg3:      #FFFFFF;
+      --accent:   #85600F;
+      --accent2:  #8f6a17;
+      --text:     #201F1C;
+      --muted:    #6B6659;
+      --border:   #E9E2D0;
+      --heading:  #14130F;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+    h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; line-height: 1.15; }
+    a { text-decoration: none; color: inherit; }
+    img { display: block; width: 100%; }
+    section { width: 100%; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .section-label { display: inline-block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+    .section-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; color: var(--heading); margin-bottom: 16px; }
+    .section-sub { font-size: 1.1rem; color: var(--muted); max-width: 560px; line-height: 1.75; }
+
+    .fade-in { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    .fade-delay-1 { transition-delay: 0.1s; }
+    .fade-delay-2 { transition-delay: 0.2s; }
+    .fade-delay-3 { transition-delay: 0.3s; }
+
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, background 0.2s; border: none; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: #D4A43A; color: #000; box-shadow: 0 4px 16px rgba(212,164,58,0.25); }
+    .btn-primary:hover { background: #F0C04A; box-shadow: 0 6px 20px rgba(212,164,58,0.35); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ─── NAVBAR ─────────────────────────────────────────────── */
+    #navbar { position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h); z-index: 1000; transition: box-shadow 0.3s; background: #0D1117; --text: #F2F2F4; --muted: #ADADB6; --border: #2E2E34; --heading: #fff; --accent: #D4A43A; --accent2: #d4a843; }
+    #navbar.scrolled { box-shadow: 0 1px 0 var(--border); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: var(--nav-h); }
+    .nav-logo { font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 900; color: #fff; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; }
+    .nav-logo span { color: var(--accent); text-shadow: 0 0 14px rgba(212,164,58,0.55); }
+    .nav-links { display: flex; align-items: center; gap: 24px; list-style: none; }
+    .nav-links li { white-space: nowrap; }
+    .nav-links a { font-size: 0.9rem; font-weight: 500; color: var(--muted); transition: color 0.2s; text-decoration: none; white-space: nowrap; }
+    .nav-links a:hover { color: var(--heading); }
+    .nav-links a.active { color: var(--accent); }
+    .nav-cta { margin-left: 16px; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 10px; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+    .mobile-menu { display: none; position: fixed; top: var(--nav-h); left: 0; right: 0; background: #0D1117; padding: 24px; flex-direction: column; gap: 24px; z-index: 999; border-bottom: 1px solid var(--border); }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-size: 1.1rem; font-weight: 500; color: var(--text); padding: 14px 0; border-bottom: 1px solid var(--border); min-height: 44px; display: flex; align-items: center; }
+
+    /* ─── PAGE HERO ──────────────────────────────────────── */
+    #page-hero { padding: calc(var(--nav-h) + 64px) 0 32px; position: relative; overflow: hidden; text-align: center; }
+    .page-hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212,164,58,0.12) 0%, transparent 65%), linear-gradient(180deg, var(--bg) 0%, var(--bg) 100%); }
+    #page-hero .container { position: relative; z-index: 1; }
+    #page-hero .section-sub { margin: 0 auto; }
+
+    /* ─── GALLERY GRID ───────────────────────────────────── */
+    #full-gallery { padding: 32px 0 96px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .g-item { border-radius: var(--radius); overflow: hidden; aspect-ratio: 4/3; position: relative; background: var(--bg3); border: 1px solid var(--border); cursor: pointer; }
+    .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+    .g-item:hover img { transform: scale(1.04); }
+    .g-caption { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    #footer { background: #0e0e11; border-top: 1px solid var(--border); padding: 64px 0 40px; --text: #F2F2F4; --muted: #ADADB6; --border: #2E2E34; --heading: #fff; --bg3: #232328; --accent: #D4A43A; --accent2: #d4a843; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 56px; }
+    .footer-logo { font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 900; color: #fff; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 16px; }
+    .footer-logo span { color: var(--accent); text-shadow: 0 0 14px rgba(212,164,58,0.5); }
+    .footer-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.8; margin-bottom: 24px; max-width: 280px; }
+    .social-links { display: flex; gap: 12px; }
+    .social-link { width: 38px; height: 38px; border-radius: 8px; background: var(--bg3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); transition: all 0.2s; text-decoration: none; }
+    .social-link:hover { border-color: var(--accent); color: var(--accent); background: rgba(212,164,58,0.08); }
+    .footer-col-title { margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); margin-bottom: 20px; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-links a { font-size: 0.875rem; color: var(--muted); transition: color 0.2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-contact { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-contact li { font-size: 0.875rem; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; }
+    .footer-contact a { color: var(--muted); transition: color 0.2s; }
+    .footer-contact a:hover { color: var(--accent); }
+    .footer-bottom { padding-top: 32px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
+    .footer-copy { font-size: 0.8rem; color: var(--muted); }
+    .footer-legal { display: flex; gap: 24px; }
+    .footer-legal a { font-size: 0.8rem; color: var(--muted); transition: color 0.2s; }
+    .footer-legal a:hover { color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .hamburger { display: flex; }
+      .nav-links, .nav-cta { display: none; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 36px; }
+      .footer-grid > div:first-child { grid-column: span 2; }
+    }
+    @media (max-width: 600px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-grid > div:first-child { grid-column: auto; }
+    }
+
+    /* ─── LIGHTBOX ───────────────────────────────────────── */
+    .lightbox-overlay { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); align-items: center; justify-content: center; cursor: zoom-out; padding: 24px; }
+    .lightbox-overlay.open { display: flex; }
+    .lightbox-box { position: relative; max-width: min(90vw, 1100px); max-height: 90vh; border-radius: 16px; overflow: hidden; cursor: default; box-shadow: 0 40px 120px rgba(0,0,0,0.9), 0 0 0 1px rgba(212,164,58,0.2); animation: lbIn 0.25s ease; }
+    @keyframes lbIn { from { opacity: 0; transform: scale(0.93); } to { opacity: 1; transform: scale(1); } }
+    .lightbox-box img { display: block; max-width: min(90vw, 1100px); max-height: 85vh; width: auto; height: auto; object-fit: contain; }
+    .lightbox-caption { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(0deg, rgba(0,0,0,0.88) 0%, transparent 100%); padding: 32px 20px 18px; font-size: 0.9rem; color: #e2e8f0; }
+    .lightbox-close { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.15); border-radius: 50%; color: #fff; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s, border-color 0.2s; }
+    .lightbox-close:hover { background: rgba(212,164,58,0.5); border-color: rgba(212,164,58,0.4); }
+
+    /* ─── FLOATING BADGES ─────────────────────────────────────────── */
+    #reviewsBackdrop { display:none; position:fixed; inset:0; z-index:299; background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+    #reviewsBackdrop.open { display:block; }
+    #reviewsWidget { position: fixed; left: 20px; bottom: 20px; z-index: 300; --text: #F2F2F4; --muted: #ADADB6; --accent: #D4A43A; --accent2: #d4a843; --heading: #fff; --border: #2E2E34; --bg2: #1B1B1F; --bg3: #232328; }
+    #reviewsBadgeBtn { display: flex; align-items: center; gap: 16px; background: rgb(15,15,15); backdrop-filter: blur(8px); border: 1px solid rgba(212,164,58,0.35); border-radius: 100px; padding: 18px 28px; font-size: 1.1rem; color: var(--text); box-shadow: 0 8px 24px rgba(0,0,0,0.35); cursor: pointer; font-family: 'Inter', sans-serif; }
+    #reviewsBadgeBtn .rb-google { width: 30px; height: 30px; flex-shrink: 0; display: flex; }
+    #reviewsBadgeBtn .rb-info { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.3; }
+    #reviewsBadgeBtn .rb-stars { color: var(--accent); letter-spacing: 1px; font-size: 1.05rem; }
+    #reviewsBadgeBtn .rb-text { color: var(--muted); font-size: 1rem; }
+    @media (max-width: 640px) { #reviewsBadgeBtn .rb-info { display: none; } #reviewsBadgeBtn { padding: 12px; gap: 0; } }
+    #reviewsPanel { display: none; position: fixed; left: 20px; bottom: 92px; z-index: 301; width: min(360px, calc(100vw - 40px)); max-height: 70vh; background: var(--bg2); border: 1px solid rgba(212,164,58,0.3); border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0,0,0,0.5); overflow: hidden; flex-direction: column; }
+    #reviewsPanel.open { display: flex; }
+    .rp-header { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .rp-header .rb-google { display: flex; flex-shrink: 0; }
+    .rp-header h3 { font-family: 'Outfit', sans-serif; font-size: 1.05rem; color: var(--heading); }
+    .rp-header p { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .rp-close { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.06); color: var(--muted); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .rp-close:hover { color: var(--text); }
+    .rp-body { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .rp-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .rp-card .stars { color: var(--accent); font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 6px; }
+    .rp-card p { font-size: 0.85rem; color: var(--text); line-height: 1.6; }
+    .rp-author { margin-top: 8px; font-size: 0.75rem; color: var(--muted); }
+    .rp-author strong { color: var(--text); font-weight: 600; }
+    .rp-footer { padding: 14px 18px; border-top: 1px solid var(--border); text-align: center; flex-shrink: 0; }
+    .rp-footer a { font-size: 0.8rem; color: var(--accent); font-weight: 600; }        #dealBackdrop { display:none; position:fixed; inset:0; z-index:299; background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+    #dealBackdrop.open { display:block; }
+    #dealBadge { position: fixed; right: 20px; bottom: 20px; z-index: 300; --text: #F2F2F4; --muted: #ADADB6; --accent: #D4A43A; --accent2: #d4a843; --heading: #fff; --border: #2E2E34; --bg2: #1B1B1F; --bg3: #232328; }
+    #dealBadgeBtn { display: flex; align-items: center; gap: 18px; background: linear-gradient(rgb(15,15,15), rgb(15,15,15)) padding-box, conic-gradient(from var(--deal-angle, 0deg), transparent 0%, #D4A43A 25%, #FFF3C4 50%, #D4A43A 75%, transparent 100%) border-box; backdrop-filter: blur(8px); border: 3px solid transparent; border-radius: 20px; padding: 18px 26px; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.4); font-family: 'Inter', sans-serif; color: var(--text); position: relative; animation: dealBorderSpin 3.5s linear infinite; }
+    @property --deal-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+    @keyframes dealBorderSpin { to { --deal-angle: 360deg; } }
+    #dealBadgeBtn .db-icon { width: 54px; height: 54px; border-radius: 50%; background: rgba(212,164,58,0.15); color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    #dealBadgeBtn .db-label { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+    /* The offer amount reads white against the gold label above it. */
+    #dealBadgeBtn .db-amt { color: #fff; }
+    #dealBadgeBtn .db-time { font-family: 'Outfit', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--heading); margin-top: 2px; }
+    #dealBadgeBtn .db-cta { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-top: 4px; }
+    @media (max-width: 600px) { #dealBadgeBtn .db-label, #dealBadgeBtn .db-time, #dealBadgeBtn .db-cta { display: none; } #dealBadgeBtn > span:last-child { display: none; } #dealBadgeBtn { padding: 12px; border-radius: 50%; gap: 0; } }
+    #dealPanel { display: none; position: fixed; right: 20px; bottom: 92px; z-index: 301; width: min(340px, calc(100vw - 40px)); background: var(--bg2); border: 1px solid rgba(212,164,58,0.3); border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0,0,0,0.5); overflow: hidden; }
+    #dealPanel.open { display: block; }
+    #dealPanel .dp-close { position: absolute; right: 10px; top: 10px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.5); color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    #dealPanel .dp-body { padding: 24px; }
+    #dealPanel .dp-tag { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+    #dealPanel h3 { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: var(--heading); margin-top: 8px; line-height: 1.25; }
+    #dealPanel h3 strong { color: var(--accent); font-weight: 800; }
+    #dealPanel p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; margin-top: 10px; }
+    #dealPanel .btn { width: 100%; margin-top: 16px; }
+
+    /* ─── THEME TOGGLE ───────────────────────────────────── */
+    .theme-toggle { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--muted); cursor: pointer; flex-shrink: 0; transition: color 0.2s, border-color 0.2s; }
+    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+    .theme-toggle svg { display: block; }
+    .theme-toggle .tt-moon { display: none; }
+    [data-theme="light"] .theme-toggle .tt-sun { display: none; }
+    [data-theme="light"] .theme-toggle .tt-moon { display: block; }
+    .mobile-theme-toggle { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 500; color: var(--text); padding: 14px 0; border-bottom: 1px solid var(--border); min-height: 44px; background: none; border-left: none; border-right: none; border-top: none; width: 100%; text-align: left; cursor: pointer; font-family: 'Inter', sans-serif; }
+    .mobile-theme-toggle svg { flex-shrink: 0; }
+    .mobile-theme-toggle .tt-moon { display: none; }
+    [data-theme="light"] .mobile-theme-toggle .tt-sun { display: none; }
+    [data-theme="light"] .mobile-theme-toggle .tt-moon { display: block; }
+  </style>
+<script src="js/google-ads.js"></script>
+<link href="https://afterglolighting.org/galeria.html" rel="canonical"/>
+<meta content="Galería | AFTERGLO Lighting Co." property="og:title"/>
+<meta content="Vea instalaciones reales de AFTERGLO en todo Utah: iluminación permanente RGBW en techos y espectáculos navideños a gran escala sincronizados con música." property="og:description"/>
+<meta content="https://afterglolighting.org/galeria.html" property="og:url"/>
+<meta content="https://afterglolighting.org/og-image.jpg" property="og:image"/>
+<meta content="Una casa con luces permanentes AFTERGLO en el techo al atardecer" property="og:image:alt"/>
+<meta content="website" property="og:type"/>
+<meta content="AFTERGLO Lighting" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="https://afterglolighting.org/og-image.jpg" name="twitter:image"/>
+
+
+
+<meta content="es_US" property="og:locale"/><link href="https://afterglolighting.org/gallery.html" hreflang="en" rel="alternate"/>
+<link href="https://afterglolighting.org/galeria.html" hreflang="es" rel="alternate"/>
+<link href="https://afterglolighting.org/gallery.html" hreflang="x-default" rel="alternate"/>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+<!-- ─── NAVBAR ──────────────────────────────────────────── -->
+<nav id="navbar">
+<div class="container">
+<div class="nav-inner">
+<a class="nav-logo" href="es.html">AFTER<span>GLO</span></a>
+<ul class="nav-links">
+<li><a href="es.html">Inicio</a></li>
+<li><a href="luces-permanentes.html">Luces permanentes</a></li>
+<li><a href="luces-navidenas.html">Luces de temporada</a></li>
+<li><a href="nosotros.html">Nosotros</a></li>
+<li><a class="active" href="galeria.html">Galería</a></li>
+<li><a href="contacto.html">Contacto</a></li>
+
+<li><a class="lang-switch" href="gallery.html" hreflang="en" lang="en">English</a></li><li><button aria-label="Cambiar entre tema claro y oscuro" class="theme-toggle" id="themeToggle" type="button"><svg class="tt-sun" fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><svg class="tt-moon" fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></button></li>
+</ul>
+<a class="btn btn-primary nav-cta" href="contacto.html">Pida una cotización</a>
+<button aria-label="Abrir o cerrar el menú" class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</div>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+<a href="es.html" onclick="closeMenu()">Inicio</a>
+<a href="luces-permanentes.html" onclick="closeMenu()">Luces permanentes</a>
+<a href="luces-navidenas.html" onclick="closeMenu()">Luces de temporada</a>
+<a href="nosotros.html" onclick="closeMenu()">Nosotros</a>
+<a href="galeria.html" onclick="closeMenu()">Galería</a>
+<a href="contacto.html" onclick="closeMenu()">Contacto</a>
+<a class="btn btn-primary" href="contacto.html" onclick="closeMenu()">Pida una cotización</a>
+
+<a class="lang-switch" href="gallery.html" hreflang="en" lang="en">English</a><button class="mobile-theme-toggle" id="mobileThemeToggle" type="button"><svg class="tt-sun" fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><svg class="tt-moon" fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg><span>Cambiar tema</span></button>
+</div>
+</nav>
+<!-- ─── PAGE HERO ─────────────────────────────────────── -->
+<section id="page-hero">
+<div class="page-hero-bg"></div>
+<div class="container">
+<div class="section-label">Nuestro trabajo</div>
+<span id="main-content" tabindex="-1"></span><h1 class="section-title">Casas que hemos iluminado</h1>
+<p class="section-sub">Cada casa es diferente. Cada instalación es personal. Esto es lo que hemos creado en todo Utah.</p>
+</div>
+</section>
+<!-- ─── FULL GALLERY ────────────────────────────────────── -->
+<section id="full-gallery">
+<div class="container">
+<div class="gallery-grid">
+<div class="g-item fade-in fade-delay-2">
+<img alt="Detalle de instalación LED en el techo" data-full="Resources/House%20Images/20251227_072523.jpg" src="Resources/House%20Images/thumbs/20251227_072523.jpg" style="object-position: center 35%;"/>
+<div class="g-caption">Instalación en el techo, detalle</div>
+</div>
+<div class="g-item fade-in fade-delay-3">
+<img alt="Iluminación LED en el techo al atardecer" data-full="Resources/House%20Images/20260306_184759.jpg" decoding="async" loading="lazy" src="Resources/House%20Images/thumbs/20260306_184759.jpg"/>
+<div class="g-caption">Iluminación de techo al atardecer</div>
+</div>
+<div class="g-item fade-in fade-delay-3">
+<img alt="Iluminación LED en el techo de noche" data-full="Resources/House%20Images/20260227_214611~2.jpg" decoding="async" loading="lazy" src="Resources/House%20Images/thumbs/20260227_214611~2.jpg"/>
+<div class="g-caption">Techo de noche, de cerca</div>
+</div>
+<div class="g-item fade-in">
+<img alt="Casa con iluminación LED permanente en el techo con colores de arcoíris" decoding="async" loading="lazy" src="Resources/permanent/perm-christmas-rainbow.jpg"/>
+<div class="g-caption">Iluminación permanente, escena arcoíris</div>
+</div>
+<div class="g-item fade-in fade-delay-1">
+<img alt="Casa con iluminación LED permanente roja y azul para el día de partido" decoding="async" loading="lazy" src="Resources/permanent/perm-gameday-redblue.jpg"/>
+<div class="g-caption">Iluminación permanente, día de partido</div>
+</div>
+<div class="g-item fade-in fade-delay-2">
+<img alt="Casa con iluminación LED permanente roja, blanca y azul" decoding="async" loading="lazy" src="Resources/permanent/perm-july4-redwhiteblue.jpg"/>
+<div class="g-caption">Iluminación permanente, patriótica</div>
+</div>
+<div class="g-item fade-in">
+<img alt="Luces navideñas C9 tradicionales rojas y de blanco cálido en la nieve" decoding="async" loading="lazy" src="Resources/seasonal/seasonal-snow-gable.jpg"/>
+<div class="g-caption">Luces de cadena C9 de temporada, con nieve</div>
+</div>
+<div class="g-item fade-in fade-delay-1">
+<img alt="Árboles envueltos en luces navideñas C9 rojas y blancas" decoding="async" loading="lazy" src="Resources/seasonal/seasonal-tree-wrap-red.jpg"/>
+<div class="g-caption">Árboles envueltos de temporada</div>
+</div>
+<div class="g-item fade-in fade-delay-2">
+<img alt="Corona y columnas del porche envueltas en luces navideñas" decoding="async" loading="lazy" src="Resources/seasonal/seasonal-wreath-medallion.jpg"/>
+<div class="g-caption">Corona y columnas de temporada</div>
+</div>
+<div class="g-item fade-in fade-delay-3">
+<img alt="Instalación del canal LED en el techo, de día" data-full="Resources/House%20Images/20260203_150434.jpg" decoding="async" loading="lazy" src="Resources/House%20Images/thumbs/20260203_150434.jpg" style="object-position: center 35%;"/>
+<div class="g-caption">Instalación limpia de día, detalle del alero</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── FOOTER ───────────────────────────────────────────── -->
+<footer id="footer">
+<div class="container">
+<div class="footer-grid">
+<div>
+<div class="footer-logo">AFTER<span>GLO</span></div>
+<p class="footer-desc">La empresa líder en iluminación LED de Utah. Diseñamos e instalamos iluminación permanente RGBW en techos, luces navideñas C9 tradicionales y espectáculos de luces a gran escala sincronizados con música en todo el estado.</p>
+<div class="social-links">
+<a aria-label="Facebook" class="social-link" href="https://www.facebook.com/profile.php?id=61593685353953" rel="noopener noreferrer" target="_blank">
+<svg fill="currentColor" height="16" viewbox="0 0 24 24" width="16"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"></path></svg>
+</a>
+<a aria-label="Instagram" class="social-link" href="https://www.instagram.com/afterglo_lighting_co/?utm_source=ig_web_button_share_sheet" rel="noopener noreferrer" target="_blank">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><rect height="20" rx="5" width="20" x="2" y="2"></rect><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+</a>
+<a aria-label="Google" class="social-link" href="https://g.page/r/CYfi5sRylr0vEBM/review" rel="noopener noreferrer" target="_blank">
+<svg fill="currentColor" height="16" viewbox="0 0 24 24" width="16"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+</a>
+</div>
+</div>
+<div>
+<p class="footer-col-title">Servicios</p>
+<ul class="footer-links">
+<li><a href="luces-permanentes.html">Iluminación permanente para techos</a></li>
+<li><a href="luces-navidenas.html">Luces navideñas de temporada</a></li>
+<li><a href="contacto.html">Consulta gratis</a></li>
+</ul>
+</div>
+<div>
+<p class="footer-col-title">Zonas de servicio</p>
+<ul class="footer-links">
+<li><a href="zonas-de-servicio.html">Todo Utah</a></li>
+<li><a href="zonas-de-servicio.html#salt-lake">Condado de Salt Lake</a></li>
+<li><a href="zonas-de-servicio.html#utah">Condado de Utah</a></li>
+<li><a href="zonas-de-servicio.html#davis">Condados de Davis y Weber</a></li>
+<li><a href="zonas-de-servicio.html#salt-lake">South Jordan y Draper</a></li>
+<li><a href="zonas-de-servicio.html#washington">St. George y Park City</a></li>
+<li><a href="zonas-de-servicio.html">Ver las más de 70 ciudades →</a></li>
+</ul>
+</div>
+<div>
+<p class="footer-col-title">Contacto</p>
+<ul class="footer-contact">
+<li>
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px" viewbox="0 0 24 24" width="14"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 11a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"></path></svg>
+<a href="tel:+13853374144">(385) 337 4144</a>
+</li>
+<li>
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px" viewbox="0 0 24 24" width="14"><path d="M4 4h16c1.1 0 2 .9 2 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+<a href="mailto:afterglolights@gmail.com">afterglolights@gmail.com</a>
+</li>
+<li>
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px" viewbox="0 0 24 24" width="14"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              South Jordan, Utah 84095
+            </li>
+</ul>
+</div>
+</div>
+<div class="footer-bottom">
+<p class="footer-copy">© 2026 Ward Legacy Group LLC. Afterglo es una división de Ward Legacy Group LLC. Totalmente asegurados en Utah.</p>
+<div class="footer-legal">
+<a href="privacy.html">Política de privacidad</a>
+<a href="garantia.html">Garantía</a>
+<a href="accessibility.html">Accesibilidad</a>
+<a href="terms.html">Términos de servicio</a>
+<a href="dmca.html">DMCA</a>
+<a href="landing.html">Página de inicio</a>
+<a href="firmware.html">Actualización de firmware</a>
+</div>
+</div>
+</div>
+</footer>
+<!-- ─── FLOATING BADGES ─────────────────────────────────────── -->
+<div id="reviewsBackdrop"></div>
+<div id="reviewsWidget">
+<button aria-label="Lea nuestras reseñas de Google" id="reviewsBadgeBtn" type="button">
+<span class="rb-google"><svg height="26" viewbox="0 0 24 24" width="26"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg></span>
+<span class="rb-info">
+<span class="rb-stars">★★★★★</span>
+<span class="rb-text">Reseñas de Google</span>
+</span>
+</button>
+<div id="reviewsPanel">
+<div class="rp-header">
+<span class="rb-google"><svg height="22" viewbox="0 0 24 24" width="22"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg></span>
+<div>
+<h3>Reseñas de Google</h3>
+<p>Calificación promedio de 5.0</p>
+</div>
+<button aria-label="Cerrar" class="rp-close" id="reviewsPanelClose" type="button">✕</button>
+</div>
+<div class="rp-body">
+<div class="rp-card">
+<div class="stars">★★★★★</div>
+<p>"¡Muy impresionado con esta empresa! Los instaladores fueron profesionales y divertidos. La instalación quedó muy limpia. Me encanta lo fácil que es usar la aplicación y todo lo que se puede personalizar. Tuvimos un pequeño problema al usarla, pero el soporte que nos dieron después de la instalación fue excelente."</p>
+<div class="rp-author"><strong>Donovan L.</strong> · Reseña de Google</div>
+</div>
+<div class="rp-card">
+<div class="stars">★★★★★</div>
+<p>"Esta empresa hizo un trabajo increíble con nuestras luces. La aplicación es muy fácil de usar y el técnico nos explicó muy bien cómo usarla. ¡Cliente muy feliz!"</p>
+<div class="rp-author"><strong>Melanie W.</strong> · Reseña de Google · Local Guide</div>
+</div>
+</div>
+<div class="rp-footer">
+<a href="https://g.page/r/CYfi5sRylr0vEBM/review" rel="noopener noreferrer" target="_blank">Ver todas las reseñas en Google →</a>
+</div>
+</div>
+</div>
+<div id="dealBackdrop"></div>
+<div id="dealBadge">
+<button id="dealBadgeBtn" type="button">
+<span class="db-icon">
+<svg fill="none" height="26" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="26"><path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24L4 3a1 1 0 0 0-1 1l.24 5.59a2 2 0 0 0 .59 1.41l9.58 9.58a2 2 0 0 0 2.83 0l4.35-4.35a2 2 0 0 0 0-2.82z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>
+</span>
+<span>
+<div class="db-label">Verifique su código postal<br/><span class="db-amt">Obtenga $100 de descuento</span></div>
+<div class="db-cta">Haga clic aquí para la oferta</div>
+</span>
+</button>
+<div id="dealPanel">
+<button aria-label="Cerrar" class="dp-close" id="dealPanelClose" type="button">✕</button>
+<div class="dp-body">
+<div class="dp-tag">Oferta por código postal</div>
+<h3>Verifique su código postal y obtenga <strong>$100 de descuento</strong> en su instalación de iluminación permanente</h3>
+<p>Ingrese su código postal para confirmar que instalamos en su zona y ver desde cuánto cuesta una instalación permanente en el techo. Mencione la oferta cuando vayamos a cotizar y le descontamos $100 de su instalación. No se combina con otras ofertas.</p>
+<a class="btn btn-primary" href="landing.html#zipcheck" onclick="document.getElementById('dealPanel').classList.remove('open')">Verificar mi código postal</a>
+</div>
+</div>
+</div>
+<!-- ─── LIGHTBOX ────────────────────────────────────────── -->
+<div class="lightbox-overlay" id="lightboxOverlay">
+<div class="lightbox-box" id="lightboxBox">
+<img alt="" decoding="async" id="lightboxImg" loading="lazy" src=""/>
+<div class="lightbox-caption" id="lightboxCaption"></div>
+<button aria-label="Cerrar" class="lightbox-close" id="lightboxClose">✕</button>
+</div>
+</div>
+<script>
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 20); }, { passive: true });
+
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    let menuOpen = false;
+    hamburger.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('open', menuOpen);
+      const spans = hamburger.querySelectorAll('span');
+      if (menuOpen) {
+        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+        spans[1].style.opacity = '0';
+        spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
+      } else {
+        spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+      }
+    });
+    function closeMenu() {
+      menuOpen = false;
+      mobileMenu.classList.remove('open');
+      hamburger.querySelectorAll('span').forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+    }
+
+    const fadeEls = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    fadeEls.forEach(el => observer.observe(el));
+
+    const lbOverlay = document.getElementById('lightboxOverlay');
+    const lbImg     = document.getElementById('lightboxImg');
+    const lbCaption = document.getElementById('lightboxCaption');
+    const lbBox     = document.getElementById('lightboxBox');
+    document.querySelectorAll('.g-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const img = item.querySelector('img');
+        const caption = item.querySelector('.g-caption');
+        if (!img) return;
+        lbImg.src = img.dataset.full || img.src;
+        lbImg.alt = img.alt;
+        lbCaption.textContent = caption ? caption.textContent.trim() : '';
+        lbOverlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+    lbOverlay.addEventListener('click', e => { if (e.target === lbOverlay) closeLB(); });
+    document.getElementById('lightboxClose').addEventListener('click', closeLB);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLB(); });
+    lbBox.addEventListener('click', e => e.stopPropagation());
+    function closeLB() { lbOverlay.classList.remove('open'); document.body.style.overflow = ''; }
+
+    // Deal badge countdown
+    (function() {
+      const dealBtn = document.getElementById('dealBadgeBtn');
+      const dealPanel = document.getElementById('dealPanel');
+      const dealClose = document.getElementById('dealPanelClose');
+      const dealBackdrop = document.getElementById('dealBackdrop');
+      if (dealBtn && dealPanel) {
+        dealBtn.addEventListener('click', () => { dealPanel.classList.toggle('open'); dealBackdrop && dealBackdrop.classList.toggle('open'); });
+        dealClose && dealClose.addEventListener('click', () => { dealPanel.classList.remove('open'); dealBackdrop && dealBackdrop.classList.remove('open'); });
+        dealBackdrop && dealBackdrop.addEventListener('click', () => { dealPanel.classList.remove('open'); dealBackdrop.classList.remove('open'); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { dealPanel.classList.remove('open'); dealBackdrop && dealBackdrop.classList.remove('open'); } });
+      }
+
+      const reviewsBtn = document.getElementById('reviewsBadgeBtn');
+      const reviewsPanel = document.getElementById('reviewsPanel');
+      const reviewsClose = document.getElementById('reviewsPanelClose');
+      const reviewsBackdrop = document.getElementById('reviewsBackdrop');
+      if (reviewsBtn && reviewsPanel && reviewsBackdrop) {
+        reviewsBackdrop.addEventListener('click', () => { reviewsPanel.classList.remove('open'); reviewsBackdrop.classList.remove('open'); });
+        reviewsBtn.addEventListener('click', () => { reviewsPanel.classList.toggle('open'); reviewsBackdrop.classList.toggle('open'); });
+        reviewsClose && reviewsClose.addEventListener('click', () => { reviewsPanel.classList.remove('open'); reviewsBackdrop.classList.remove('open'); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { reviewsPanel.classList.remove('open'); reviewsBackdrop.classList.remove('open'); } });
+      }
+      const dTime = document.getElementById('dbTime');
+      if (dTime) {
+        function tick() {
+          const now = new Date();
+          let target = new Date(now.getFullYear(), 8, 30, 23, 59, 59, 999);
+          if (now.getTime() >= target.getTime()) target = new Date(now.getFullYear() + 1, 8, 30, 23, 59, 59, 999);
+          const diff = Math.max(0, target.getTime() - now.getTime());
+          const d = Math.floor(diff / 86400000);
+          const h = Math.floor((diff / 3600000) % 24);
+          const m = Math.floor((diff / 60000) % 60);
+          const s = Math.floor((diff / 1000) % 60);
+          dTime.textContent = `${String(d).padStart(2,'0')}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+        }
+        tick();
+        setInterval(tick, 1000);
+      }
+    })();
+  </script>
+<script>
+    (function() {
+      const root = document.documentElement;
+      function setTheme(t) {
+        root.setAttribute('data-theme', t);
+        try { localStorage.setItem('afterglo-theme', t); } catch (e) {}
+      }
+      function toggleTheme() {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        setTheme(next);
+      }
+      const tBtn = document.getElementById('themeToggle');
+      const tBtnMobile = document.getElementById('mobileThemeToggle');
+      tBtn && tBtn.addEventListener('click', toggleTheme);
+      tBtnMobile && tBtnMobile.addEventListener('click', toggleTheme);
+    })();
+  </script>
+</body>
+</html>

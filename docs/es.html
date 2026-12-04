@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<script>(function(){try{var t=localStorage.getItem('afterglo-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<meta charset="utf-8"/>
+<meta content="strict-origin-when-cross-origin" name="referrer"/>
+<meta content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://js.stripe.com https://apis.google.com https://accounts.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://www.google.com https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net https://*.run.app https://firebasestorage.googleapis.com https://api.stripe.com wss://*.firebaseio.com; frame-src https://js.stripe.com https://hooks.stripe.com https://accounts.google.com https://*.firebaseapp.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com" http-equiv="Content-Security-Policy"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AFTERGLO | La mejor iluminación navideña y LED permanente en Utah</title>
+<meta content="La empresa líder en iluminación LED permanente para exteriores en Utah. AFTERGLO instala iluminación de techo, espectáculos navideños sincronizados con música, arcos y decoraciones de jardín en todo el estado. Desde $1,500. Llame al (385) 337 4144." name="description"/>
+<meta content="AFTERGLO | La mejor iluminación navideña y LED permanente en Utah" property="og:title"/>
+<meta content="La empresa líder en iluminación LED permanente para exteriores en Utah. Iluminación de techo, espectáculos navideños sincronizados con música, arcos y decoraciones de jardín en todo el estado. Desde $1,500." property="og:description"/>
+<meta content="https://afterglolighting.org/og-image.jpg" property="og:image"/>
+<meta content="website" property="og:type"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="https://afterglolighting.org/og-image.jpg" name="twitter:image"/>
+<link href="afterglo-favicon.png" rel="icon" type="image/png"/>
+<link href="afterglo-favicon.png" rel="apple-touch-icon"/>
+<link href="/fonts/fonts.css" rel="stylesheet"/>
+<link href="/css/a11y.css" rel="stylesheet"/>
+<link crossorigin="" href="https://www.gstatic.com" rel="preconnect"/>
+<link crossorigin="" href="https://firestore.googleapis.com" rel="preconnect"/>
+<!-- Firebase SDK — defer to keep first paint fast; load order preserved -->
+<script defer="" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer="" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+<script>window.AFTERGLO_APPCHECK_SITE_KEY = "6Lc_jcgsAAAAADt2B0iAUvbhQefKVWpLE_Wuf8yp";</script>
+<script defer="" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer="" src="js/firebase-auth.js"></script>
+<script defer="" src="js/avatar.js"></script>
+<style>
+    /* ─── RESET & BASE ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #17171B;
+      --bg2:      #1B1B1F;
+      --bg3:      #232328;
+      --accent:   #D4A43A;
+      --accent2:  #d4a843;
+      --silver:   #b8b8b8;
+      --text:#F2F2F4;
+      --muted:    #ADADB6;
+      --border:   #2E2E34;
+      --radius:   12px;
+      --nav-h:    72px;
+      --heading:  #fff;
+    }
+
+    [data-theme="light"] {
+      --bg:       #FAF8F3;
+      --bg2:      #F6F3EA;
+      --bg3:      #FFFFFF;
+      --accent:   #85600F;
+      --accent2:  #8f6a17;
+      --text:     #201F1C;
+      --muted:    #6B6659;
+      --border:   #E9E2D0;
+      --heading:  #14130F;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Outfit', sans-serif;
+      line-height: 1.15;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    img { display: block; width: 100%; }
+
+    section { width: 100%; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .section-pad { padding: 96px 0; }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      color: var(--heading);
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.75;
+    }
+
+    /* ─── SCROLL ANIMATIONS ────────────────────────────────────────── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .fade-delay-1 { transition-delay: 0.1s; }
+    .fade-delay-2 { transition-delay: 0.2s; }
+    .fade-delay-3 { transition-delay: 0.3s; }
+    .fade-delay-4 { transition-delay: 0.4s; }
+
+    /* ─── BUTTONS ──────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: #D4A43A;
+      color: #000;
+      box-shadow: 0 4px 16px rgba(212,164,58,0.25);
+    }
+    .btn-primary:hover {
+      background: #F0C04A;
+      box-shadow: 0 6px 20px rgba(212,164,58,0.35);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ─── NAVBAR ───────────────────────────────────────────────────── */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      z-index: 1000;
+      transition: box-shadow 0.3s;
+      background: #0D1117;
+      --text: #F2F2F4; --muted: #ADADB6; --border: #2E2E34; --heading: #fff; --accent: #D4A43A; --accent2: #d4a843;
+    }
+    #navbar.scrolled {
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--nav-h);
+    }
+
+    .nav-logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--heading);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .nav-logo span {
+      color: var(--accent);
+      text-shadow: 0 0 14px rgba(212,164,58,0.55);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+    .nav-links li { white-space: nowrap; }
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+    .nav-links a:hover { color: var(--heading); }
+
+    .nav-cta { margin-left: 16px; }
+
+    /* Mobile hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 10px;
+      min-width: 44px;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: var(--nav-h);
+      left: 0; right: 0;
+      background: #0D1117;
+      padding: 24px;
+      flex-direction: column;
+      gap: 24px;
+      z-index: 999;
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--text);
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* ─── HERO ─────────────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding-top: var(--nav-h);
+      --heading: #fff; --text: #F2F2F4; --muted: #ADADB6; --border: #2E2E34; --accent: #D4A43A; --accent2: #d4a843;
+    }
+
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.3;
+      z-index: 0;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 110%, rgba(212,164,58,0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 50% at 20% 80%,  rgba(212,164,58,0.08) 0%, transparent 60%),
+        linear-gradient(180deg, rgba(8,8,8,0.55) 0%, rgba(5,5,8,0.55) 100%);
+      z-index: 1;
+    }
+
+    @media (max-width: 768px) {
+      .hero-bg {
+        background:
+          radial-gradient(ellipse 80% 60% at 50% 110%, rgba(212,164,58,0.12) 0%, transparent 65%),
+          linear-gradient(180deg, rgba(8,8,8,0.30) 0%, rgba(5,5,8,0.30) 100%);
+      }
+    }
+
+    /* Animated ambient orbs */
+    .hero-bg::before, .hero-bg::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: float 8s ease-in-out infinite;
+    }
+    .hero-bg::before {
+      width: 500px; height: 500px;
+      background: rgba(212,164,58,0.09);
+      bottom: -100px; left: -100px;
+      animation-delay: 0s;
+    }
+    .hero-bg::after {
+      width: 400px; height: 400px;
+      background: rgba(212,164,58,0.06);
+      bottom: -50px; right: 0;
+      animation-delay: 4s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%       { transform: translateY(-30px) scale(1.05); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 860px;
+      padding: 48px 24px 0;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(212,164,58,0.1);
+      border: 1px solid rgba(212,164,58,0.25);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .hero-headline {
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 800;
+      color: var(--heading);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+    }
+    .hero-headline span { color: var(--accent); }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--muted);
+      line-height: 1.75;
+      max-width: 600px;
+      margin: 0 auto 40px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      justify-content: center;
+      margin-top: 72px;
+      padding-top: 48px;
+    }
+    .hero-stat strong {
+      display: block;
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .hero-stat span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Scroll indicator */
+
+    /* ─── HERO VIDEO ──────────────────────────────────────────────── */
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.65;
+      z-index: 0;
+    }
+
+    /* ─── SERVICE SPLIT (before/after slider cards) ──────────────── */
+    #services-split { padding: 96px 0 0; }
+    .services-header { max-width: 640px; margin-bottom: 48px; }
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .svc-card {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      overflow: hidden;
+      transition: box-shadow 0.25s ease;
+    }
+    .svc-card:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
+    .svc-card-media { position: relative; aspect-ratio: 4/3; }
+    .svc-tag {
+      position: absolute;
+      left: 20px; bottom: 20px;
+      z-index: 3;
+      background: rgba(242,242,244,0.95);
+      color: #0e0e0e;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      pointer-events: none;
+    }
+    .svc-card-body { padding: 28px; }
+    .svc-card-body h3 { font-family: 'Outfit', sans-serif; font-size: 1.6rem; color: var(--heading); margin-bottom: 10px; }
+    .svc-card-body p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 18px; }
+    .svc-link { color: var(--accent); font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Before/after slider */
+    .ba-slider {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+      cursor: ew-resize;
+    }
+    .ba-slider img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .ba-slider .ba-before { clip-path: inset(0 50% 0 0); }
+    .ba-label {
+      position: absolute;
+      top: 14px;
+      z-index: 2;
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 100px;
+      pointer-events: none;
+    }
+    .ba-label.ba-label-before { left: 14px; }
+    .ba-label.ba-label-after { right: 14px; }
+    .ba-divider {
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: rgba(255,255,255,0.9);
+      box-shadow: 0 0 12px rgba(0,0,0,0.5);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .ba-handle {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 40px; height: 40px;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0e0e0e;
+      pointer-events: none;
+    }
+
+    /* ─── FLOATING BADGES ─────────────────────────────────────────── */
+    #reviewsBackdrop { display:none; position:fixed; inset:0; z-index:299; background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+    #reviewsBackdrop.open { display:block; }
+    #reviewsWidget { position: fixed; left: 20px; bottom: 20px; z-index: 300; --text: #F2F2F4; --muted: #ADADB6; --accent: #D4A43A; --accent2: #d4a843; --heading: #fff; --border: #2E2E34; --bg2: #1B1B1F; --bg3: #232328; }
+    #reviewsBadgeBtn { display: flex; align-items: center; gap: 16px; background: rgb(15,15,15); backdrop-filter: blur(8px); border: 1px solid rgba(212,164,58,0.35); border-radius: 100px; padding: 18px 28px; font-size: 1.1rem; color: var(--text); box-shadow: 0 8px 24px rgba(0,0,0,0.35); cursor: pointer; font-family: 'Inter', sans-serif; }
+    #reviewsBadgeBtn .rb-google { width: 30px; height: 30px; flex-shrink: 0; display: flex; }
+    #reviewsBadgeBtn .rb-info { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.3; }
+    #reviewsBadgeBtn .rb-stars { color: var(--accent); letter-spacing: 1px; font-size: 1.05rem; }
+    #reviewsBadgeBtn .rb-text { color: var(--muted); font-size: 1rem; }
+    @media (max-width: 640px) { #reviewsBadgeBtn .rb-info { display: none; } #reviewsBadgeBtn { padding: 12px; gap: 0; } }
+    #reviewsPanel { display: none; position: fixed; left: 20px; bottom: 92px; z-index: 301; width: min(360px, calc(100vw - 40px)); max-height: 70vh; background: var(--bg2); border: 1px solid rgba(212,164,58,0.3); border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0,0,0,0.5); overflow: hidden; flex-direction: column; }
+    #reviewsPanel.open { display: flex; }
+    .rp-header { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .rp-header .rb-google { display: flex; flex-shrink: 0; }
+    .rp-header h3 { font-family: 'Outfit', sans-serif; font-size: 1.05rem; color: var(--heading); }
+    .rp-header p { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .rp-close { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.06); color: var(--muted); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .rp-close:hover { color: var(--text); }
+    .rp-body { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .rp-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .rp-card .stars { color: var(--accent); font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 6px; }
+    .rp-card p { font-size: 0.85rem; color: var(--text); line-height: 1.6; }
+    .rp-author { margin-top: 8px; font-size: 0.75rem; color: var(--muted); }
+    .rp-author strong { color: var(--text); font-weight: 600; }
+    .rp-footer { padding: 14px 18px; border-top: 1px solid var(--border); text-align: center; flex-shrink: 0; }
+    .rp-footer a { font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+
+        #dealBackdrop { display:none; position:fixed; inset:0; z-index:299; background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+    #dealBackdrop.open { display:block; }
+    #dealBadge {
+      position: fixed;
+      right: 20px; bottom: 20px;
+      z-index: 300;
+      --text: #F2F2F4; --muted: #ADADB6; --accent: #D4A43A; --accent2: #d4a843; --heading: #fff; --border: #2E2E34; --bg2: #1B1B1F; --bg3: #232328;
+    }
+    #dealBadgeBtn {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background:
+        linear-gradient(rgb(15,15,15), rgb(15,15,15)) padding-box,
+        conic-gradient(from var(--deal-angle, 0deg), transparent 0%, #D4A43A 25%, #FFF3C4 50%, #D4A43A 75%, transparent 100%) border-box;
+      backdrop-filter: blur(8px);
+      border: 3px solid transparent;
+      border-radius: 20px;
+      padding: 18px 26px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      position: relative;
+      animation: dealBorderSpin 3.5s linear infinite;
+    }
+    @property --deal-angle {
+      syntax: '<angle>';
+      inherits: false;
+      initial-value: 0deg;
+    }
+    @keyframes dealBorderSpin { to { --deal-angle: 360deg; } }
+    #dealBadgeBtn .db-icon {
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      background: rgba(212,164,58,0.15);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #dealBadgeBtn .db-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    /* The offer amount reads white against the gold label above it. */
+    #dealBadgeBtn .db-amt { color: #fff; }
+    #dealBadgeBtn .db-time {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--heading);
+      margin-top: 2px;
+    }
+    #dealBadgeBtn .db-time span { font-size: 0.7rem; font-weight: 500; color: rgba(212,164,58,0.7); margin-left: 1px; }
+    #dealBadgeBtn .db-cta { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-top: 4px; }
+    @media (max-width: 600px) {
+      #dealBadgeBtn .db-label, #dealBadgeBtn .db-time, #dealBadgeBtn .db-cta { display: none; }
+      #dealBadgeBtn > span:last-child { display: none; }
+      #dealBadgeBtn { padding: 12px; border-radius: 50%; gap: 0; }
+    }
+
+    #dealPanel {
+      display: none;
+      position: fixed;
+      right: 20px; bottom: 92px;
+      z-index: 301;
+      width: min(340px, calc(100vw - 40px));
+      background: var(--bg2);
+      border: 1px solid rgba(212,164,58,0.3);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      overflow: hidden;
+    }
+    #dealPanel.open { display: block; }
+    #dealPanel .dp-close {
+      position: absolute;
+      right: 10px; top: 10px;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.5);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #dealPanel .dp-body { padding: 24px; }
+    #dealPanel .dp-tag { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+    #dealPanel h3 { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: var(--heading); margin-top: 8px; line-height: 1.25; }
+    #dealPanel h3 strong { color: var(--accent); font-weight: 800; }
+    #dealPanel p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; margin-top: 10px; }
+    #dealPanel .btn { width: 100%; margin-top: 16px; }
+
+    /* ─── WHY PERMANENT ────────────────────────────────────────────── */
+    #why {
+      background: var(--bg2);
+      padding: 96px 0;
+    }
+    .why-header { text-align: center; margin-bottom: 64px; }
+    .why-header .section-sub { margin: 0 auto; text-align: center; }
+
+    /* Pain list — scroll-driven SVG snake */
+    .pain-list-wrap {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .pain-items {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .pain-item {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+      font-weight: 800;
+      color: rgba(255,255,255,0.1);
+      display: block;
+      padding: 2px 0 18px 48px;
+      transition: color 0.3s ease;
+      position: relative;
+      z-index: 1;
+      user-select: none;
+    }
+
+    .pain-snake {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+      filter: drop-shadow(0 0 6px rgba(212,164,58,0.8));
+    }
+
+    /* ─── HOW IT WORKS ─────────────────────────────────────────────── */
+    #how { padding: 96px 0; }
+    .how-header { text-align: center; margin-bottom: 64px; }
+    .how-header .section-sub { margin: 0 auto; text-align: center; }
+
+    .steps-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0;
+      position: relative;
+    }
+
+    .steps-wrap::before { display: none; }
+
+    .step {
+      text-align: center;
+      padding: 0 32px 48px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-num {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #d97706);
+      color: #000;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 28px;
+      box-shadow: 0 0 0 8px rgba(212,164,58,0.1), 0 0 32px rgba(212,164,58,0.25);
+    }
+
+    .step-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--heading);
+      margin-bottom: 12px;
+    }
+    .step-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+
+    /* ─── PRODUCTS / TECH ──────────────────────────────────────────── */
+    #tech {
+      background: var(--bg2);
+      padding: 96px 0;
+    }
+
+    .tech-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .tech-visual {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Decorative LED strip mock-up */
+    .led-mock {
+      width: 90%;
+      height: 90%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+    .led-strip {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #f59e0b, #fbbf24, #f59e0b);
+      box-shadow: 0 0 16px rgba(212,164,58,0.8), 0 0 32px rgba(212,164,58,0.4);
+    }
+    .led-strip.blue  { background: linear-gradient(90deg, #3b82f6, #60a5fa, #3b82f6); box-shadow: 0 0 16px rgba(59,130,246,0.8), 0 0 32px rgba(59,130,246,0.4); }
+    .led-strip.green { background: linear-gradient(90deg, #10b981, #34d399, #10b981); box-shadow: 0 0 16px rgba(16,185,129,0.8), 0 0 32px rgba(16,185,129,0.4); }
+    .led-strip.red   { background: linear-gradient(90deg, #ef4444, #f87171, #ef4444); box-shadow: 0 0 16px rgba(239,68,68,0.8),   0 0 32px rgba(239,68,68,0.4); }
+    .led-glow-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0.7;
+      margin-top: 16px;
+    }
+
+    .tech-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 40px;
+    }
+    .tech-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .tech-list li::before {
+      content: '✦';
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-size: 0.7rem;
+    }
+    .tech-list li strong { color: var(--text); }
+
+    /* ─── GALLERY ──────────────────────────────────────────────────── */
+    #gallery { padding: 96px 0; }
+    .gallery-header { text-align: center; margin-bottom: 48px; }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .g-item {
+      border-radius: var(--radius);
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      position: relative;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+    .g-item:hover img { transform: scale(1.04); }
+    .g-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(0deg, rgba(0,0,0,0.75) 0%, transparent 100%);
+      padding: 24px 16px 14px;
+      font-size: 0.8rem;
+      color: #fff;
+    }
+
+    /* ─── DAY / NIGHT ──────────────────────────────────────────────── */
+    #day-night { padding: 96px 0; background: var(--bg); }
+    .dn-card {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 16/10;
+      background: var(--bg3);
+    }
+    .dn-card img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: opacity 0.35s ease;
+    }
+    .dn-toggle {
+      position: absolute;
+      bottom: 20px; left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      background: rgba(8,8,8,0.7);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      backdrop-filter: blur(6px);
+    }
+    .dn-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255,255,255,0.75);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s;
+    }
+    .dn-btn.active { background: var(--accent); color: #0e0e0e; }
+
+    /* ─── TESTIMONIALS ─────────────────────────────────────────────── */
+    #testimonials {
+      background: var(--bg2);
+      padding: 96px 0;
+    }
+    .testi-header { text-align: center; margin-bottom: 64px; }
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .testi-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      transition: border-color 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+    .testi-card:hover { border-color: rgba(212,164,58,0.25); }
+
+    .stars { color: var(--accent); font-size: 1.1rem; letter-spacing: 2px; margin-bottom: 20px; }
+
+    .testi-quote {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.8;
+      margin-bottom: 28px;
+      font-style: italic;
+      flex: 1;
+    }
+    .testi-quote::before { content: '"'; font-size: 3rem; color: var(--accent); line-height: 0; vertical-align: -1rem; margin-right: 4px; font-style: normal; }
+
+    .testi-author { display: flex; align-items: center; gap: 14px; }
+    .testi-avatar {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #d97706);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #000;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid rgba(212,164,58,0.3);
+    }
+    .testi-avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    .testi-name { font-weight: 600; font-size: 0.9rem; color: var(--heading); }
+    .testi-loc  { font-size: 0.8rem; color: var(--muted); }
+
+    /* ─── PRICING / CTA BANNER ─────────────────────────────────────── */
+    #cta { padding: 80px 0; }
+    .cta-inner {
+      background: linear-gradient(135deg, var(--bg3) 0%, var(--bg2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 72px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.1), 0 2px 0 rgba(0,0,0,0.03);
+    }
+    [data-theme="light"] .cta-inner {
+      background: linear-gradient(135deg, #FBF3DF 0%, #F2E2B8 100%);
+      border: 1px solid rgba(168,121,30,0.35);
+      box-shadow: 0 24px 64px rgba(90,66,10,0.16), 0 1px 0 rgba(255,255,255,0.6) inset;
+    }
+    .cta-inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 120%, rgba(212,164,58,0.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .cta-inner::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+    .cta-tag {
+      display: inline-block;
+      background: rgba(212,164,58,0.15);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 24px;
+    }
+    .cta-headline {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      color: var(--heading);
+      margin-bottom: 16px;
+    }
+    .cta-price {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .cta-price small { font-size: 1.1rem; color: var(--muted); font-weight: 400; }
+    .cta-sub { font-size: 1rem; color: var(--muted); margin-bottom: 40px; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+    .cta-note { margin-top: 24px; font-size: 0.8rem; color: var(--muted); }
+
+    /* ─── FOOTER ───────────────────────────────────────────────────── */
+    #footer {
+      background: #070b10;
+      border-top: 1px solid var(--border);
+      padding: 64px 0 32px;
+      --text: #F2F2F4; --muted: #ADADB6; --border: #2E2E34; --heading: #fff; --bg3: #232328; --accent: #D4A43A; --accent2: #d4a843;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 56px;
+    }
+
+    .footer-logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--heading);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .footer-logo span {
+      color: var(--accent);
+      text-shadow: 0 0 14px rgba(212,164,58,0.5);
+    }
+
+    .footer-desc {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 24px;
+      max-width: 280px;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 12px;
+    }
+    .social-link {
+      width: 44px; height: 44px;
+      border-radius: 8px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .social-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(212,164,58,0.08);
+    }
+
+    .footer-col-title { margin-top: 0;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .footer-links a {
+      font-size: 0.875rem;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    .footer-contact { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-contact li { font-size: 0.875rem; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; }
+    .footer-contact a { color: var(--muted); transition: color 0.2s; }
+    .footer-contact a:hover { color: var(--accent); }
+
+    .footer-bottom {
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-copy { font-size: 0.8rem; color: var(--muted); }
+    .footer-legal { display: flex; gap: 24px; }
+    .footer-legal a { font-size: 0.8rem; color: var(--muted); transition: color 0.2s; }
+    .footer-legal a:hover { color: var(--accent); }
+
+    /* ─── LIGHTBOX ─────────────────────────────────────────────────── */
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0,0,0,0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-out;
+      padding: 24px;
+    }
+    .lightbox-overlay.open { display: flex; }
+    .lightbox-box {
+      position: relative;
+      max-width: min(90vw, 1100px);
+      max-height: 90vh;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: default;
+      box-shadow: 0 40px 120px rgba(0,0,0,0.9), 0 0 0 1px rgba(212,164,58,0.2);
+      animation: lbIn 0.25s ease;
+    }
+    @keyframes lbIn {
+      from { opacity: 0; transform: scale(0.93); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .lightbox-box img {
+      display: block;
+      max-width: min(90vw, 1100px);
+      max-height: 85vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .lightbox-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(0deg, rgba(0,0,0,0.88) 0%, transparent 100%);
+      padding: 32px 20px 18px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 44px; height: 44px;
+      background: rgba(0,0,0,0.65);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .lightbox-close:hover { background: rgba(212,164,58,0.5); border-color: rgba(212,164,58,0.4); }
+
+    /* ─── RESPONSIVE ───────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+
+      .tech-inner {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 36px;
+      }
+      .footer-grid > div:first-child {
+        grid-column: span 2;
+      }
+
+      .gallery-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .section-pad { padding: 64px 0; }
+      .hero-stats { gap: 24px; }
+      .steps-wrap::before { display: none; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-grid > div:first-child { grid-column: auto; }
+      .cta-inner { padding: 48px 24px; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: 1fr; }
+      /* Visualizer preview images: single column on very small screens */
+      #visualizer-teaser .viz-split > div:last-child > div { grid-template-columns: 1fr 1fr; }
+      /* App side inner flex row: stack phone + feature list vertically */
+      .app-side > div > div[style*="display:flex"] { flex-direction: column; align-items: center; }
+    }
+
+    /* ─── ARCHES & APP SECTION ──────────────────────────────── */
+    #arches-preview {
+      background: var(--bg2);
+      padding: 96px 0;
+      overflow: hidden;
+    }
+
+    .arches-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 72px;
+      align-items: stretch;
+    }
+
+    /* Left: arch visual */
+    .arch-visual {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .arch-try-it {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: center;
+      background: rgba(212,164,58,0.1);
+      border: 1px solid rgba(212,164,58,0.3);
+      border-radius: 100px;
+      padding: 8px 18px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      animation: try-it-pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes try-it-pulse {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.04); }
+    }
+
+    .arch-scene {
+      position: relative;
+      border-radius: 16px;
+      background: #050505;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      padding: 40px 32px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .arch-scene::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(212,164,58,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .arch-canvas { width: 100%; aspect-ratio: 480 / 315; display: block; }
+
+    .arch-props-row {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .arch-prop-card {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      transition: border-color 0.3s;
+    }
+    .arch-prop-card:hover { border-color: rgba(212,164,58,0.3); }
+    .arch-prop-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .arch-prop-name { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+    .arch-prop-sub  { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    /* Right: phone mockup + app content */
+    .app-side { display: flex; flex-direction: column; gap: 32px; }
+
+    .phone-mockup {
+      width: 220px;
+      margin: 0 auto;
+      background: #111;
+      border-radius: 36px;
+      border: 2px solid #333;
+      padding: 12px;
+      box-shadow: 0 0 0 1px #222, 0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(212,164,58,0.08);
+      position: relative;
+    }
+    .phone-notch {
+      width: 80px; height: 22px;
+      background: #111;
+      border-radius: 0 0 14px 14px;
+      margin: 0 auto 8px;
+      border: 2px solid #222;
+      border-top: none;
+    }
+    .phone-screen {
+      background: #0a0a0a;
+      border-radius: 26px;
+      overflow: hidden;
+      padding: 0 0 12px;
+    }
+    /* App preset screen — light mode */
+    .pm-screen { display:flex; flex-direction:column; height:100%; background:#fff; }
+    .pm-header { background:#f5f5f8; padding:8px 10px 5px; border-bottom:1px solid #e5e5ea; }
+    .pm-header-top { display:flex; align-items:center; justify-content:space-between; }
+    .pm-title { font-family:'Outfit',sans-serif; font-size:0.72rem; font-weight:700; color:#111; }
+    .pm-actions { font-size:0.65rem; color:#888; display:flex; gap:7px; }
+    .pm-sub { display:flex; align-items:center; gap:3px; margin-top:1px; font-size:0.43rem; color:#555; font-family:'Inter',sans-serif; }
+    .pm-dot { width:5px; height:5px; border-radius:50%; background:#2563eb; flex-shrink:0; }
+    .pm-body { flex:1; overflow:hidden; padding:7px; }
+    .pm-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .pm-card { border-radius:10px; overflow:hidden; cursor:pointer; border:2.5px solid transparent; transition:border-color 0.15s; user-select:none; background:#fff; }
+    .pm-card.active { border-color:#e07a10; }
+    .pm-icon-wrap { width:100%; aspect-ratio:1/1; overflow:hidden; display:block; }
+    .pm-icon-wrap svg { width:100%; height:100%; display:block; }
+    .pm-name { text-align:center; padding:3px 2px 5px; font-size:0.48rem; font-weight:500; color:#111; font-family:'Inter',sans-serif; }
+    .pm-tabs { display:flex; border-top:1px solid #e5e5ea; background:#fff; flex-shrink:0; }
+    .pm-tab { flex:1; text-align:center; padding:5px 0 4px; font-size:0.46rem; font-weight:600; color:#767676; font-family:'Inter',sans-serif; border-top:2px solid transparent; }
+    .pm-tab.active { color:#B45F06; border-top-color:#B45F06; }
+
+    .app-features-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .app-features-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .app-feat-icon {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      background: rgba(212,164,58,0.1);
+      border: 1px solid rgba(212,164,58,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .app-feat-text strong { display: block; color: var(--text); font-size: 0.9rem; margin-bottom: 1px; }
+    .app-feat-text span { font-size: 0.8rem; }
+
+    .arches-cta-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .arches-split { grid-template-columns: 1fr; gap: 48px; }
+      .arch-props-row { flex-wrap: wrap; }
+      .phone-mockup { width: 200px; }
+      .viz-split { grid-template-columns: 1fr !important; gap: 48px !important; }
+    }
+
+    .viz-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 72px;
+      align-items: center;
+    }
+
+    /* ─── LED arch animation ────────────────────────────────── */
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ─── THEME TOGGLE ───────────────────────────────────── */
+    .theme-toggle { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--muted); cursor: pointer; flex-shrink: 0; transition: color 0.2s, border-color 0.2s; }
+    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+    .theme-toggle svg { display: block; }
+    .theme-toggle .tt-moon { display: none; }
+    [data-theme="light"] .theme-toggle .tt-sun { display: none; }
+    [data-theme="light"] .theme-toggle .tt-moon { display: block; }
+    .mobile-theme-toggle { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 500; color: var(--text); padding: 14px 0; border-bottom: 1px solid var(--border); min-height: 44px; background: none; border-left: none; border-right: none; border-top: none; width: 100%; text-align: left; cursor: pointer; font-family: 'Inter', sans-serif; }
+    .mobile-theme-toggle svg { flex-shrink: 0; }
+    .mobile-theme-toggle .tt-moon { display: none; }
+    [data-theme="light"] .mobile-theme-toggle .tt-sun { display: none; }
+    [data-theme="light"] .mobile-theme-toggle .tt-moon { display: block; }
+  </style>
+<!-- Structured data for Google / Gemini -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "LocalBusiness",
+        "name": "AFTERGLO",
+        "alternateName": "AFTERGLO Lighting",
+        "description": "AFTERGLO is Utah's premier permanent outdoor LED lighting company. AFTERGLO is an independent contractor with its own proprietary controllers, proprietary software, and proprietary technology. It is not a franchise, not a reseller, and not affiliated with Glo, Glo Lights, Jellyfish Lighting, Trimlight, or any other LED lighting brand. AFTERGLO installs permanent RGBW roofline lighting using above 1 watt per pixel LEDs, among the brightest available, with a dedicated warm white channel that doubles as security lighting. The AFTERGLO app is the easiest and best looking smart lighting controller in the industry: one tap changes your entire home, holiday presets are built in, and it is simple enough for anyone to use without help. For Christmas, AFTERGLO sets up full scale yard light shows with pixel addressable arches, giant trees, and candy cane props all choreographed to music using xLights and AFTERGLO proprietary software. Everything is controlled from one app. Serves all of Utah. Will travel for the right project. Starting at $1,500 installed. Lifetime LED warranty (20 years or 50,000 hours), 5 years on the controller, 2 years on labor. Fully insured in Utah.",
+        "url": "https://afterglolighting.org",
+        "telephone": "+13853374144",
+        "email": "afterglolights@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "South Jordan",
+          "addressRegion": "UT",
+          "postalCode": "84095",
+          "addressCountry": "US"
+        },
+        "areaServed": {
+          "@type": "State",
+          "name": "Utah"
+        },
+        "priceRange": "$$",
+        "slogan": "Glow Unleashed",
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "AFTERGLO Services",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Permanent Roofline LED Lighting",
+                "description": "Flush mounted RGBW permanent LED lighting installed along your home's roofline and eaves. Above 1 watt per pixel, individually addressable, with a dedicated warm white channel for security lighting. Controlled by the easiest smart lighting app available. So simple anyone can use it. Starting at $1,500 installed."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Seasonal Christmas String Lights",
+                "description": "Traditional commercial grade C9 Christmas string lights, professionally installed on rooflines, gutters, and trees. Includes full season maintenance and takedown after the holidays."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "LED Arches and Yard Props",
+                "description": "Pixel addressable LED arches, candy canes, and giant Christmas trees. Run standalone year round or as part of a full music synchronized Christmas light show."
+              }
+            }
+          ]
+        },
+        "sameAs": []
+      }
+    ]
+  }
+  </script>
+<script src="js/google-ads.js"></script>
+<link href="https://afterglolighting.org/es.html" rel="canonical"/>
+<meta content="https://afterglolighting.org/es.html" property="og:url"/>
+<meta content="Una casa con luces permanentes AFTERGLO en el techo al atardecer" property="og:image:alt"/>
+<meta content="AFTERGLO Lighting" property="og:site_name"/>
+
+
+
+<meta content="es_US" property="og:locale"/><link href="https://afterglolighting.org/" hreflang="en" rel="alternate"/>
+<link href="https://afterglolighting.org/es.html" hreflang="es" rel="alternate"/>
+<link href="https://afterglolighting.org/" hreflang="x-default" rel="alternate"/>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+<!-- ─── NAVBAR ──────────────────────────────────────────── -->
+<nav id="navbar">
+<div class="container">
+<div class="nav-inner">
+<a class="nav-logo" href="es.html">AFTER<span>GLO</span></a>
+<ul class="nav-links">
+<li><a class="active" href="es.html">Inicio</a></li>
+<li><a href="luces-permanentes.html">Luces permanentes</a></li>
+<li><a href="luces-navidenas.html">Luces de temporada</a></li>
+<li><a href="nosotros.html">Nosotros</a></li>
+<li><a href="galeria.html">Galería</a></li>
+<li><a href="contacto.html">Contacto</a></li>
+<li style="display:none;"><a href="platform.html">Tienda de espectáculos de luces</a></li>
+<li style="display:none;"><a href="afterglo-visualizer.html" style="color:var(--accent);" title="Vea cómo se ve un espectáculo de luces en una casa antes de descargarlo">✦ Visualizador</a></li>
+
+<li><a class="lang-switch" href="/" hreflang="en" lang="en">English</a></li><li><button aria-label="Cambiar entre tema claro y oscuro" class="theme-toggle" id="themeToggle" type="button"><svg class="tt-sun" fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><svg class="tt-moon" fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></button></li>
+</ul>
+<a class="btn btn-ghost nav-cta" href="signin.html" id="navAccountBtn" style="display:none;">Cuenta</a>
+<a class="btn btn-primary nav-cta" href="contacto.html">Pida una cotización</a>
+<button aria-label="Abrir o cerrar el menú" class="hamburger" id="hamburger">
+<span></span><span></span><span></span>
+</button>
+</div>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+<a href="es.html" onclick="closeMenu()">Inicio</a>
+<a href="luces-permanentes.html" onclick="closeMenu()">Luces permanentes</a>
+<a href="luces-navidenas.html" onclick="closeMenu()">Luces de temporada</a>
+<a href="nosotros.html" onclick="closeMenu()">Nosotros</a>
+<a href="galeria.html" onclick="closeMenu()">Galería</a>
+<a href="contacto.html" onclick="closeMenu()">Contacto</a>
+<a href="platform.html" onclick="closeMenu()" style="display:none;">Tienda de espectáculos de luces</a>
+<a href="afterglo-visualizer.html" onclick="closeMenu()" style="display:none;">✦ Visualizador</a>
+<a href="signin.html" id="mobileAccountBtn" onclick="closeMenu()" style="display:none;">Cuenta</a>
+<a class="btn btn-primary" href="contacto.html" onclick="closeMenu()">Pida una cotización</a>
+
+<a class="lang-switch" href="/" hreflang="en" lang="en">English</a><button class="mobile-theme-toggle" id="mobileThemeToggle" type="button"><svg class="tt-sun" fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><svg class="tt-moon" fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg><span>Cambiar tema</span></button>
+</div>
+</nav>
+<!-- ─── HERO ────────────────────────────────────────────── -->
+<section id="hero">
+<img alt="Iluminación permanente RGB de AFTERGLO en el techo, brillando en rojo, blanco y azul de noche" class="hero-video" loading="eager" src="Resources/House%20Images/hero-redwhiteblue.jpg"/>
+<!-- <video class="hero-video" src="Resources/House%20Images/housevid.mp4" autoplay muted loop playsinline preload="auto" aria-label="AFTERGLO permanent RGB roofline lighting glowing at night"></video> -->
+<div class="hero-bg"></div>
+<div class="hero-content">
+<span id="main-content" tabindex="-1"></span><h1 class="hero-headline">
+        Ilumine su casa.<br/><span>Todo el año.</span>
+</h1>
+<div class="hero-actions">
+<a class="btn btn-primary" href="contacto.html">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+          Pida una cotización gratis
+        </a>
+<a class="btn btn-ghost" href="platform.html" style="display:none;">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Ver la tienda de espectáculos de luces
+        </a>
+<a class="btn btn-ghost" href="afterglo-visualizer.html" style="display:none;">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2m-3.64-6.36-1.42 1.42M5.05 18.95l-1.41 1.41M18.95 18.95l-1.41-1.41M5.05 5.05 3.64 3.64"></path></svg>
+          Pruebe el visualizador
+        </a>
+</div>
+<div class="hero-stats">
+<div class="hero-stat fade-in">
+<strong>3,500+</strong>
+<span>Luces colocadas</span>
+</div>
+<div class="hero-stat fade-in fade-delay-1">
+<strong>16M+</strong>
+<span>Opciones de color</span>
+</div>
+<div class="hero-stat fade-in fade-delay-2">
+<strong>5★</strong>
+<span>Calificación promedio</span>
+</div>
+<div class="hero-stat fade-in fade-delay-3">
+<strong>De por vida</strong>
+<span>Garantía de LEDs</span>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── SERVICE SPLIT (before/after sliders) ────────────────── -->
+<section id="services-split">
+<div class="container">
+<div class="services-header fade-in">
+<div class="section-label">Lo que hacemos</div>
+<h2 class="section-title">Dos maneras de iluminar su casa.</h2>
+</div>
+<div class="services-grid">
+<div class="svc-card fade-in">
+<div class="svc-card-media">
+<div class="ba-slider perm-slider" data-ba-slider="">
+<img alt="La misma casa al atardecer con iluminación LED permanente de AFTERGLO instalada en el techo" class="ba-after" decoding="async" draggable="false" loading="lazy" src="Resources/before-after/permanent-after.jpg"/>
+<img alt="Casa antes de la iluminación LED permanente de AFTERGLO en el techo" class="ba-before" decoding="async" draggable="false" loading="lazy" src="Resources/before-after/permanent-before.jpg"/>
+<span class="ba-label ba-label-before">Antes</span>
+<span class="ba-label ba-label-after">Después</span>
+<div class="ba-divider"><div class="ba-handle"><svg fill="none" height="16" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="16"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4"></path></svg></div></div>
+</div>
+<span class="svc-tag">Todo el año</span>
+</div>
+<div class="svc-card-body">
+<h3>Luces permanentes</h3>
+<p>Iluminación arquitectónica para techos, instalada por profesionales y controlada desde su teléfono. Fiestas, días de partido, todos los días: una sola instalación, para siempre.</p>
+<a class="svc-link" href="luces-permanentes.html">Más información
+              <svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg>
+</a>
+</div>
+</div>
+<div class="svc-card fade-in fade-delay-1">
+<div class="svc-card-media">
+<div class="ba-slider" data-ba-slider="">
+<img alt="La misma casa al atardecer con luces navideñas de temporada de AFTERGLO instaladas en el techo y el jardín" class="ba-after" decoding="async" draggable="false" loading="lazy" src="Resources/before-after/seasonal-after.jpg"/>
+<img alt="Casa antes de las luces navideñas de temporada de AFTERGLO" class="ba-before" decoding="async" draggable="false" loading="lazy" src="Resources/before-after/seasonal-before.jpg"/>
+<span class="ba-label ba-label-before">Antes</span>
+<span class="ba-label ba-label-after">Después</span>
+<div class="ba-divider"><div class="ba-handle"><svg fill="none" height="16" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="16"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4"></path></svg></div></div>
+</div>
+<span class="svc-tag">Instalaciones navideñas</span>
+</div>
+<div class="svc-card-body">
+<h3>Luces de temporada</h3>
+<p>Luces navideñas C9 tradicionales en su techo y árboles. Nosotros subimos la escalera: instalación, mantenimiento a mitad de temporada y retiro, todo incluido.</p>
+<a class="svc-link" href="luces-navidenas.html">Más información
+              <svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── WHY PERMANENT ────────────────────────────────────── -->
+<section id="why" style="display:none;">
+<div class="container">
+<div class="why-header fade-in">
+<div class="section-label">La ventaja de lo permanente</div>
+<h2 class="section-title" style="font-size: clamp(4rem, 10vw, 8rem); line-height: 1;">Nunca más.</h2>
+</div>
+<div class="pain-list-wrap">
+<div class="pain-items" id="painItems">
+<div class="pain-item">Dedos congelados</div>
+<div class="pain-item">Cables enredados</div>
+<div class="pain-item">Subidas al techo</div>
+<div class="pain-item">Focos fundidos</div>
+<div class="pain-item">Costo anual</div>
+<div class="pain-item">El mismo look aburrido</div>
+<!-- Path built dynamically by JS based on real DOM measurements -->
+<svg aria-hidden="true" class="pain-snake" id="painSvg">
+<path fill="none" id="painPath" stroke="#D4A43A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<circle cx="0" cy="0" fill="#f0b233" id="painHead" opacity="0" r="5"></circle>
+</svg>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── HOW IT WORKS (hidden) ─────────────────────────────── -->
+<!--
+  <section id="how">
+    <div class="container">
+      <div class="how-header fade-in">
+        <div class="section-label">Simple Process</div>
+        <h2 class="section-title">Up &amp; Running in 3 Steps</h2>
+        <p class="section-sub">We handle everything from design to final walkthrough. Most residential installs are completed in a single day.</p>
+      </div>
+      <div class="steps-wrap">
+        <div class="step fade-in">
+          <div class="step-num">1</div>
+          <h3 class="step-title">Free Consultation</h3>
+          <p class="step-desc">We visit your home, measure your roofline, and build a custom lighting plan. You'll see exactly what it will look like, including a color preview, before we touch a thing.</p>
+        </div>
+        <div class="step fade-in fade-delay-1">
+          <div class="step-num">2</div>
+          <h3 class="step-title">Professional Installation</h3>
+          <p class="step-desc">Our own crew mounts flush-channel fixtures along your eaves, runs low-voltage wiring, and connects your smart controller. Clean, fast, and guaranteed.</p>
+        </div>
+        <div class="step fade-in fade-delay-2">
+          <div class="step-num">3</div>
+          <h3 class="step-title">Rest Easy and Enjoy</h3>
+          <p class="step-desc">We walk you through the app, set up your first scene, and leave you with a system that's backed by a lifetime LED warranty and two years on our workmanship.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  -->
+<!-- ─── CHRISTMAS LIGHT SHOWS ──────────────────────────────── -->
+<section class="section-pad" id="lightshow" style="padding-bottom:96px;">
+<div class="container">
+<div style="text-align:center;max-width:680px;margin:0 auto 56px;">
+<div class="section-label">Una app. Todas las luces.</div>
+<h2 class="section-title">Contrólelo todo desde su teléfono.</h2>
+<p class="section-sub" style="margin:0 auto;">La iluminación permanente del techo y las luces navideñas de temporada funcionan con la misma app de AFTERGLO. Toque un ajuste abajo para verlo en vivo.</p>
+</div>
+<div class="arches-split">
+<!-- Left: arch visual -->
+<div class="arch-visual fade-in">
+<div class="arch-try-it">👆 Pruébelo: toque un ajuste para verlo encenderse en vivo</div>
+<div class="arch-scene">
+<canvas class="arch-canvas" height="315" id="archCanvas" width="480"></canvas>
+<div style="font-family:'Outfit',sans-serif;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);">Vista previa en vivo, sincronizada con música, controlada desde la app</div>
+</div>
+</div>
+<!-- Right: app mockup + show features -->
+<div class="app-side fade-in fade-delay-1">
+<div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;">
+<!-- Phone mockup -->
+<div class="phone-mockup">
+<div class="phone-notch"></div>
+<div class="phone-screen" style="background:#f5f5f8;padding:0;">
+<div class="pm-screen">
+<div class="pm-header">
+<div class="pm-header-top">
+<div class="pm-title">Espectáculo de luces</div>
+<div class="pm-actions">↺ ✏</div>
+</div>
+<div class="pm-sub">
+<div class="pm-dot"></div>
+<span>10.0.0.51 ▾</span>
+</div>
+</div>
+<div class="pm-body">
+<div class="pm-grid" id="pmPresets">
+<div class="pm-card active" data-preset="0">
+<div class="pm-icon-wrap"><svg viewbox="0 0 100 100"><use href="#icon-christmas"></use></svg></div>
+<div class="pm-name">Persecución navideña</div>
+</div>
+<div class="pm-card" data-preset="1">
+<div class="pm-icon-wrap" style="background:linear-gradient(135deg,#cc1111,#ee4444,#f8f8ff,#f0f4ff,#3355ee,#0022aa);"></div>
+<div class="pm-name">Persecución patriótica</div>
+</div>
+<div class="pm-card" data-preset="2">
+<div class="pm-icon-wrap"><svg viewbox="0 0 100 100"><use href="#icon-rainbow"></use></svg></div>
+<div class="pm-name">Flujo arcoíris</div>
+</div>
+<div class="pm-card" data-preset="3">
+<div class="pm-icon-wrap"><svg viewbox="0 0 100 100"><use href="#icon-stpatrick"></use></svg></div>
+<div class="pm-name">San Patricio</div>
+</div>
+<div class="pm-card" data-preset="4">
+<div class="pm-icon-wrap"><svg viewbox="0 0 100 100"><use href="#icon-halloween"></use></svg></div>
+<div class="pm-name">Halloween</div>
+</div>
+<div class="pm-card" data-preset="5">
+<div class="pm-icon-wrap"><svg viewbox="0 0 100 100"><use href="#icon-valentine"></use></svg></div>
+<div class="pm-name">San Valentín</div>
+</div>
+</div>
+</div>
+<div class="pm-tabs">
+<div class="pm-tab active">Ajustes</div>
+<div class="pm-tab">Patrón</div>
+<div class="pm-tab">Temporizador</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Feature list -->
+<ul class="app-features-list" style="flex:1;min-width:min(180px, 100%);">
+<li>
+<div class="app-feat-icon">🎵</div>
+<div class="app-feat-text">
+<strong>Sincronizado con música</strong>
+<span>Los cambios de color siguen el ritmo</span>
+</div>
+</li>
+<li>
+<div class="app-feat-icon">📱</div>
+<div class="app-feat-text">
+<strong>Una app, las dos temporadas</strong>
+<span>Iluminación permanente en el techo y luces de cadena de temporada, controladas juntas</span>
+</div>
+</li>
+<li>
+<div class="app-feat-icon">🎨</div>
+<div class="app-feat-text">
+<strong>16 millones de colores</strong>
+<span>Cada escena es totalmente programable en color</span>
+</div>
+</li>
+<li>
+<div class="app-feat-icon">🔒</div>
+<div class="app-feat-text">
+<strong>Luz de seguridad</strong>
+<span>Un canal blanco dedicado llena su techo de luz blanca brillante. Con un toque.</span>
+</div>
+</li>
+</ul>
+</div>
+<div class="arches-cta-row" style="justify-content:center;">
+<a class="btn btn-primary" href="contacto.html">Pida una cotización</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── DAY / NIGHT ─────────────────────────────────────── -->
+<section id="day-night">
+<div class="container">
+<div class="viz-split">
+<div class="fade-in">
+<div class="section-label">Día y noche</div>
+<h2 class="section-title">Invisibles de día.<br/>Inolvidables de noche.</h2>
+<p class="section-sub">Las luces empotradas desaparecen en su techo hasta que las enciende.</p>
+</div>
+<div class="dn-card fade-in fade-delay-1">
+<img alt="Vista de día de las luces LED empotradas en la fascia" decoding="async" id="dnImg" loading="lazy" src="Resources/House%20Images/dn-day-fascia.jpg"/>
+<div class="dn-toggle">
+<button class="dn-btn active" data-mode="day" type="button">☀ Día</button>
+<button class="dn-btn" data-mode="night" type="button">☾ Noche</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── VISUALIZER TEASER ──────────────────────────────────── -->
+<section id="visualizer-teaser" style="display:none;padding:96px 0;background:var(--bg);overflow:hidden;">
+<div class="container">
+<div class="viz-split">
+<!-- Left: text -->
+<div class="fade-in">
+<div class="section-label">Pruebe antes de comprar</div>
+<h2 class="section-title">Véalo primero<br/>en su casa.</h2>
+<p class="section-sub" style="margin-bottom:32px;">Suba una foto de su casa, dibuje dónde quiere las luces y véalas cobrar vida: blanco cálido, a todo color, modo festivo. Toma 60 segundos y no cuesta nada.</p>
+<a class="btn btn-primary" href="afterglo-visualizer.html" style="font-size:1rem;padding:16px 36px;">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2m-3.64-6.36-1.42 1.42M5.05 18.95l-1.41 1.41M18.95 18.95l-1.41-1.41M5.05 5.05 3.64 3.64"></path></svg>
+            Abrir el visualizador
+          </a>
+<div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
+<div style="display:flex;align-items:center;gap:10px;font-size:0.875rem;color:var(--muted);">
+<svg fill="none" height="16" stroke="var(--accent)" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Suba una foto de su propia casa
+            </div>
+<div style="display:flex;align-items:center;gap:10px;font-size:0.875rem;color:var(--muted);">
+<svg fill="none" height="16" stroke="var(--accent)" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Más de 16 millones de colores y ajustes para cada fiesta
+            </div>
+<div style="display:flex;align-items:center;gap:10px;font-size:0.875rem;color:var(--muted);">
+<svg fill="none" height="16" stroke="var(--accent)" stroke-width="2" viewbox="0 0 24 24" width="16"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Descargue y comparta su vista previa
+            </div>
+</div>
+</div>
+<!-- Right: visualizer preview images -->
+<div class="fade-in fade-delay-1" style="position:relative;">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;border-radius:16px;overflow:hidden;box-shadow:0 0 60px rgba(212,164,58,0.15);">
+<div style="position:relative;overflow:hidden;border-radius:8px;">
+<img alt="Vista previa de luces LED permanentes en blanco cálido" decoding="async" loading="lazy" onmouseout="this.style.transform='scale(1)'" onmouseover="this.style.transform='scale(1.04)'" src="visualizer-warmwhite.jpg" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;"/>
+<div style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);color:#fff;font-family:'Outfit',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:4px 10px;border-radius:100px;">Blanco cálido</div>
+</div>
+<div style="position:relative;overflow:hidden;border-radius:8px;">
+<img alt="Vista previa de luces LED navideñas rojas y verdes" decoding="async" loading="lazy" onmouseout="this.style.transform='scale(1)'" onmouseover="this.style.transform='scale(1.04)'" src="visualizer-christmas.jpg" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;"/>
+<div style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);color:#fff;font-family:'Outfit',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:4px 10px;border-radius:100px;">Navidad</div>
+</div>
+<div style="position:relative;overflow:hidden;border-radius:8px;">
+<img alt="Vista previa de luces LED rosadas para San Valentín" decoding="async" loading="lazy" onmouseout="this.style.transform='scale(1)'" onmouseover="this.style.transform='scale(1.04)'" src="visualizer-valentines.jpg" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;"/>
+<div style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);color:#fff;font-family:'Outfit',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:4px 10px;border-radius:100px;">San Valentín</div>
+</div>
+<div style="position:relative;overflow:hidden;border-radius:8px;">
+<img alt="Vista previa de luces LED patrióticas rojas, blancas y azules" decoding="async" loading="lazy" onmouseout="this.style.transform='scale(1)'" onmouseover="this.style.transform='scale(1.04)'" src="visualizer-patriotic.jpg" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;"/>
+<div style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);color:#fff;font-family:'Outfit',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:4px 10px;border-radius:100px;">Patriótico</div>
+</div>
+</div>
+<div style="position:absolute;top:-14px;right:-14px;background:var(--accent);color:#000;font-family:'Outfit',sans-serif;font-size:0.7rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:6px 14px;border-radius:100px;box-shadow:0 4px 20px rgba(212,164,58,0.5);">Herramienta gratis</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── PRODUCTS / TECH (hidden) ───────────────────────────── -->
+<section id="tech" style="display:none;">
+<div class="container">
+<div class="tech-inner">
+<div class="tech-visual fade-in">
+<img alt="Cadenas de luces LED RGBW de AFTERGLO" decoding="async" loading="lazy" src="Resources/READY.png" style="position:absolute;height:130%;width:auto;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-90deg);"/>
+</div>
+<div class="fade-in fade-delay-1">
+<div class="section-label">El equipo</div>
+<h2 class="section-title">Luces de grado comercial a precio residencial</h2>
+<p class="section-sub">Componentes profesionales. Hechos para durar. Y a diferencia de la mayoría de los sistemas LED, los nuestros tienen cuatro canales de color, no tres.</p>
+<ul class="tech-list">
+<li><div><strong>Blanco cálido real. No una imitación.</strong> La mayoría de los sistemas LED "mezclan" colores para imitar el blanco, que se ve frío y azulado. Los nuestros tienen un LED blanco dedicado, así que el blanco cálido se ve cálido de verdad</div></li>
+<li><div><strong>Luz de seguridad integrada.</strong> Ese mismo canal blanco dedicado cumple doble función. Enciéndalo y todo su techo se llena de luz blanca, brillante y limpia. Sin luces aparte, sin cableado extra. Luz de seguridad que ya está instalada.</div></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── TESTIMONIALS ─────────────────────────────────────── -->
+<section id="testimonials">
+<div class="container">
+<div class="testi-header fade-in">
+<div class="section-label">Reseñas de clientes</div>
+<h2 class="section-title">Lo que dicen los vecinos</h2>
+</div>
+<div class="testi-grid">
+<div class="testi-card fade-in">
+<div class="stars">★★★★★</div>
+<p class="testi-quote">¡Muy impresionado con esta empresa! Los instaladores fueron profesionales y divertidos. La instalación quedó muy limpia. Me encanta lo fácil que es usar la aplicación y todo lo que se puede personalizar. Tuvimos un pequeño problema al usarla, pero el soporte que nos dieron después de la instalación fue excelente.</p>
+<div class="testi-author">
+<div class="testi-avatar">
+<img alt="Donovan L." decoding="async" loading="lazy" onerror="this.style.display='none'" src="https://ui-avatars.com/api/?name=Donovan+L&amp;background=D4A43A&amp;color=000&amp;size=96&amp;bold=true&amp;font-size=0.45"/>
+</div>
+<div>
+<div class="testi-name">Donovan L.</div>
+<div class="testi-loc">Reseña de Google</div>
+</div>
+</div>
+</div>
+<div class="testi-card fade-in fade-delay-2">
+<div class="stars">★★★★★</div>
+<p class="testi-quote">Esta empresa hizo un trabajo increíble con nuestras luces. La aplicación es muy fácil de usar y el técnico nos explicó muy bien cómo usarla. ¡Cliente muy feliz!</p>
+<div class="testi-author">
+<div class="testi-avatar">
+<img alt="Melanie W." decoding="async" loading="lazy" onerror="this.style.display='none'" src="https://ui-avatars.com/api/?name=Melanie+W&amp;background=D4A43A&amp;color=000&amp;size=96&amp;bold=true&amp;font-size=0.45"/>
+</div>
+<div>
+<div class="testi-name">Melanie W.</div>
+<div class="testi-loc">Reseña de Google · Local Guide</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── PRICING / CTA BANNER ─────────────────────────────── -->
+<section id="cta">
+<div class="container">
+<div class="cta-inner">
+<div class="cta-tag">Fechas de instalación de primavera limitadas</div>
+<h2 class="cta-headline">Deje de poner luces cada año.</h2>
+<div class="cta-price">Desde $1,500 <small>instalado</small></div>
+<p class="cta-sub">El precio depende de los pies lineales. Consulta gratis en su casa, sin compromiso.</p>
+<div class="cta-actions">
+<button class="btn btn-primary" onclick="openEmailGate('call')" style="font-size:1rem; padding:16px 36px; border:none; cursor:pointer;">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 11a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"></path></svg>
+            Llame al (385) 337 4144
+          </button>
+<a class="btn btn-ghost" href="contacto.html" style="font-size:1rem; padding:16px 36px;">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M4 4h16c1.1 0 2 .9 2 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            Escríbanos
+          </a>
+</div>
+<p class="cta-note">✦ Cotización el mismo día · Totalmente asegurados en Utah</p>
+<!-- Email signup -->
+<div style="margin-top:36px;padding-top:32px;border-top:1px solid var(--border);">
+<p style="font-family:'Outfit',sans-serif;font-size:1.35rem;font-weight:800;color:var(--heading, #fff);margin-bottom:6px;">Obtenga $100 de descuento en su instalación</p>
+<p style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;letter-spacing:0.02em;">Ingrese su correo y le daremos un código de $100 de descuento, además de un aviso cuando se abran fechas de instalación. Se llenan rápido.</p>
+<form id="ctaEmailForm" onsubmit="submitCtaEmail(event)" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+<input id="ctaEmailInput" onblur="this.style.borderColor='var(--border)'" onfocus="this.style.borderColor='rgba(212,164,58,0.8)'" placeholder="Su correo electrónico" required="" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 16px;color:var(--text);font-size:0.9rem;font-family:'Inter',sans-serif;outline:none;flex:1;min-width:min(220px, 100%);transition:border-color 0.2s;" type="email"/>
+<button style="background:rgba(212,164,58,0.15);color:var(--accent);border:1px solid rgba(212,164,58,0.3);border-radius:8px;padding:12px 22px;font-family:'Outfit',sans-serif;font-weight:700;font-size:0.85rem;cursor:pointer;white-space:nowrap;transition:all 0.2s;" type="submit">
+              Quiero mis $100 de descuento
+            </button>
+</form>
+<div id="ctaEmailThanks" style="display:none;margin-top:12px;padding:14px 16px;border:1px dashed var(--accent);border-radius:10px;">
+<p style="font-size:0.85rem;color:var(--muted);">¡Listo! Su código:</p>
+<p style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.4rem;font-weight:700;letter-spacing:0.14em;color:var(--accent);margin:4px 0;">AG100</p>
+<p style="font-size:0.8rem;color:var(--muted);">Mencione esta oferta al cotizar y le descontamos $100 de su instalación. Tome una captura de pantalla o anótelo.</p>
+</div>
+<p style="font-size:0.7rem;color:var(--muted);margin-top:10px;">$100 de descuento en una instalación. No se combina con otras ofertas. Al enviar su correo, acepta recibir correos de marketing de AFTERGLO. Nunca venderemos su información. Puede darse de baja en cualquier momento.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── FOOTER ───────────────────────────────────────────── -->
+<footer id="footer">
+<div class="container">
+<div class="footer-grid">
+<div>
+<div class="footer-logo">AFTER<span>GLO</span></div>
+<p class="footer-desc">La empresa líder en iluminación LED de Utah. Diseñamos e instalamos iluminación permanente RGBW en techos, luces navideñas C9 tradicionales y espectáculos de luces a gran escala sincronizados con música en todo el estado.</p>
+<div class="social-links">
+<a aria-label="Facebook" class="social-link" href="https://www.facebook.com/profile.php?id=61593685353953" rel="noopener noreferrer" target="_blank">
+<svg fill="currentColor" height="16" viewbox="0 0 24 24" width="16"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"></path></svg>
+</a>
+<a aria-label="Instagram" class="social-link" href="https://www.instagram.com/afterglo_lighting_co/?utm_source=ig_web_button_share_sheet" rel="noopener noreferrer" target="_blank">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><rect height="20" rx="5" width="20" x="2" y="2"></rect><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+</a>
+<a aria-label="Google" class="social-link" href="https://g.page/r/CYfi5sRylr0vEBM/review" rel="noopener noreferrer" target="_blank">
+<svg fill="currentColor" height="16" viewbox="0 0 24 24" width="16"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+</a>
+</div>
+</div>
+<div>
+<p class="footer-col-title">Servicios</p>
+<ul class="footer-links">
+<li><a href="luces-permanentes.html">Iluminación permanente para techos</a></li>
+<li><a href="luces-navidenas.html">Luces navideñas de temporada</a></li>
+<li style="display:none;"><a href="afterglo-visualizer.html">Visualizador</a></li>
+<li><a href="contacto.html">Consulta gratis</a></li>
+</ul>
+</div>
+<div>
+<p class="footer-col-title">Zonas de servicio</p>
+<ul class="footer-links">
+<li><a href="zonas-de-servicio.html">Todo Utah</a></li>
+<li><a href="zonas-de-servicio.html#salt-lake">Condado de Salt Lake</a></li>
+<li><a href="zonas-de-servicio.html#utah">Condado de Utah</a></li>
+<li><a href="zonas-de-servicio.html#davis">Condados de Davis y Weber</a></li>
+<li><a href="zonas-de-servicio.html#salt-lake">South Jordan y Draper</a></li>
+<li><a href="zonas-de-servicio.html#washington">St. George y Park City</a></li>
+<li><a href="zonas-de-servicio.html">Ver las más de 70 ciudades →</a></li>
+</ul>
+</div>
+<div>
+<p class="footer-col-title">Contacto</p>
+<ul class="footer-contact">
+<li>
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px" viewbox="0 0 24 24" width="14"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 11a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"></path></svg>
+<a href="tel:+13853374144">(385) 337 4144</a>
+</li>
+<li>
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px" viewbox="0 0 24 24" width="14"><path d="M4 4h16c1.1 0 2 .9 2 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+<a href="mailto:afterglolights@gmail.com">afterglolights@gmail.com</a>
+</li>
+<li>
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px" viewbox="0 0 24 24" width="14"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              South Jordan, Utah 84095
+            </li>
+</ul>
+</div>
+</div>
+<div class="footer-bottom">
+<p class="footer-copy">© 2026 Ward Legacy Group LLC. Afterglo es una división de Ward Legacy Group LLC. Totalmente asegurados en Utah.</p>
+<div class="footer-legal">
+<a href="privacy.html">Política de privacidad</a>
+<a href="garantia.html">Garantía</a>
+<a href="accessibility.html">Accesibilidad</a>
+<a href="terms.html">Términos de servicio</a>
+<a href="dmca.html">DMCA</a>
+<a href="landing.html">Página de inicio</a>
+<a href="firmware.html">Actualización de firmware</a>
+</div>
+</div>
+</div>
+</footer>
+<!-- ─── FLOATING BADGES ─────────────────────────────────────── -->
+<div id="reviewsBackdrop"></div>
+<div id="reviewsWidget">
+<button aria-label="Lea nuestras reseñas de Google" id="reviewsBadgeBtn" type="button">
+<span class="rb-google"><svg height="26" viewbox="0 0 24 24" width="26"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg></span>
+<span class="rb-info">
+<span class="rb-stars">★★★★★</span>
+<span class="rb-text">Reseñas de Google</span>
+</span>
+</button>
+<div id="reviewsPanel">
+<div class="rp-header">
+<span class="rb-google"><svg height="22" viewbox="0 0 24 24" width="22"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg></span>
+<div>
+<h3>Reseñas de Google</h3>
+<p>Calificación promedio de 5.0</p>
+</div>
+<button aria-label="Cerrar" class="rp-close" id="reviewsPanelClose" type="button">✕</button>
+</div>
+<div class="rp-body">
+<div class="rp-card">
+<div class="stars">★★★★★</div>
+<p>"¡Muy impresionado con esta empresa! Los instaladores fueron profesionales y divertidos. La instalación quedó muy limpia. Me encanta lo fácil que es usar la aplicación y todo lo que se puede personalizar. Tuvimos un pequeño problema al usarla, pero el soporte que nos dieron después de la instalación fue excelente."</p>
+<div class="rp-author"><strong>Donovan L.</strong> · Reseña de Google</div>
+</div>
+<div class="rp-card">
+<div class="stars">★★★★★</div>
+<p>"Esta empresa hizo un trabajo increíble con nuestras luces. La aplicación es muy fácil de usar y el técnico nos explicó muy bien cómo usarla. ¡Cliente muy feliz!"</p>
+<div class="rp-author"><strong>Melanie W.</strong> · Reseña de Google · Local Guide</div>
+</div>
+</div>
+<div class="rp-footer">
+<a href="https://g.page/r/CYfi5sRylr0vEBM/review" rel="noopener noreferrer" target="_blank">Ver todas las reseñas en Google →</a>
+</div>
+</div>
+</div>
+<div id="dealBackdrop"></div>
+<div id="dealBadge">
+<button id="dealBadgeBtn" type="button">
+<span class="db-icon">
+<svg fill="none" height="26" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="26"><path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24L4 3a1 1 0 0 0-1 1l.24 5.59a2 2 0 0 0 .59 1.41l9.58 9.58a2 2 0 0 0 2.83 0l4.35-4.35a2 2 0 0 0 0-2.82z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>
+</span>
+<span>
+<div class="db-label">Verifique su código postal<br/><span class="db-amt">Obtenga $100 de descuento</span></div>
+<div class="db-cta">Haga clic aquí para la oferta</div>
+</span>
+</button>
+<div id="dealPanel">
+<button aria-label="Cerrar" class="dp-close" id="dealPanelClose" type="button">✕</button>
+<div class="dp-body">
+<div class="dp-tag">Oferta por código postal</div>
+<h3>Verifique su código postal y obtenga <strong>$100 de descuento</strong> en su instalación de iluminación permanente</h3>
+<p>Ingrese su código postal para confirmar que instalamos en su zona y ver desde cuánto cuesta una instalación permanente en el techo. Mencione la oferta cuando vayamos a cotizar y le descontamos $100 de su instalación. No se combina con otras ofertas.</p>
+<a class="btn btn-primary" href="landing.html#zipcheck" onclick="document.getElementById('dealPanel').classList.remove('open')">Verificar mi código postal</a>
+</div>
+</div>
+</div>
+<!-- ─── LIGHTBOX ────────────────────────────────────────── -->
+<div class="lightbox-overlay" id="lightboxOverlay">
+<div class="lightbox-box" id="lightboxBox">
+<img alt="" decoding="async" id="lightboxImg" loading="lazy" src=""/>
+<div class="lightbox-caption" id="lightboxCaption"></div>
+<button aria-label="Cerrar" class="lightbox-close" id="lightboxClose">✕</button>
+</div>
+</div>
+<!-- ─── JAVASCRIPT ───────────────────────────────────────── -->
+<script>
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+
+    // Mobile hamburger
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    let menuOpen = false;
+
+    hamburger.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('open', menuOpen);
+      // Animate hamburger to X
+      const spans = hamburger.querySelectorAll('span');
+      if (menuOpen) {
+        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+        spans[1].style.opacity = '0';
+        spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
+      } else {
+        spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+      }
+    });
+
+    function closeMenu() {
+      menuOpen = false;
+      mobileMenu.classList.remove('open');
+      const spans = hamburger.querySelectorAll('span');
+      spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+    }
+
+    // Scroll-triggered fade-in via IntersectionObserver
+    const fadeEls = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.05, rootMargin: '0px 0px 50px 0px' });
+    fadeEls.forEach(el => observer.observe(el));
+
+    // Scroll-driven snake — path built from real DOM measurements
+    (function() {
+      const whySect  = document.getElementById('why');
+      const svg      = document.getElementById('painSvg');
+      const painPath = document.getElementById('painPath');
+      const painHead = document.getElementById('painHead');
+      const container= document.getElementById('painItems');
+      const painEls  = Array.from(container.querySelectorAll('.pain-item'));
+
+      let TOTAL = 0, midpoints = [];
+
+      function build() {
+        const cRect = container.getBoundingClientRect();
+        const W = cRect.width;
+        const H = cRect.height;
+
+        // Set SVG to match container in pixel space (no scaling distortion)
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.setAttribute('width', W);
+        svg.setAttribute('height', H);
+
+        // Measure the bottom of each word block in container-relative space
+        const ys = painEls.map(el => el.getBoundingClientRect().bottom - cRect.top);
+
+        let d = '';
+        ys.forEach((y, i) => {
+          const fromX = i % 2 === 0 ? 0 : W;
+          const toX   = i % 2 === 0 ? W : 0;
+          d += i === 0
+            ? `M ${fromX},${y} L ${toX},${y}`
+            : ` L ${fromX},${y} L ${toX},${y}`;
+        });
+
+        painPath.setAttribute('d', d);
+        TOTAL = painPath.getTotalLength();
+        painPath.style.strokeDasharray  = TOTAL;
+        painPath.style.strokeDashoffset = TOTAL;
+
+        // Compute midpoints from actual cumulative segment lengths
+        let cumLen = 0;
+        midpoints = ys.map((y, i) => {
+          if (i > 0) cumLen += Math.abs(y - ys[i - 1]); // vertical segment
+          const mid = cumLen + W / 2;                    // midpoint of horizontal run
+          cumLen += W;
+          return mid / TOTAL;
+        });
+      }
+
+      function update() {
+        if (!TOTAL) return;
+        const rect = container.getBoundingClientRect(); // measure the items, not the full section
+        const winH = window.innerHeight;
+        // p=0 when first item top hits viewport center; p=1 when last item bottom hits viewport center
+        const p = Math.max(0, Math.min(1, (winH / 2 - rect.top) / rect.height));
+
+        painPath.style.strokeDashoffset = TOTAL * (1 - p);
+
+        if (p > 0 && p < 1) {
+          const pt = painPath.getPointAtLength(TOTAL * p);
+          painHead.setAttribute('cx', pt.x);
+          painHead.setAttribute('cy', pt.y);
+          painHead.setAttribute('opacity', '1');
+        } else {
+          painHead.setAttribute('opacity', '0');
+        }
+
+        const ramp = 0.08;  // how quickly it fades in/out
+        const hold = 0.14;  // how long it stays white either side of midpoint
+        painEls.forEach((el, i) => {
+          const dist = p - midpoints[i];
+          let alpha;
+          if (dist < -(hold + ramp)) {
+            alpha = 0.1;                                            // upcoming: dim
+          } else if (dist < -hold) {
+            const t = (dist + hold + ramp) / ramp;                 // ramp up
+            alpha = 0.1 + t * 0.9;
+          } else if (dist < hold) {
+            alpha = 1.0;                                            // hold at white
+          } else if (dist < hold + ramp) {
+            const t = 1 - (dist - hold) / ramp;                    // ramp down
+            alpha = 0.1 + t * 0.9;
+          } else {
+            alpha = 0.32;                                           // struck: slightly visible
+          }
+          el.style.color = `rgba(255,255,255,${alpha.toFixed(2)})`;
+        });
+      }
+
+      // Wait for fonts so Outfit is loaded before measuring word positions
+      document.fonts.ready.then(() => { build(); update(); });
+      window.addEventListener('resize', () => { build(); update(); });
+      window.addEventListener('scroll', () => {
+        if (!TOTAL) build(); // lazy init if fonts were slow
+        update();
+      }, { passive: true });
+    })();
+
+    // Active nav link highlight on scroll
+    const sections = document.querySelectorAll('section[id]');
+    const navAs = document.querySelectorAll('.nav-links a');
+    const activateNav = () => {
+      let current = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 120) current = s.id;
+      });
+      navAs.forEach(a => {
+        a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent)' : '';
+      });
+    };
+    window.addEventListener('scroll', activateNav, { passive: true });
+
+    // ── Arch canvas renderer (50 LEDs, mirrors visualizer glow logic) ──
+    (function() {
+      const canvas = document.getElementById('archCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const N = 50;
+
+      // 50 points along a true semicircle — matches real PEX arch shape
+      const cx = 240, cy = 278, r = 203;
+      const pts = Array.from({length: N}, (_, i) => {
+        const angle = Math.PI - (i / (N - 1)) * Math.PI;
+        return { x: cx + r * Math.cos(angle), y: cy - r * Math.sin(angle) };
+      });
+
+      function ha(hex, a) {
+        const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+        return 'rgba('+r+','+g+','+b+','+a.toFixed(3)+')';
+      }
+      function hslHex(h, s, l) {
+        h=((h%360)+360)%360; s/=100; l/=100;
+        const a=s*Math.min(l,1-l), f=n=>{const k=(n+h/30)%12; return l-a*Math.max(-1,Math.min(k-3,9-k,1));};
+        return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
+      }
+
+      let cfg = { type: 'rainbow' }, animT = 0;
+
+      window._archSet = function(config) { cfg = config; };
+
+      // Fire helpers — ported directly from afterglo-visualizer.html
+      function fireHeat(i) {
+        const p = i / (N - 1);
+        return Math.max(0, Math.min(1,
+          0.68 - p * 0.38
+          + Math.sin(animT * 3.2 + i * 0.9)  * 0.25
+          + Math.sin(animT * 7.1 - i * 1.4)  * 0.15
+          + Math.sin(animT * 1.8 + i * 0.3)  * 0.10
+        ));
+      }
+      function fireColor(i) {
+        const h = fireHeat(i);
+        const x = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2,'0');
+        let r, g, b;
+        if      (h < 0.33) { const f=h/0.33;           r=180*f;       g=0;          b=0; }
+        else if (h < 0.66) { const f=(h-0.33)/0.33;    r=180+60*f;    g=55*f;       b=0; }
+        else               { const f=(h-0.66)/0.34;    r=240;         g=55+180*f;   b=80*f; }
+        return { b:`#${x(r)}${x(g)}${x(b)}`, g:`#${x(r*0.8)}${x(g*0.4)}00` };
+      }
+
+      function getLED(i) {
+        if (cfg.type === 'rainbow') {
+          const h = (i/N*360 + animT*60) % 360;
+          return { b: hslHex(h,100,65), g: hslHex(h,100,40) };
+        }
+        if (cfg.type === 'chase') {
+          const pos = ((i / (N-1) * cfg.pal.length) + animT * cfg.speed + 1000) % cfg.pal.length;
+          return cfg.pal[Math.floor(pos) % cfg.pal.length];
+        }
+        if (cfg.type === 'fire') return fireColor(i);
+        return (cfg.leds || [])[i] || {b:'#D4A43A', g:'#7a5510'};
+      }
+
+      function alpha(i) {
+        if (cfg.type === 'shimmer')
+          return 0.2 + 0.8 * Math.pow(Math.abs(Math.sin(animT * (cfg.rate||3.5) + i * 0.65)), 2);
+        if (cfg.type === 'fire')
+          return 0.15 + fireHeat(i) * 0.85;
+        return 0.65 + 0.35 * (0.5 + 0.5 * Math.sin(animT*2.2 + i*0.38));
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, 480, 315);
+
+        // 1. LED glow halos (screen blend — radiate outward, visible around tube)
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        pts.forEach((p, i) => {
+          const c = getLED(i);
+          const s = alpha(i);
+          const og = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 21);
+          og.addColorStop(0,    ha(c.g, 0.6*s));
+          og.addColorStop(0.4,  ha(c.g, 0.22*s));
+          og.addColorStop(1,    'rgba(0,0,0,0)');
+          ctx.fillStyle = og;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 21, 0, Math.PI*2); ctx.fill();
+        });
+
+        // Ground glow from arch base
+        const mid = getLED(25);
+        const gg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 165);
+        gg.addColorStop(0,   ha(mid.g, 0.12));
+        gg.addColorStop(0.5, ha(mid.g, 0.04));
+        gg.addColorStop(1,   'rgba(0,0,0,0)');
+        ctx.fillStyle = gg;
+        ctx.beginPath(); ctx.ellipse(cx, cy, 165, 12, 0, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+
+        // 2. PEX tube — white semi-transparent, sits ON TOP of the glow halos
+        ctx.save();
+        ctx.lineCap = 'round';
+        // Soft radiance around tube
+        ctx.strokeStyle = 'rgba(220,228,255,0.10)';
+        ctx.lineWidth = 33;
+        ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, 0, false); ctx.stroke();
+        // Tube core
+        ctx.strokeStyle = 'rgba(215,220,235,0.15)';
+        ctx.lineWidth = 17;
+        ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, 0, false); ctx.stroke();
+        ctx.restore();
+
+        // 3. LED dots — bright points on top of tube (screen blend)
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        pts.forEach((p, i) => {
+          const c = getLED(i);
+          const s = alpha(i);
+          ctx.fillStyle = ha(c.b, s);
+          ctx.beginPath(); ctx.arc(p.x, p.y, 3.75, 0, Math.PI*2); ctx.fill();
+        });
+        ctx.restore();
+
+        animT += 0.016;
+        requestAnimationFrame(frame);
+      }
+
+      frame(); // starts as rainbow until preset JS applies preset 0
+    })();
+
+    // App preset interactivity
+    (function() {
+      const N = 50;
+      const PRESETS = [
+        // 0: Christmas Chase — red / green / 6000K white equal thirds
+        () => ({ type: 'chase', speed: 0.9, pal: [
+          {b:'#ff1a1a',g:'#aa0000'},
+          {b:'#ff1a1a',g:'#aa0000'},
+          {b:'#00cc44',g:'#00882a'},
+          {b:'#00cc44',g:'#00882a'},
+          {b:'#f0f4ff',g:'#8899cc'},
+          {b:'#f0f4ff',g:'#8899cc'},
+        ]}),
+        // 1: Patriotic Chase — red / white / blue
+        () => ({ type: 'chase', speed: 0.8, pal: [
+          {b:'#ff2020',g:'#cc0000'},
+          {b:'#e8f0ff',g:'#aaaacc'},
+          {b:'#2255ff',g:'#0033cc'},
+        ]}),
+        // 2: Rainbow Flow
+        () => ({ type: 'rainbow' }),
+        // 3: St. Patrick's Chase — green / white equal halves (firmware: 10×green, 10×white)
+        () => ({ type: 'chase', speed: 1.1, pal: [
+          {b:'#00c800',g:'#006620'},
+          {b:'#00c800',g:'#006620'},
+          {b:'#f0f4ff',g:'#8899cc'},
+          {b:'#f0f4ff',g:'#8899cc'},
+        ]}),
+        // 4: Halloween Chase — green / orange / purple equal thirds (firmware: 10×green, 10×orange, 10×purple)
+        () => ({ type: 'chase', speed: 1.0, pal: [
+          {b:'#00c800',g:'#006600'},
+          {b:'#00c800',g:'#006600'},
+          {b:'#ff6400',g:'#cc3300'},
+          {b:'#ff6400',g:'#cc3300'},
+          {b:'#800080',g:'#440044'},
+          {b:'#800080',g:'#440044'},
+        ]}),
+        // 5: Valentine Shimmer — red / pink deep pulse
+        () => ({ type: 'shimmer', rate: 3.2, leds: Array.from({length:N}, (_,i) =>
+          i%2 ? {b:'#ff1144',g:'#aa0033'} : {b:'#ff88aa',g:'#cc2255'}) }),
+      ];
+
+      const cards = document.querySelectorAll('#pmPresets .pm-card');
+      function apply(idx) {
+        if (window._archSet) window._archSet(PRESETS[idx]());
+        cards.forEach((c, i) => c.classList.toggle('active', i === idx));
+      }
+      cards.forEach((card, i) => card.addEventListener('click', () => apply(i)));
+      apply(2);
+    })();
+  </script>
+<!-- SVG preset icons from firmware -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="icon-christmas" viewbox="0 0 100 100">
+<rect fill="#0D2137" height="100" rx="8" width="100"></rect>
+<circle cx="12" cy="15" fill="#FFF" opacity="0.8" r="1.5"></circle>
+<circle cx="30" cy="8" fill="#FFF" opacity="0.6" r="1"></circle>
+<circle cx="75" cy="12" fill="#FFF" opacity="0.7" r="1.5"></circle>
+<circle cx="90" cy="20" fill="#FFF" opacity="0.5" r="1"></circle>
+<circle cx="8" cy="35" fill="#FFF" opacity="0.6" r="1"></circle>
+<circle cx="95" cy="45" fill="#FFF" opacity="0.7" r="1.5"></circle>
+<circle cx="18" cy="55" fill="#FFF" opacity="0.5" r="1"></circle>
+<ellipse cx="50" cy="92" fill="#E3F2FD" rx="48" ry="10"></ellipse>
+<ellipse cx="20" cy="88" fill="#FFF" opacity="0.5" rx="15" ry="5"></ellipse>
+<ellipse cx="80" cy="88" fill="#FFF" opacity="0.4" rx="12" ry="4"></ellipse>
+<polygon fill="#2E7D32" points="50,10 32,32 68,32"></polygon>
+<polygon fill="#E8F5E9" opacity="0.7" points="34,32 66,32 64,34 36,34"></polygon>
+<polygon fill="#388E3C" points="50,22 28,48 72,48"></polygon>
+<polygon fill="#E8F5E9" opacity="0.7" points="30,48 70,48 68,51 32,51"></polygon>
+<polygon fill="#43A047" points="50,36 24,68 76,68"></polygon>
+<polygon fill="#E8F5E9" opacity="0.7" points="26,68 74,68 72,71 28,71"></polygon>
+<rect fill="#5D4037" height="12" width="12" x="44" y="68"></rect>
+<polygon fill="#FFD700" points="50,6 52,12 58,12 53,16 55,22 50,18 45,22 47,16 42,12 48,12"></polygon>
+<circle cx="50" cy="14" fill="#FFEB3B" opacity="0.3" r="8"></circle>
+<circle cx="42" cy="28" fill="#E53935" r="4"></circle>
+<circle cx="40" cy="26" fill="#FFF" opacity="0.5" r="1"></circle>
+<circle cx="58" cy="28" fill="#2196F3" r="3"></circle>
+<circle cx="57" cy="26" fill="#FFF" opacity="0.5" r="0.8"></circle>
+<circle cx="36" cy="42" fill="#FFD700" r="4"></circle>
+<circle cx="34" cy="40" fill="#FFF" opacity="0.5" r="1"></circle>
+<circle cx="64" cy="44" fill="#E53935" r="3.5"></circle>
+<circle cx="62" cy="42" fill="#FFF" opacity="0.5" r="0.9"></circle>
+<circle cx="40" cy="58" fill="#2196F3" r="3.5"></circle>
+<circle cx="60" cy="56" fill="#FFD700" r="4"></circle>
+<circle cx="50" cy="62" fill="#E53935" r="3"></circle>
+<circle cx="48" cy="35" fill="#FFEB3B" r="2"></circle>
+<circle cx="52" cy="50" fill="#4FC3F7" r="2"></circle>
+<circle cx="45" cy="48" fill="#E91E63" r="2"></circle>
+<circle cx="55" cy="64" fill="#FFEB3B" r="2"></circle>
+<circle cx="33" cy="55" fill="#4FC3F7" r="2"></circle>
+<circle cx="67" cy="60" fill="#E91E63" r="2"></circle>
+<rect fill="#E53935" height="11" rx="2" width="14" x="10" y="76"></rect>
+<rect fill="#FFD700" height="11" width="2" x="16" y="76"></rect>
+<rect fill="#FFD700" height="2" width="14" x="10" y="80"></rect>
+<ellipse cx="17" cy="76" fill="#FFD700" rx="3" ry="2"></ellipse>
+<rect fill="#2196F3" height="9" rx="2" width="12" x="76" y="78"></rect>
+<rect fill="#FFF" height="9" width="2" x="81" y="78"></rect>
+<rect fill="#FFF" height="2" width="12" x="76" y="81"></rect>
+<ellipse cx="82" cy="78" fill="#FFF" rx="2.5" ry="1.5"></ellipse>
+</symbol>
+<symbol id="icon-patriotic" viewbox="0 0 100 100">
+<rect fill="#1A237E" height="100" rx="8" width="100"></rect>
+<rect fill="#E53935" height="10" width="70" x="15" y="20"></rect>
+<rect fill="#FFFFFF" height="10" width="70" x="15" y="35"></rect>
+<rect fill="#E53935" height="10" width="70" x="15" y="50"></rect>
+<rect fill="#FFFFFF" height="10" width="70" x="15" y="65"></rect>
+<circle cx="30" cy="42" fill="#FFFFFF" r="3"></circle>
+<circle cx="40" cy="42" fill="#FFFFFF" r="3"></circle>
+</symbol>
+<symbol id="icon-rainbow" viewbox="0 0 100 100">
+<rect fill="#303F9F" height="100" rx="8" width="100"></rect>
+<path d="M15 70 Q50 10 85 70" fill="none" stroke="#E53935" stroke-width="6"></path>
+<path d="M20 70 Q50 18 80 70" fill="none" stroke="#FB8C00" stroke-width="6"></path>
+<path d="M25 70 Q50 26 75 70" fill="none" stroke="#FDD835" stroke-width="6"></path>
+<path d="M30 70 Q50 34 70 70" fill="none" stroke="#43A047" stroke-width="6"></path>
+<path d="M35 70 Q50 42 65 70" fill="none" stroke="#1E88E5" stroke-width="6"></path>
+<path d="M40 70 Q50 50 60 70" fill="none" stroke="#8E24AA" stroke-width="6"></path>
+</symbol>
+<symbol id="icon-stpatrick" viewbox="0 0 100 100">
+<rect fill="#1B5E20" height="100" rx="8" width="100"></rect>
+<path d="M5 85 Q50 30 95 85" fill="none" opacity="0.6" stroke="#E53935" stroke-width="4"></path>
+<path d="M10 85 Q50 38 90 85" fill="none" opacity="0.6" stroke="#FF9800" stroke-width="4"></path>
+<path d="M15 85 Q50 46 85 85" fill="none" opacity="0.6" stroke="#FFEB3B" stroke-width="4"></path>
+<circle cx="40" cy="38" fill="#4CAF50" r="14"></circle>
+<circle cx="60" cy="38" fill="#4CAF50" r="14"></circle>
+<circle cx="50" cy="25" fill="#4CAF50" r="14"></circle>
+<path d="M50 45 Q52 60 48 75" fill="none" stroke="#2E7D32" stroke-linecap="round" stroke-width="5"></path>
+<circle cx="50" cy="38" fill="#388E3C" r="6"></circle>
+<ellipse cx="78" cy="78" fill="#5D4037" rx="14" ry="10"></ellipse>
+<ellipse cx="78" cy="72" fill="#4E342E" rx="12" ry="6"></ellipse>
+<circle cx="73" cy="72" fill="#FFD700" r="4"></circle>
+<circle cx="78" cy="70" fill="#FFC107" r="4"></circle>
+<circle cx="83" cy="72" fill="#FFD700" r="4"></circle>
+<circle cx="78" cy="75" fill="#FFEB3B" r="3"></circle>
+<circle cx="25" cy="70" fill="#FFF" opacity="0.8" r="2"></circle>
+<circle cx="18" cy="55" fill="#FFF" opacity="0.6" r="1.5"></circle>
+</symbol>
+<symbol id="icon-halloween" viewbox="0 0 100 100">
+<rect fill="#1A1A2E" height="100" rx="8" width="100"></rect>
+<circle cx="78" cy="22" fill="#F5F5DC" opacity="0.3" r="16"></circle>
+<circle cx="78" cy="22" fill="#FFFDE7" r="12"></circle>
+<circle cx="74" cy="19" fill="#E0E0E0" opacity="0.5" r="2"></circle>
+<circle cx="81" cy="25" fill="#E0E0E0" opacity="0.4" r="1.5"></circle>
+<path d="M18 25 Q15 22 12 25 L15 23 L18 25 Q21 22 24 25 L21 23 Z" fill="#1A1A2E" stroke="#2D2D44" stroke-width="0.5"></path>
+<path d="M35 15 Q32 12 29 15 L32 13 L35 15 Q38 12 41 15 L38 13 Z" fill="#1A1A2E" stroke="#2D2D44" stroke-width="0.5"></path>
+<path d="M55 20 Q53 18 51 20 L53 19 L55 20 Q57 18 59 20 L57 19 Z" fill="#1A1A2E" stroke="#2D2D44" stroke-width="0.5"></path>
+<rect fill="#1B5E20" height="20" opacity="0.6" width="100" y="80"></rect>
+<ellipse cx="50" cy="62" fill="#E65100" rx="28" ry="22"></ellipse>
+<ellipse cx="38" cy="62" fill="#EF6C00" rx="12" ry="20"></ellipse>
+<ellipse cx="62" cy="62" fill="#EF6C00" rx="12" ry="20"></ellipse>
+<ellipse cx="50" cy="62" fill="#FF8F00" rx="10" ry="18"></ellipse>
+<path d="M50 40 Q50 62 50 84" opacity="0.5" stroke="#E65100" stroke-width="1"></path>
+<path d="M35 42 Q32 62 35 82" opacity="0.4" stroke="#E65100" stroke-width="1"></path>
+<path d="M65 42 Q68 62 65 82" opacity="0.4" stroke="#E65100" stroke-width="1"></path>
+<path d="M50 40 Q55 35 52 30" fill="none" stroke="#2E7D32" stroke-linecap="round" stroke-width="5"></path>
+<polygon fill="#FFEB3B" points="38,55 44,55 41,48"></polygon>
+<polygon fill="#FFF" opacity="0.3" points="38,55 44,55 41,48"></polygon>
+<polygon fill="#FFEB3B" points="56,55 62,55 59,48"></polygon>
+<polygon fill="#FFF" opacity="0.3" points="56,55 62,55 59,48"></polygon>
+<polygon fill="#FFEB3B" points="50,58 53,64 47,64"></polygon>
+<path d="M35 70 L40 66 L45 72 L50 66 L55 72 L60 66 L65 70" fill="none" stroke="#FFEB3B" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+<ellipse cx="50" cy="60" fill="#FFEB3B" opacity="0.15" rx="18" ry="14"></ellipse>
+<circle cx="10" cy="15" fill="#FFF" opacity="0.7" r="1"></circle>
+<circle cx="92" cy="40" fill="#FFF" opacity="0.6" r="1"></circle>
+<circle cx="8" cy="55" fill="#FFF" opacity="0.5" r="0.8"></circle>
+</symbol>
+<symbol id="icon-valentine" viewbox="0 0 100 100">
+<rect fill="#FADADD" height="100" rx="8" width="100"></rect>
+<path d="M50 74 C20 52 22 30 40 30 C46 30 50 36 50 36 C50 36 54 30 60 30 C78 30 80 52 50 74 Z" fill="#E63946"></path>
+<circle cx="36" cy="38" fill="#FFF" r="2"></circle>
+<circle cx="64" cy="42" fill="#FFF" r="2"></circle>
+</symbol>
+</svg>
+<script>
+    // ── Lightbox ──────────────────────────────────────────────────────
+    const lbOverlay = document.getElementById('lightboxOverlay');
+    const lbImg     = document.getElementById('lightboxImg');
+    const lbCaption = document.getElementById('lightboxCaption');
+    const lbBox     = document.getElementById('lightboxBox');
+
+    document.querySelectorAll('.g-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const img     = item.querySelector('img');
+        const caption = item.querySelector('.g-caption');
+        if (!img) return;
+        lbImg.src = img.dataset.full || img.src;
+        lbImg.alt = img.alt;
+        lbCaption.textContent = caption ? caption.textContent.trim() : '';
+        lbOverlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    lbOverlay.addEventListener('click', e => { if (e.target === lbOverlay) closeLB(); });
+    document.getElementById('lightboxClose').addEventListener('click', closeLB);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLB(); });
+    lbBox.addEventListener('click', e => e.stopPropagation());
+
+    function closeLB() {
+      lbOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  </script>
+<!-- ─── EMAIL GATE MODAL ─────────────────────────────────── -->
+<div id="emailGateModal" style="display:none;position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:24px;">
+<div style="background:#111;border:1px solid #2a2a2a;border-radius:20px;padding:40px 36px;max-width:440px;width:100%;position:relative;box-shadow:0 40px 120px rgba(0,0,0,0.8),0 0 0 1px rgba(212,164,58,0.15);">
+<button onclick="closeEmailGate()" style="position:absolute;top:14px;right:16px;background:none;border:none;color:#94a3b8;font-size:1.2rem;cursor:pointer;">✕</button>
+<div style="font-family:'Outfit',sans-serif;font-size:1.6rem;font-weight:900;color:#fff;margin-bottom:6px;">AFTER<span style="color:#D4A43A;">GLO</span></div>
+<div id="emailGateAsk">
+<p style="font-family:'Outfit',sans-serif;font-size:1.25rem;font-weight:800;color:#fff;margin-bottom:6px;">Obtenga $100 de descuento en su instalación</p>
+<p style="font-size:0.95rem;color:#94a3b8;margin-bottom:28px;line-height:1.6;">Ingrese su correo y le daremos un código de $100 de descuento en su instalación.</p>
+<form id="emailGateForm" onsubmit="submitEmailGate(event)" style="display:flex;flex-direction:column;gap:12px;">
+<input id="gateEmailInput" onblur="this.style.borderColor='#2a2a2a'" onfocus="this.style.borderColor='rgba(212,164,58,0.5)'" placeholder="Su correo electrónico *" required="" style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:10px;padding:14px 16px;color:#e2e8f0;font-size:0.95rem;font-family:'Inter',sans-serif;outline:none;transition:border-color 0.2s;" type="email"/>
+<button id="emailGateSubmitBtn" style="background:#D4A43A;color:#000;border:none;border-radius:10px;padding:14px;font-family:'Outfit',sans-serif;font-weight:800;font-size:0.95rem;cursor:pointer;letter-spacing:0.04em;transition:background 0.2s;box-shadow:0 4px 24px rgba(212,164,58,0.35);" type="submit">
+          Quiero mis $100 de descuento →
+        </button>
+</form>
+<p style="font-size:0.7rem;color:#64748b;margin-top:14px;text-align:center;">$100 de descuento en una instalación. No se combina con otras ofertas. Al enviar, acepta recibir correos de marketing de AFTERGLO. Puede darse de baja en cualquier momento.</p>
+<p style="text-align:center;margin-top:10px;"><a id="emailGateSkip" onclick="closeEmailGate();doGateAction(_emailGateAction);" style="font-size:0.8rem;color:#94a3b8;cursor:pointer;text-decoration:underline;">No gracias, prefiero llamar</a></p>
+</div>
+<!-- Shown after signup so the code is seen before the call or email opens. -->
+<div id="emailGateCode" style="display:none;text-align:center;">
+<p style="font-size:0.95rem;color:#94a3b8;">¡Listo! Su código:</p>
+<p style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.8rem;font-weight:700;letter-spacing:0.14em;color:#D4A43A;margin:8px 0;">AG100</p>
+<p style="font-size:0.85rem;color:#94a3b8;margin-bottom:22px;line-height:1.5;">Mencione esta oferta al cotizar y le descontamos $100 de su instalación. No se combina con otras ofertas.</p>
+<button id="emailGateContinue" onclick="closeEmailGate();doGateAction(_emailGateAction === 'offer' ? 'quote' : _emailGateAction);" style="width:100%;background:#D4A43A;color:#000;border:none;border-radius:10px;padding:14px;font-family:'Outfit',sans-serif;font-weight:800;font-size:0.95rem;cursor:pointer;" type="button">Llámenos ahora →</button>
+</div>
+</div>
+</div>
+<script>
+    let _emailGateAction = 'call';
+
+    function openEmailGate(action) {
+      _emailGateAction = action;
+      if (sessionStorage.getItem('ag_email_captured')) {
+        doGateAction(action);
+        return;
+      }
+      const btn = document.getElementById('emailGateSubmitBtn');
+      const skip = document.getElementById('emailGateSkip');
+      if (action === 'offer') {
+        btn.textContent = 'Get My $100 Off →';
+        skip.textContent = 'No thanks';
+      } else if (action === 'call') {
+        btn.textContent = 'Get My $100 Off →';
+        skip.textContent = 'No thanks, just call';
+      } else {
+        btn.textContent = 'Get My $100 Off →';
+        skip.textContent = 'No thanks, just email';
+      }
+      document.getElementById('emailGateModal').style.display = 'flex';
+    }
+
+    (function autoOffer() {
+      const KEY = 'ag_offer_seen';
+      try {
+        if (localStorage.getItem(KEY) || sessionStorage.getItem('ag_email_captured')) return;
+      } catch (e) { return; }
+      let done = false;
+      function show() {
+        if (done) return;
+        done = true;
+        try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+        window.removeEventListener('scroll', onScroll);
+        document.removeEventListener('mouseout', onLeave);
+        const modal = document.getElementById('emailGateModal');
+        if (modal && modal.style.display !== 'flex') openEmailGate('offer');
+      }
+      function onScroll() {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        if (h > 0 && window.scrollY / h > 0.45) show();
+      }
+      function onLeave(e) { if (!e.relatedTarget && e.clientY <= 0) show(); }
+      setTimeout(show, 15000);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      document.addEventListener('mouseout', onLeave);
+    })();
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeEmailGate(); });
+    document.getElementById('emailGateModal').addEventListener('click', (e) => {
+      if (e.target.id === 'emailGateModal') closeEmailGate();
+    });
+
+    function closeEmailGate() {
+      document.getElementById('emailGateModal').style.display = 'none';
+    }
+
+    // Saves the signup, emails the AFTERGLO inbox, and puts them on Porchlight's
+    // mailing list, which emails them the code (functions/src/contactNotify.ts).
+    function postSignup(payload) {
+      try {
+        fetch('/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          keepalive: true,
+        });
+      } catch (e) { /* fire-and-forget, ignore failures */ }
+    }
+
+    function submitEmailGate(e) {
+      e.preventDefault();
+      const email = document.getElementById('gateEmailInput').value.trim();
+      if (!email) return;
+
+      sessionStorage.setItem('ag_email_captured', '1');
+      postSignup({ email: email, action: _emailGateAction === 'offer' ? '' : _emailGateAction, source: 'homepage', code: 'AG100' });
+      document.getElementById('emailGateAsk').style.display = 'none';
+      document.getElementById('emailGateCode').style.display = 'block';
+      document.getElementById('emailGateContinue').textContent =
+        _emailGateAction === 'email' ? 'Email Us Now →'
+        : _emailGateAction === 'offer' ? 'Get My Free Quote →' : 'Call Us Now →';
+    }
+
+    function doGateAction(action) {
+      if (action === 'call') {
+        window.location.href = 'tel:+13853374144';
+      } else if (action === 'quote') {
+        window.location.href = 'contacto.html';
+      } else if (action === 'email') {
+        window.location.href = 'mailto:afterglolights@gmail.com';
+      }
+    }
+
+    function submitCtaEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById('ctaEmailInput').value.trim();
+      if (!email) return;
+
+
+      sessionStorage.setItem('ag_email_captured', '1');
+      postSignup({ email: email, source: 'homepage', code: 'AG100' });
+      document.getElementById('ctaEmailForm').style.display = 'none';
+      document.getElementById('ctaEmailThanks').style.display = 'block';
+    }
+  </script>
+<script>
+  /* ─── NAV AUTH STATE ──────────────────────────────────────────────── */
+  function signOut() { signOutUser(); window.location.href = 'index.html'; }
+
+  /* Nav avatar/login button is rendered by js/nav-account.js. */
+  </script>
+<script>
+    // ── Day / Night toggle ───────────────────────────────────────────
+    (function() {
+      const dnImg  = document.getElementById('dnImg');
+      const dnBtns = document.querySelectorAll('.dn-btn');
+      if (!dnImg || !dnBtns.length) return;
+      const IMAGES = {
+        day:   'Resources/House%20Images/dn-day-fascia.jpg',
+        night: 'Resources/House%20Images/dn-night-rgbw.jpg'
+      };
+      const ALT = {
+        day:   'Daytime view of flush mounted LED fixtures on fascia',
+        night: 'Home lit up at night with permanent RGBW roofline lighting on'
+      };
+      dnBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.mode;
+          if (btn.classList.contains('active')) return;
+          dnBtns.forEach(b => b.classList.toggle('active', b === btn));
+          dnImg.style.opacity = '0';
+          setTimeout(() => {
+            dnImg.src = IMAGES[mode];
+            dnImg.alt = ALT[mode];
+            dnImg.style.opacity = '1';
+          }, 350);
+        });
+      });
+    })();
+  </script>
+<script>
+    // ── Before/After sliders ─────────────────────────────────────────
+    (function() {
+      document.querySelectorAll('[data-ba-slider]').forEach(slider => {
+        let dragging = false;
+        function setPos(clientX) {
+          const rect = slider.getBoundingClientRect();
+          const pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+          slider.querySelector('.ba-before').style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+          slider.querySelector('.ba-divider').style.left = pct + '%';
+        }
+        slider.addEventListener('pointerdown', e => {
+          dragging = true;
+          setPos(e.clientX);
+          e.preventDefault();
+        });
+        window.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          setPos(e.clientX);
+        });
+        window.addEventListener('pointerup', () => { dragging = false; });
+      });
+    })();
+
+    // ── Reviews + Deal badges ────────────────────────────────────────
+    (function() {
+      const dealBtn   = document.getElementById('dealBadgeBtn');
+      const dealPanel = document.getElementById('dealPanel');
+      const dealClose = document.getElementById('dealPanelClose');
+      const dealBackdrop = document.getElementById('dealBackdrop');
+      if (dealBtn && dealPanel) {
+        dealBtn.addEventListener('click', () => { dealPanel.classList.toggle('open'); dealBackdrop && dealBackdrop.classList.toggle('open'); });
+        dealClose && dealClose.addEventListener('click', () => { dealPanel.classList.remove('open'); dealBackdrop && dealBackdrop.classList.remove('open'); });
+        dealBackdrop && dealBackdrop.addEventListener('click', () => { dealPanel.classList.remove('open'); dealBackdrop.classList.remove('open'); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { dealPanel.classList.remove('open'); dealBackdrop && dealBackdrop.classList.remove('open'); } });
+      }
+
+      const reviewsBtn = document.getElementById('reviewsBadgeBtn');
+      const reviewsPanel = document.getElementById('reviewsPanel');
+      const reviewsClose = document.getElementById('reviewsPanelClose');
+      const reviewsBackdrop = document.getElementById('reviewsBackdrop');
+      if (reviewsBtn && reviewsPanel && reviewsBackdrop) {
+        reviewsBackdrop.addEventListener('click', () => { reviewsPanel.classList.remove('open'); reviewsBackdrop.classList.remove('open'); });
+        reviewsBtn.addEventListener('click', () => { reviewsPanel.classList.toggle('open'); reviewsBackdrop.classList.toggle('open'); });
+        reviewsClose && reviewsClose.addEventListener('click', () => { reviewsPanel.classList.remove('open'); reviewsBackdrop.classList.remove('open'); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { reviewsPanel.classList.remove('open'); reviewsBackdrop.classList.remove('open'); } });
+      }
+
+      const dTime = document.getElementById('dbTime');
+      if (dTime) {
+        function tick() {
+          const now = new Date();
+          let target = new Date(now.getFullYear(), 8, 30, 23, 59, 59, 999);
+          if (now.getTime() >= target.getTime()) target = new Date(now.getFullYear() + 1, 8, 30, 23, 59, 59, 999);
+          const diff = Math.max(0, target.getTime() - now.getTime());
+          const d = Math.floor(diff / 86400000);
+          const h = Math.floor((diff / 3600000) % 24);
+          const m = Math.floor((diff / 60000) % 60);
+          const s = Math.floor((diff / 1000) % 60);
+          dTime.textContent = `${String(d).padStart(2,'0')}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+        }
+        tick();
+        setInterval(tick, 1000);
+      }
+    })();
+  </script>
+<script src="js/nav-account.js"></script>
+<script>
+    (function() {
+      const root = document.documentElement;
+      function setTheme(t) {
+        root.setAttribute('data-theme', t);
+        try { localStorage.setItem('afterglo-theme', t); } catch (e) {}
+      }
+      function toggleTheme() {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        setTheme(next);
+      }
+      const tBtn = document.getElementById('themeToggle');
+      const tBtnMobile = document.getElementById('mobileThemeToggle');
+      tBtn && tBtn.addEventListener('click', toggleTheme);
+      tBtnMobile && tBtnMobile.addEventListener('click', toggleTheme);
+    })();
+  </script>
+</body>
+</html>

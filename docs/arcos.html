@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<script>(function(){try{var t=localStorage.getItem('afterglo-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<meta charset="utf-8"/>
+<meta content="strict-origin-when-cross-origin" name="referrer"/>
+<meta content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://js.stripe.com https://apis.google.com https://accounts.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://www.google.com https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net https://*.run.app https://firebasestorage.googleapis.com https://api.stripe.com wss://*.firebaseio.com; frame-src https://js.stripe.com https://hooks.stripe.com https://accounts.google.com https://*.firebaseapp.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com" http-equiv="Content-Security-Policy"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Arcos LED y decoraciones de jardín | AFTERGLO Lighting Co.</title>
+<link href="afterglo-favicon.png" rel="icon" type="image/png"/>
+<link href="afterglo-favicon.png" rel="apple-touch-icon"/>
+<link href="/fonts/fonts.css" rel="stylesheet"/>
+<link href="/css/a11y.css" rel="stylesheet"/>
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #17171B;
+      --bg2:      #1B1B1F;
+      --bg3:      #232328;
+      --accent:   #D4A43A;
+      --accent2:  #d4a843;
+      --silver:   #b8b8b8;
+      --text:     #e2e8f0;
+      --muted:    #B0BAC4;
+      --border:   #2E2E34;
+      --radius:   12px;
+      --nav-h:    72px;
+      --heading:  #fff;
+    }
+
+    [data-theme="light"] {
+      --bg:       #FAF8F3;
+      --bg2:      #F6F3EA;
+      --bg3:      #FFFFFF;
+      --accent:   #85600F;
+      --accent2:  #8f6a17;
+      --text:     #201F1C;
+      --muted:    #6B6659;
+      --border:   #E9E2D0;
+      --heading:  #14130F;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; line-height: 1.15; }
+    a { text-decoration: none; color: inherit; }
+    img { display: block; width: 100%; }
+    section { width: 100%; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .section-pad { padding: 96px 0; }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      color: var(--heading);
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.75;
+    }
+
+    /* Fade animations */
+    .fade-in { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    .fade-delay-1 { transition-delay: 0.1s; }
+    .fade-delay-2 { transition-delay: 0.2s; }
+    .fade-delay-3 { transition-delay: 0.3s; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: #D4A43A; color: #000; box-shadow: 0 4px 16px rgba(212,164,58,0.25); }
+    .btn-primary:hover { background: #F0C04A; box-shadow: 0 6px 20px rgba(212,164,58,0.35); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ─── NAVBAR ─────────────────────────────────────────────── */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      z-index: 1000;
+      transition: box-shadow 0.3s;
+      background: #0D1117;
+      --text: #F2F2F4; --muted: #ADADB6; --border: #2E2E34; --heading: #fff; --accent: #D4A43A; --accent2: #d4a843;
+    }
+    #navbar.scrolled {
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between; height: var(--nav-h);
+    }
+    .nav-logo {
+      font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 900;
+      color: var(--heading); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); text-shadow: 0 0 14px rgba(212,164,58,0.55); }
+    .nav-links { display: flex; align-items: center; gap: 24px; list-style: none; }
+    .nav-links li { white-space: nowrap; }
+    .nav-links a { font-size: 0.9rem; font-weight: 500; color: var(--muted); transition: color 0.2s; text-decoration: none; white-space: nowrap; }
+    .nav-links a:hover { color: var(--heading); }
+    .nav-links a.active { color: var(--accent); }
+    .nav-cta { margin-left: 16px; }
+    /* Mobile hamburger */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none;
+      padding: 10px; min-width: 44px; min-height: 44px; align-items: center; justify-content: center;
+    }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+    .mobile-menu {
+      display: none; position: fixed; top: var(--nav-h); left: 0; right: 0;
+      background: #0D1117;
+      padding: 24px; flex-direction: column; gap: 24px;
+      z-index: 999; border-bottom: 1px solid var(--border);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-size: 1.1rem; font-weight: 500; color: var(--text); padding: 14px 0; border-bottom: 1px solid var(--border); min-height: 44px; display: flex; align-items: center; }
+
+    /* ─── PAGE HERO ──────────────────────────────────────── */
+    #page-hero {
+      padding-top: var(--nav-h);
+      min-height: 75vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 30% 100%, rgba(212,164,58,0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 50% at 80% 80%,  rgba(168,85,247,0.06) 0%, transparent 60%),
+        linear-gradient(180deg, #080808 0%, #050508 100%);
+    }
+    .page-hero-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+      padding: 80px 0;
+    }
+
+    /* Big animated arch in hero */
+    .hero-arch-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .hero-arch-wrap::before {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: rgba(212,164,58,0.04);
+      filter: blur(60px);
+    }
+
+    .led-dot {
+      fill: #D4A43A;
+      filter: drop-shadow(0 0 5px rgba(212,164,58,0.8));
+    }
+    .hero-led {
+      opacity: 0;
+    }
+
+    .hero-text-col .hero-headline {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 800;
+      color: var(--heading);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+    .hero-text-col .hero-headline span { color: var(--accent); }
+    .hero-text-col .hero-sub {
+      font-size: 1.1rem;
+      color: var(--muted);
+      line-height: 1.75;
+      margin-bottom: 36px;
+      max-width: 480px;
+    }
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    /* ─── PRODUCTS GRID ──────────────────────────────────── */
+    #products { padding: 96px 0; background: var(--bg2); }
+    .products-header { text-align: center; margin-bottom: 64px; }
+    .products-header .section-sub { margin: 0 auto; text-align: center; }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .product-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      position: relative;
+    }
+    .product-card:hover { border-color: rgba(212,164,58,0.35); transform: translateY(-6px); box-shadow: 0 24px 64px rgba(0,0,0,0.5); }
+
+    .product-visual {
+      aspect-ratio: 4/3;
+      background: #050505;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .product-visual::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 50% at 50% 100%, rgba(212,164,58,0.07) 0%, transparent 70%);
+    }
+
+    .product-badge {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: rgba(212,164,58,0.15);
+      border: 1px solid rgba(212,164,58,0.3);
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 100px;
+      z-index: 1;
+    }
+
+    .product-info { padding: 28px; }
+    .product-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--heading);
+      margin-bottom: 8px;
+    }
+    .product-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+    .product-specs { display: flex; gap: 16px; flex-wrap: wrap; }
+    .spec-chip {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* ─── APP DEEP DIVE ──────────────────────────────────── */
+    #app-deep { padding: 96px 0; }
+    .app-deep-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    /* Larger phone mockup */
+    .phone-large {
+      width: 260px;
+      margin: 0 auto;
+      background: #111;
+      border-radius: 44px;
+      border: 2px solid #333;
+      padding: 14px;
+      box-shadow: 0 0 0 1px #222, 0 30px 80px rgba(0,0,0,0.7), 0 0 60px rgba(212,164,58,0.08);
+      --text: #F2F2F4; --muted: #ADADB6; --heading: #fff; --border: #2E2E34; --bg3: #232328; --accent: #D4A43A; --accent2: #d4a843;
+    }
+    .phone-large .phone-notch {
+      width: 90px; height: 26px;
+      background: #111;
+      border-radius: 0 0 16px 16px;
+      margin: 0 auto 10px;
+      border: 2px solid #222;
+      border-top: none;
+    }
+    .phone-large .phone-screen {
+      background: #0a0a0a;
+      border-radius: 32px;
+      overflow: hidden;
+    }
+    .app-topbar {
+      background: #111;
+      padding: 12px 18px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #222;
+    }
+    .app-topbar-logo { font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 900; letter-spacing: 0.08em; color: var(--heading); }
+    .app-topbar-logo span { color: var(--accent); }
+    .app-status { display: flex; gap: 4px; align-items: center; font-size: 0.65rem; color: var(--muted); }
+    .app-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+
+    .app-body-lg { padding: 16px 16px 0; }
+    .app-section-title { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
+    .app-zones {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .app-zone {
+      flex: 1;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .app-zone.zone-active { border-color: var(--accent); background: rgba(212,164,58,0.1); }
+    .app-zone-icon { font-size: 1.1rem; margin-bottom: 4px; }
+    .app-zone-name { font-size: 0.6rem; font-weight: 600; color: var(--muted); }
+    .app-zone.zone-active .app-zone-name { color: var(--accent); }
+
+    .app-scene-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .app-scene-pill {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-size: 0.58rem;
+      font-weight: 600;
+      text-align: center;
+      color: var(--muted);
+    }
+    .app-scene-pill.active { background: rgba(212,164,58,0.12); border-color: rgba(212,164,58,0.4); color: var(--accent); }
+
+    .app-color-strip {
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #a855f7, #ec4899);
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .app-color-cursor {
+      position: absolute;
+      top: -4px; left: 30%;
+      width: 16px; height: 36px;
+      border: 3px solid #fff;
+      border-radius: 6px;
+      background: transparent;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    .app-schedule-row {
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .app-schedule-info { font-size: 0.62rem; color: var(--muted); }
+    .app-schedule-info strong { display: block; color: var(--text); font-size: 0.68rem; margin-bottom: 2px; }
+    .app-toggle {
+      width: 32px; height: 18px;
+      background: var(--accent);
+      border-radius: 9px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .app-toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px; right: 3px;
+      width: 12px; height: 12px;
+      background: #fff;
+      border-radius: 50%;
+    }
+    .app-toggle.off { background: #2a2a2a; }
+    .app-toggle.off::after { right: auto; left: 3px; }
+
+    .app-bottom-bar {
+      display: flex;
+      border-top: 1px solid #1a1a1a;
+      padding: 10px 0 6px;
+    }
+    .app-tab {
+      flex: 1;
+      text-align: center;
+      font-size: 0.55rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .app-tab.active { color: var(--accent); }
+    .app-tab-dot { width: 18px; height: 3px; border-radius: 2px; background: var(--accent); margin: 2px auto 0; }
+
+    /* Feature breakdown */
+    .feature-breakdown { display: flex; flex-direction: column; gap: 28px; }
+    .feat-row { display: flex; gap: 20px; align-items: flex-start; }
+    .feat-num {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: rgba(212,164,58,0.1);
+      border: 1px solid rgba(212,164,58,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .feat-body h4 { font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 700; color: var(--heading); margin-bottom: 4px; }
+    .feat-body p  { font-size: 0.875rem; color: var(--muted); line-height: 1.65; }
+
+    /* ─── GALLERY PLACEHOLDER ────────────────────────────── */
+    #arch-gallery { padding: 96px 0; background: var(--bg2); }
+    .arch-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .arch-gallery-grid .ag-item:first-child { grid-column: span 2; }
+
+    .ag-item {
+      border-radius: var(--radius);
+      overflow: hidden;
+      aspect-ratio: 16/10;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ag-item:first-child { aspect-ratio: 16/9; }
+    /* Real photo / video fill: cover the entire card with the asset, label
+       overlays via the bottom gradient. */
+    .ag-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ag-item:hover .ag-media { transform: scale(1.02); }
+    .ag-media { transition: transform 0.4s ease; }
+    .ag-placeholder {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 60%, rgba(212,164,58,0.08) 0%, transparent 70%);
+    }
+    .ag-label {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(0deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.45) 60%, transparent 100%);
+      padding: 28px 16px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f2f2f4;
+      text-align: center;
+      letter-spacing: 0.01em;
+      pointer-events: none;
+    }
+
+    /* ─── FINAL CTA ──────────────────────────────────────── */
+    #arch-cta { padding: 80px 0; }
+    .arch-cta-inner {
+      background: linear-gradient(135deg, var(--bg3) 0%, var(--bg2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 72px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.1), 0 2px 0 rgba(0,0,0,0.03);
+    }
+    [data-theme="light"] .arch-cta-inner {
+      background: linear-gradient(135deg, #FBF3DF 0%, #F2E2B8 100%);
+      border: 1px solid rgba(168,121,30,0.35);
+      box-shadow: 0 24px 64px rgba(90,66,10,0.16), 0 1px 0 rgba(255,255,255,0.6) inset;
+    }
+    .arch-cta-inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 120%, rgba(212,164,58,0.1) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .arch-cta-inner::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    #footer {
+      background: #070b10;
+      border-top: 1px solid var(--border);
+      padding: 64px 0 40px;
+      --text: #F2F2F4; --muted: #ADADB6; --border: #2E2E34; --heading: #fff; --bg3: #232328; --accent: #D4A43A; --accent2: #d4a843;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 56px;
+    }
+    .footer-logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--heading);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .footer-logo span { color: var(--accent); text-shadow: 0 0 14px rgba(212,164,58,0.5); }
+    .footer-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.8; margin-bottom: 24px; max-width: 280px; }
+    .social-links { display: flex; gap: 12px; }
+    .social-link {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted);
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .social-link:hover { border-color: var(--accent); color: var(--accent); background: rgba(212,164,58,0.08); }
+    .footer-col-title { margin-top: 0;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-links a { font-size: 0.875rem; color: var(--muted); transition: color 0.2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-contact { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-contact li { font-size: 0.875rem; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; }
+    .footer-contact a { color: var(--muted); transition: color 0.2s; }
+    .footer-contact a:hover { color: var(--accent); }
+    .footer-bottom {
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 16px;
+      justify-content: space-between; align-items: center;
+    }
+    .footer-copy { font-size: 0.8rem; color: var(--muted); }
+    .footer-legal { display: flex; gap: 24px; }
+    .footer-legal a { font-size: 0.8rem; color: var(--muted); transition: color 0.2s; }
+    .footer-legal a:hover { color: var(--accent); }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .page-hero-inner { grid-template-columns: 1fr; gap: 40px; padding: 60px 0; }
+      .hero-arch-wrap { order: -1; }
+      .arch-gallery-grid { grid-template-columns: 1fr 1fr; }
+      .arch-gallery-grid .ag-item:first-child { grid-column: span 2; }
+      .hamburger { display: flex; }
+      .nav-cta-hide { display: none; }
+      .demo-split { grid-template-columns: 1fr; gap: 32px; }
+      .pm-phone { margin: 0 auto; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 36px; }
+      .footer-grid > div:first-child { grid-column: span 2; }
+    }
+    @media (max-width: 600px) {
+      .arch-gallery-grid { grid-template-columns: 1fr; }
+      .arch-gallery-grid .ag-item:first-child { grid-column: auto; }
+      .arch-cta-inner { padding: 48px 24px; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-grid > div:first-child { grid-column: auto; }
+      .hero-arch-wrap svg { width: 85vw !important; max-width: none !important; }
+    }
+
+    /* ─── LIGHTBOX ───────────────────────────────────────── */
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0,0,0,0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-out;
+      padding: 24px;
+    }
+    .lightbox-overlay.open { display: flex; }
+    .lightbox-box {
+      position: relative;
+      max-width: min(90vw, 1100px);
+      max-height: 90vh;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: default;
+      box-shadow: 0 40px 120px rgba(0,0,0,0.9), 0 0 0 1px rgba(212,164,58,0.2);
+      animation: lbIn 0.25s ease;
+    }
+    @keyframes lbIn {
+      from { opacity: 0; transform: scale(0.93); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .lightbox-box img {
+      display: block;
+      max-width: min(90vw, 1100px);
+      max-height: 85vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .lightbox-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(0deg, rgba(0,0,0,0.88) 0%, transparent 100%);
+      padding: 32px 20px 18px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 14px; right: 14px;
+      width: 38px; height: 38px;
+      background: rgba(0,0,0,0.65);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .lightbox-close:hover { background: rgba(212,164,58,0.5); border-color: rgba(212,164,58,0.4); }
+
+    /* ─── FIRMWARE APP DEMO ──────────────────────────────── */
+    #app-demo { padding: 96px 0; }
+    .demo-header { text-align: center; margin-bottom: 56px; }
+    .demo-header .section-sub { margin: 0 auto; text-align: center; }
+    .demo-split { display: grid; grid-template-columns: minmax(0, 380px) auto; gap: 48px; align-items: start; justify-content: center; }
+    .demo-arch-col { min-width: 0; max-width: 380px; }
+    .demo-arch-bg { background: #08080f; border-radius: 16px; border: 1px solid #1e1e2e; padding: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+    #archCanvas { width: 100%; max-width: 100%; display: block; border-radius: 8px; }
+    .demo-arch-caption { text-align: center; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 12px; }
+    /* Phone shell */
+    .pm-phone { width: 220px; background: #1a1a1a; border-radius: 34px; border: 2px solid #2a2a2a; padding: 8px; box-shadow: 0 0 0 1px #333, 0 24px 64px rgba(0,0,0,0.7); flex-shrink: 0; }
+    .pm-notch { width: 60px; height: 16px; background: #1a1a1a; border-radius: 0 0 10px 10px; margin: 0 auto 5px; border: 1.5px solid #2a2a2a; border-top: none; }
+    .pm-screen { background: #fff; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; height: 370px; }
+    /* Header */
+    .pm-header { background: #f5f5f8; padding: 8px 12px 5px; border-bottom: 1px solid #e5e5ea; flex-shrink: 0; }
+    .pm-header-top { display: flex; justify-content: space-between; align-items: center; }
+    .pm-title { font-family: 'Outfit',sans-serif; font-size: 0.85rem; font-weight: 800; color: #111; }
+    .pm-actions { font-size: 0.65rem; color: #888; }
+    .pm-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 0.5rem; color: #555; }
+    .pm-dot { width: 5px; height: 5px; border-radius: 50%; background: #2563eb; flex-shrink: 0; }
+    /* Body */
+    .pm-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    /* Preset grid */
+    .pm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
+    .pm-card { border-radius: 10px; overflow: hidden; cursor: pointer; border: 2px solid transparent; transition: border-color 0.15s; user-select: none; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .pm-card.active { border-color: #e07a10; }
+    .pm-card:hover { border-color: rgba(224,122,16,0.4); }
+    .pm-icon-wrap { width: 100%; aspect-ratio: 1/1; overflow: hidden; display: block; }
+    .pm-icon-wrap svg { width: 100%; height: 100%; display: block; }
+    .pm-name { text-align: center; padding: 3px 3px 6px; font-size: 0.5rem; font-weight: 600; color: #111; font-family: 'Inter',sans-serif; line-height: 1.2; }
+
+    /* ─── THEME TOGGLE ───────────────────────────────────── */
+    .theme-toggle { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--muted); cursor: pointer; flex-shrink: 0; transition: color 0.2s, border-color 0.2s; }
+    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+    .theme-toggle svg { display: block; }
+    .theme-toggle .tt-moon { display: none; }
+    [data-theme="light"] .theme-toggle .tt-sun { display: none; }
+    [data-theme="light"] .theme-toggle .tt-moon { display: block; }
+    .mobile-theme-toggle { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 500; color: var(--text); padding: 14px 0; border-bottom: 1px solid var(--border); min-height: 44px; background: none; border-left: none; border-right: none; border-top: none; width: 100%; text-align: left; cursor: pointer; font-family: 'Inter', sans-serif; }
+    .mobile-theme-toggle svg { flex-shrink: 0; }
+    .mobile-theme-toggle .tt-moon { display: none; }
+    [data-theme="light"] .mobile-theme-toggle .tt-sun { display: none; }
+    [data-theme="light"] .mobile-theme-toggle .tt-moon { display: block; }
+  </style>
+<meta content="Arcos LED de píxeles, árboles gigantes y decoraciones de jardín para espectáculos navideños en Utah, coreografiados con música y controlados desde la app de AFTERGLO." name="description"/>
+<link href="https://afterglolighting.org/arcos.html" rel="canonical"/>
+<meta content="Arcos LED y decoraciones de jardín | AFTERGLO Lighting Co." property="og:title"/>
+<meta content="Arcos LED de píxeles, árboles gigantes y decoraciones de jardín para espectáculos navideños en Utah, coreografiados con música y controlados desde la app de AFTERGLO." property="og:description"/>
+<meta content="https://afterglolighting.org/arcos.html" property="og:url"/>
+<meta content="https://afterglolighting.org/og-image.jpg" property="og:image"/>
+<meta content="Una casa con luces permanentes AFTERGLO en el techo al atardecer" property="og:image:alt"/>
+<meta content="website" property="og:type"/>
+<meta content="AFTERGLO Lighting" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="https://afterglolighting.org/og-image.jpg" name="twitter:image"/>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Christmas light shows and yard props", "description": "Pixel LED arches, trees, and yard props synchronized to music for Christmas light shows.", "serviceType": "Christmas light shows and yard props", "provider": {"@type": "LocalBusiness", "name": "AFTERGLO", "url": "https://afterglolighting.org/", "telephone": "+13853374144"}, "areaServed": {"@type": "State", "name": "Utah"}, "url": "https://afterglolighting.org/arches.html"}</script>
+
+
+
+<meta content="es_US" property="og:locale"/><link href="https://afterglolighting.org/arches.html" hreflang="en" rel="alternate"/>
+<link href="https://afterglolighting.org/arcos.html" hreflang="es" rel="alternate"/>
+<link href="https://afterglolighting.org/arches.html" hreflang="x-default" rel="alternate"/>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+<!-- ─── NAVBAR ──────────────────────────────────────────────── -->
+<nav id="navbar">
+<div class="container">
+<div class="nav-inner">
+<a class="nav-logo" href="es.html">AFTER<span>GLO</span></a>
+<ul class="nav-links">
+<li><a href="es.html">Inicio</a></li>
+<li><a href="luces-permanentes.html">Luces permanentes</a></li>
+<li><a href="luces-navidenas.html">Luces de temporada</a></li>
+<li><a href="nosotros.html">Nosotros</a></li>
+<li><a href="galeria.html">Galería</a></li>
+<li><a href="contacto.html">Contacto</a></li>
+<li style="display:none;"><a href="platform.html">Tienda de espectáculos de luces</a></li>
+<li style="display:none;"><a href="afterglo-visualizer.html" style="color:var(--accent);" title="Vea cómo se ve un espectáculo de luces en una casa antes de descargarlo">✦ Visualizador</a></li>
+
+<li><a class="lang-switch" href="arches.html" hreflang="en" lang="en">English</a></li><li><button aria-label="Cambiar entre tema claro y oscuro" class="theme-toggle" id="themeToggle" type="button"><svg class="tt-sun" fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><svg class="tt-moon" fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></button></li>
+</ul>
+<a class="btn btn-ghost nav-cta" href="signin.html" id="navAccountBtn" style="display:none;">Cuenta</a>
+<a class="btn btn-primary nav-cta" href="contacto.html">Pida una cotización</a>
+<button aria-label="Abrir o cerrar el menú" class="hamburger" id="hamburger">
+<span></span><span></span><span></span>
+</button>
+</div>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+<a href="es.html" onclick="closeMenu()">Inicio</a>
+<a href="luces-permanentes.html" onclick="closeMenu()">Luces permanentes</a>
+<a href="luces-navidenas.html" onclick="closeMenu()">Luces de temporada</a>
+<a href="nosotros.html" onclick="closeMenu()">Nosotros</a>
+<a href="galeria.html" onclick="closeMenu()">Galería</a>
+<a href="contacto.html" onclick="closeMenu()">Contacto</a>
+<a href="platform.html" onclick="closeMenu()" style="display:none;">Tienda de espectáculos de luces</a>
+<a href="afterglo-visualizer.html" onclick="closeMenu()" style="display:none;">✦ Visualizador</a>
+<a href="signin.html" id="mobileAccountBtn" onclick="closeMenu()" style="display:none;">Cuenta</a>
+<a class="btn btn-primary" href="contacto.html" onclick="closeMenu()">Pida una cotización</a>
+
+<a class="lang-switch" href="arches.html" hreflang="en" lang="en">English</a><button class="mobile-theme-toggle" id="mobileThemeToggle" type="button"><svg class="tt-sun" fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><svg class="tt-moon" fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg><span>Cambiar tema</span></button>
+</div>
+</nav>
+<!-- ─── PAGE HERO ─────────────────────────────────────── -->
+<section id="page-hero">
+<div class="page-hero-bg"></div>
+<div class="container">
+<div class="page-hero-inner">
+<!-- Left: big animated arch -->
+<div class="hero-arch-wrap fade-in">
+<svg fill="none" style="width:100%;max-width:420px;" viewbox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
+<!-- PEX tube — upper semicircle (sweep=1 = clockwise = upper arc in SVG y-down) -->
+<path d="M 30,290 A 180,180 0 0,1 390,290" fill="none" stroke="rgba(220,225,240,0.22)" stroke-linecap="round" stroke-width="16"></path>
+<!-- 13 LED dots evenly spaced along upper semicircle (cx=210 cy=290 r=180) -->
+<circle class="led-dot hero-led" cx="30" cy="290" r="7"></circle>
+<circle class="led-dot hero-led" cx="36" cy="243" r="7"></circle>
+<circle class="led-dot hero-led" cx="54" cy="200" r="7"></circle>
+<circle class="led-dot hero-led" cx="83" cy="163" r="7"></circle>
+<circle class="led-dot hero-led" cx="120" cy="134" r="7"></circle>
+<circle class="led-dot hero-led" cx="163" cy="116" r="7"></circle>
+<circle class="led-dot hero-led" cx="210" cy="110" r="7"></circle>
+<circle class="led-dot hero-led" cx="257" cy="116" r="7"></circle>
+<circle class="led-dot hero-led" cx="300" cy="134" r="7"></circle>
+<circle class="led-dot hero-led" cx="337" cy="163" r="7"></circle>
+<circle class="led-dot hero-led" cx="366" cy="200" r="7"></circle>
+<circle class="led-dot hero-led" cx="384" cy="243" r="7"></circle>
+<circle class="led-dot hero-led" cx="390" cy="290" r="7"></circle>
+<!-- Ground glow -->
+<ellipse cx="210" cy="290" fill="rgba(212,164,58,0.05)" rx="180" ry="7"></ellipse>
+</svg>
+</div>
+<!-- Right: text -->
+<div class="hero-text-col fade-in fade-delay-1">
+<div class="section-label">Más allá del techo</div>
+<span id="main-content" tabindex="-1"></span><h1 class="hero-headline">
+            Arcos LED personalizados<br/>y <span>decoraciones de jardín</span>
+</h1>
+<p class="hero-sub">
+            Arcos LED de píxeles direccionables, enormes árboles de Navidad y decoraciones de jardín a la medida. Todo con el mismo controlador que las luces de su techo. Una app. Un sistema. Posibilidades infinitas.
+          </p>
+<div class="hero-actions">
+<a class="btn btn-primary" href="contacto.html">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+              Pida una cotización gratis
+            </a>
+<a class="btn btn-ghost" href="#products">Ver productos</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── PRODUCTS ──────────────────────────────────────── -->
+<section id="products">
+<div class="container">
+<div class="products-header fade-in">
+<div class="section-label">Lo que ofrecemos</div>
+<h2 class="section-title">Productos de iluminación adicionales</h2>
+<p class="section-sub">Cada producto usa la misma tecnología RGBW de píxeles direccionables que nuestro sistema de techo, integrada sin problemas con lo que ya tiene instalado.</p>
+</div>
+<div class="products-grid">
+<div class="product-card fade-in">
+<div class="product-visual">
+<div class="product-badge">El más popular</div>
+<svg fill="none" style="width:80%;max-width:280px;" viewbox="0 0 300 200">
+<!-- PEX tube — semicircle (cx=150 cy=165 r=130) -->
+<path d="M 20,165 A 130,130 0 0,1 280,165" fill="none" stroke="rgba(220,225,240,0.22)" stroke-linecap="round" stroke-width="12"></path>
+<!-- LED dots along semicircle -->
+<circle class="led-dot" cx="20" cy="165" r="5"></circle>
+<circle class="led-dot" cx="30" cy="115" r="5"></circle>
+<circle class="led-dot" cx="58" cy="73" r="5"></circle>
+<circle class="led-dot" cx="100" cy="45" r="5"></circle>
+<circle class="led-dot" cx="150" cy="35" r="5"></circle>
+<circle class="led-dot" cx="200" cy="45" r="5"></circle>
+<circle class="led-dot" cx="242" cy="73" r="5"></circle>
+<circle class="led-dot" cx="270" cy="115" r="5"></circle>
+<circle class="led-dot" cx="280" cy="165" r="5"></circle>
+<ellipse cx="150" cy="165" fill="rgba(212,164,58,0.05)" rx="130" ry="5"></ellipse>
+</svg>
+</div>
+<div class="product-info">
+<div class="product-name">Arco LED</div>
+<p class="product-desc">Arcos de píxeles direccionables hechos a medida en cualquier tamaño. Los anillos LED de doble capa crean un túnel de color impresionante. Perfectos para entradas de auto, caminos y eventos.</p>
+<div class="product-specs">
+<span class="spec-chip">Cualquier tamaño</span>
+<span class="spec-chip">RGBW</span>
+<span class="spec-chip">Resistente al clima</span>
+<span class="spec-chip">Controlado desde la app</span>
+</div>
+</div>
+</div>
+<div class="product-card fade-in fade-delay-1">
+<div class="product-visual">
+<div class="product-badge">Próximamente</div>
+<svg fill="none" style="width:55%;max-width:160px;" viewbox="0 0 200 240">
+<!-- Tree tier 1 -->
+<polygon fill="#0a1a0a" points="100,15 155,90 45,90" stroke="#1e3a1e" stroke-width="2"></polygon>
+<!-- Tree tier 2 -->
+<polygon fill="#0d1f0d" points="100,55 165,145 35,145" stroke="#1e3a1e" stroke-width="2"></polygon>
+<!-- Tree tier 3 -->
+<polygon fill="#102510" points="100,100 175,200 25,200" stroke="#1e3a1e" stroke-width="2"></polygon>
+<!-- Trunk -->
+<rect fill="#3d2006" height="22" rx="3" stroke="#5a3010" stroke-width="1" width="26" x="87" y="200"></rect>
+<!-- LED dots -->
+<circle class="led-dot" cx="100" cy="22" r="5"></circle>
+<circle class="led-dot" cx="72" cy="76" r="4"></circle>
+<circle class="led-dot" cx="130" cy="79" r="4"></circle>
+<circle class="led-dot" cx="52" cy="130" r="4"></circle>
+<circle class="led-dot" cx="100" cy="122" r="4"></circle>
+<circle class="led-dot" cx="148" cy="133" r="4"></circle>
+<circle class="led-dot" cx="38" cy="180" r="4"></circle>
+<circle class="led-dot" cx="78" cy="175" r="4"></circle>
+<circle class="led-dot" cx="122" cy="178" r="4"></circle>
+<circle class="led-dot" cx="162" cy="183" r="4"></circle>
+<ellipse cx="100" cy="228" fill="rgba(212,164,58,0.04)" rx="55" ry="4"></ellipse>
+</svg>
+</div>
+<div class="product-info">
+<div class="product-name">Árboles de Navidad LED</div>
+<p class="product-desc">Enormes árboles de Navidad de píxeles direccionables, con ramas LED controladas una por una. Elija cualquier color, cualquier patrón. Todo desde la misma app que su techo.</p>
+<div class="product-specs">
+<span class="spec-chip">Varios tamaños</span>
+<span class="spec-chip">RGBW</span>
+<span class="spec-chip">Resistente al clima</span>
+</div>
+</div>
+</div>
+<div class="product-card fade-in fade-delay-2">
+<div class="product-visual">
+<div class="product-badge">Próximamente</div>
+<svg fill="none" style="width:55%;max-width:160px;" viewbox="0 0 200 240">
+<!-- Sphere top -->
+<circle cx="100" cy="38" fill="#111" r="30" stroke="#222" stroke-width="2"></circle>
+<!-- Pole -->
+<rect fill="#111" height="148" rx="3" stroke="#222" stroke-width="2" width="16" x="92" y="65"></rect>
+<!-- Stake point -->
+<polygon fill="#111" points="92,208 108,208 100,232" stroke="#222" stroke-width="1"></polygon>
+<!-- LED dots on sphere -->
+<circle class="led-dot" cx="100" cy="20" r="5"></circle>
+<circle class="led-dot" cx="74" cy="34" r="4"></circle>
+<circle class="led-dot" cx="126" cy="34" r="4"></circle>
+<circle class="led-dot" cx="100" cy="56" r="4"></circle>
+<!-- LED dots on pole -->
+<circle class="led-dot" cx="100" cy="95" r="4"></circle>
+<circle class="led-dot" cx="100" cy="135" r="4"></circle>
+<circle class="led-dot" cx="100" cy="175" r="4"></circle>
+<ellipse cx="100" cy="230" fill="rgba(212,164,58,0.04)" rx="40" ry="4"></ellipse>
+</svg>
+</div>
+<div class="product-info">
+<div class="product-name">Decoraciones LED de jardín</div>
+<p class="product-desc">Decoraciones de jardín de píxeles direccionables hechas a medida para complementar las luces de su techo. La misma app, el mismo controlador. Un espectáculo de luces completo, del techo al jardín.</p>
+<div class="product-specs">
+<span class="spec-chip">Estaca para jardín</span>
+<span class="spec-chip">RGBW</span>
+<span class="spec-chip">Controlado desde la app</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── FIRMWARE APP DEMO ────────────────────────────── -->
+<section id="app-demo">
+<div class="container">
+<div class="demo-header fade-in">
+<div class="section-label">Pruébelo en vivo</div>
+<h2 class="section-title">La app real del controlador</h2>
+<p class="section-sub">¡Esta vista previa en vivo incluye algunos de los ajustes para fiestas y para todos los días que podrá usar con sus luces en casa! Se usan igual que en nuestra app, que es muy fácil de usar.</p>
+</div>
+<div class="demo-split fade-in fade-delay-1">
+<div class="demo-arch-col">
+<div class="demo-arch-bg">
+<canvas height="210" id="archCanvas" width="320"></canvas>
+</div>
+<p class="demo-arch-caption">Vista previa en vivo: cambia según su selección</p>
+</div>
+<div class="pm-phone" id="fwPhone">
+<div class="pm-notch"></div>
+<div class="pm-screen">
+<div class="pm-header">
+<div class="pm-header-top">
+<div class="pm-title">Arcos</div>
+<div class="pm-actions">↺ ✏</div>
+</div>
+<div class="pm-sub"><div class="pm-dot"></div><span>10.0.0.51 ▾</span></div>
+</div>
+<div aria-label="Vista previa de la app" class="pm-body" tabindex="0">
+<div class="pm-grid" id="archPresets"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── GALLERY ───────────────────────────────────────── -->
+<section id="arch-gallery">
+<div class="container">
+<div class="fade-in" style="text-align:center;margin-bottom:48px;">
+<div class="section-label">Galería</div>
+<h2 class="section-title">Arcos y decoraciones en acción</h2>
+</div>
+<div class="arch-gallery-grid">
+<!-- Hero card (spans 2 cols, 16:9): autoplay muted loop video so the
+             gallery opens with motion. playsinline keeps it inline on iOS
+             instead of fullscreening. -->
+<div class="ag-item fade-in">
+<video autoplay="" class="ag-media" loop="" muted="" playsinline="" poster="Resources/PXL_20260423_024510091.jpg" preload="metadata">
+<source src="Resources/PXL_20260423_024634099.mp4" type="video/mp4"/>
+</video>
+<div class="ag-label">Escena de color personalizada, arcos animados</div>
+</div>
+<div class="ag-item fade-in fade-delay-1">
+<img alt="Arcos AFTERGLO encendidos de noche, con colores variados en el jardín delantero" class="ag-media" loading="lazy" src="Resources/PXL_20260423_024510091.jpg"/>
+<div class="ag-label">Paleta de colores festivos, todo el jardín</div>
+</div>
+<div class="ag-item fade-in fade-delay-2">
+<img alt="Arcos AFTERGLO en fila sobre el césped de una casa" class="ag-media" loading="lazy" src="Resources/PXL_20260423_024821941.jpg"/>
+<div class="ag-label">Arcos en fila, camino de entrada</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── CTA ───────────────────────────────────────────── -->
+<section id="arch-cta">
+<div class="container">
+<div class="arch-cta-inner fade-in">
+<div class="section-label">¿Listo para agregar más?</div>
+<h2 class="section-title" style="margin-bottom:16px;">Arme su espectáculo de luces completo</h2>
+<p style="font-size:1rem;color:var(--muted);margin-bottom:40px;max-width:500px;margin-left:auto;margin-right:auto;">Arcos, decoraciones y luces de techo instalados juntos en una sola visita. Un controlador. Una app. Un montaje increíble.</p>
+<div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+<a class="btn btn-primary" href="contacto.html" style="font-size:1rem;padding:16px 36px;">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 11a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"></path></svg>
+            Pida una cotización gratis
+          </a>
+<a class="btn btn-ghost" href="es.html" style="font-size:1rem;padding:16px 36px;">Volver al inicio</a>
+</div>
+</div>
+</div>
+</section>
+<!-- ─── FOOTER ────────────────────────────────────────── -->
+<footer id="footer">
+<div class="container">
+<div class="footer-grid">
+<div>
+<div class="footer-logo">AFTER<span>GLO</span></div>
+<p class="footer-desc">La empresa líder en iluminación LED permanente para techos en South Jordan. Diseñamos, instalamos y damos soporte a sistemas de iluminación inteligentes hechos para durar una década.</p>
+<div class="social-links">
+<a aria-label="Facebook" class="social-link" href="https://www.facebook.com/profile.php?id=61593685353953" rel="noopener noreferrer" target="_blank">
+<svg fill="currentColor" height="16" viewbox="0 0 24 24" width="16"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"></path></svg>
+</a>
+<a aria-label="Instagram" class="social-link" href="#">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><rect height="20" rx="5" width="20" x="2" y="2"></rect><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+</a>
+<a aria-label="Google" class="social-link" href="#">
+<svg fill="currentColor" height="16" viewbox="0 0 24 24" width="16"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+</a>
+</div>
+</div>
+<div>
+<p class="footer-col-title">Productos</p>
+<ul class="footer-links">
+<li><a href="es.html#why">Iluminación permanente para techos</a></li>
+<li><a href="#products">Arcos LED</a></li>
+<li><a href="#products">Árboles de Navidad LED</a></li>
+<li><a href="#products">Decoraciones LED de jardín</a></li>
+</ul>
+</div>
+<div>
+<p class="footer-col-title">Zonas de servicio</p>
+<ul class="footer-links">
+<li><a href="zonas-de-servicio.html#salt-lake">Condado de Salt Lake</a></li>
+<li><a href="contacto.html">Condado de Davis</a></li>
+<li><a href="contacto.html">Condado de Weber</a></li>
+<li><a href="contacto.html">South Jordan</a></li>
+<li><a href="contacto.html">Draper y Sandy</a></li>
+<li><a href="contacto.html">West Jordan y Riverton</a></li>
+</ul>
+</div>
+<div>
+<p class="footer-col-title">Contacto</p>
+<ul class="footer-contact">
+<li>
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px" viewbox="0 0 24 24" width="14"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 11a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"></path></svg>
+<a href="tel:+13853374144">(385) 337 4144</a>
+</li>
+<li>
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px" viewbox="0 0 24 24" width="14"><path d="M4 4h16c1.1 0 2 .9 2 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+<a href="mailto:afterglolights@gmail.com">afterglolights@gmail.com</a>
+</li>
+<li>
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px" viewbox="0 0 24 24" width="14"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              South Jordan, Utah 84095
+            </li>
+</ul>
+</div>
+</div>
+<div class="footer-bottom">
+<p class="footer-copy">© 2026 Ward Legacy Group LLC. Afterglo es una división de Ward Legacy Group LLC. Totalmente asegurados en Utah.</p>
+<div class="footer-legal">
+<a href="privacy.html">Política de privacidad</a>
+<a href="garantia.html">Garantía</a>
+<a href="accessibility.html">Accesibilidad</a>
+<a href="terms.html">Términos de servicio</a>
+<a href="dmca.html">DMCA</a>
+<a href="landing.html">Página de inicio</a>
+<a href="firmware.html">Actualización de firmware</a>
+</div>
+</div>
+</div>
+</footer>
+<script>
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    // Hamburger
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    let menuOpen = false;
+    hamburger.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('open', menuOpen);
+      const spans = hamburger.querySelectorAll('span');
+      if (menuOpen) {
+        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+        spans[1].style.opacity = '0';
+        spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
+      } else {
+        spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+      }
+    });
+
+    // Fade-in observer
+    const fadeEls = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    fadeEls.forEach(el => observer.observe(el));
+
+    // ── Lightbox ──────────────────────────────────────────────────
+    const lbOverlay = document.getElementById('lightboxOverlay');
+    const lbImg     = document.getElementById('lightboxImg');
+    const lbCaption = document.getElementById('lightboxCaption');
+    const lbBox     = document.getElementById('lightboxBox');
+
+    document.querySelectorAll('.ag-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const img     = item.querySelector('img');
+        const caption = item.querySelector('.ag-label');
+        if (!img) return;
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lbCaption.textContent = caption ? caption.textContent.trim() : '';
+        lbOverlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    lbOverlay.addEventListener('click', e => { if (e.target === lbOverlay) closeLB(); });
+    document.getElementById('lightboxClose').addEventListener('click', closeLB);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLB(); });
+    lbBox.addEventListener('click', e => e.stopPropagation());
+
+    function closeLB() {
+      lbOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  </script>
+<script>
+    // ── Arch canvas renderer (50 LEDs, semicircle, PEX tube) ──
+    (function() {
+      const canvas = document.getElementById('archCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const N = 50;
+      const cx = 160, cy = 185, r = 135;
+      const pts = Array.from({length: N}, (_, i) => {
+        const angle = Math.PI - (i / (N - 1)) * Math.PI;
+        return { x: cx + r * Math.cos(angle), y: cy - r * Math.sin(angle) };
+      });
+
+      function ha(hex, a) {
+        const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+        return 'rgba('+r+','+g+','+b+','+a.toFixed(3)+')';
+      }
+      function hslHex(h, s, l) {
+        h=((h%360)+360)%360; s/=100; l/=100;
+        const a=s*Math.min(l,1-l), f=n=>{const k=(n+h/30)%12; return l-a*Math.max(-1,Math.min(k-3,9-k,1));};
+        return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
+      }
+
+      let cfg = { type: 'rainbow' }, animT = 0;
+      window._archSet = function(config) { cfg = config; };
+
+      function fireHeat(i) {
+        const p = i / (N - 1);
+        return Math.max(0, Math.min(1,
+          0.68 - p * 0.38
+          + Math.sin(animT * 3.2 + i * 0.9)  * 0.25
+          + Math.sin(animT * 7.1 - i * 1.4)  * 0.15
+          + Math.sin(animT * 1.8 + i * 0.3)  * 0.10
+        ));
+      }
+      function fireColor(i) {
+        const h = fireHeat(i);
+        const x = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2,'0');
+        let r, g, b;
+        if      (h < 0.33) { const f=h/0.33;           r=180*f;       g=0;          b=0; }
+        else if (h < 0.66) { const f=(h-0.33)/0.33;    r=180+60*f;    g=55*f;       b=0; }
+        else               { const f=(h-0.66)/0.34;    r=240;         g=55+180*f;   b=80*f; }
+        return { b:`#${x(r)}${x(g)}${x(b)}`, g:`#${x(r*0.8)}${x(g*0.4)}00` };
+      }
+
+      function getLED(i) {
+        if (cfg.type === 'rainbow') {
+          const h = (i/N*360 + animT*60) % 360;
+          return { b: hslHex(h,100,65), g: hslHex(h,100,40) };
+        }
+        if (cfg.type === 'chase') {
+          const pos = ((i / (N-1) * cfg.pal.length) + animT * cfg.speed + 1000) % cfg.pal.length;
+          return cfg.pal[Math.floor(pos) % cfg.pal.length];
+        }
+        if (cfg.type === 'fire') return fireColor(i);
+        return (cfg.leds || [])[i] || {b:'#D4A43A', g:'#7a5510'};
+      }
+
+      function alpha(i) {
+        if (cfg.type === 'shimmer')
+          return 0.2 + 0.8 * Math.pow(Math.abs(Math.sin(animT * (cfg.rate||3.5) + i * 0.65)), 2);
+        if (cfg.type === 'fire')
+          return 0.15 + fireHeat(i) * 0.85;
+        if (cfg.type === 'solid')
+          return 0.78;
+        return 0.65 + 0.35 * (0.5 + 0.5 * Math.sin(animT*2.2 + i*0.38));
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, 320, 210);
+        // 1. LED glow halos (screen blend)
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        pts.forEach((p, i) => {
+          const c = getLED(i);
+          const s = alpha(i);
+          const og = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 14);
+          og.addColorStop(0,    ha(c.g, 0.6*s));
+          og.addColorStop(0.4,  ha(c.g, 0.22*s));
+          og.addColorStop(1,    'rgba(0,0,0,0)');
+          ctx.fillStyle = og;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 14, 0, Math.PI*2); ctx.fill();
+        });
+        const mid = getLED(25);
+        const gg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 110);
+        gg.addColorStop(0,   ha(mid.g, 0.12));
+        gg.addColorStop(0.5, ha(mid.g, 0.04));
+        gg.addColorStop(1,   'rgba(0,0,0,0)');
+        ctx.fillStyle = gg;
+        ctx.beginPath(); ctx.ellipse(cx, cy, 110, 8, 0, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+        // 2. PEX tube (normal blend, on top of halos)
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(220,228,255,0.10)';
+        ctx.lineWidth = 22;
+        ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, 0, false); ctx.stroke();
+        ctx.strokeStyle = 'rgba(215,220,235,0.15)';
+        ctx.lineWidth = 11;
+        ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, 0, false); ctx.stroke();
+        ctx.restore();
+        // 3. LED dots (screen blend, on top of tube)
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        pts.forEach((p, i) => {
+          const c = getLED(i);
+          const s = alpha(i);
+          ctx.fillStyle = ha(c.b, s);
+          ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI*2); ctx.fill();
+        });
+        ctx.restore();
+        animT += 0.016;
+        requestAnimationFrame(frame);
+      }
+      frame();
+    })();
+
+    // ── Firmware UI (18 presets, tabs, pattern) ──
+    (function() {
+      const N = 50;
+
+      const PRESETS = [
+        { name: 'Christmas',     icon: 'christmas',    cfg: () => ({ type:'chase', speed:0.9, pal:[
+          {b:'#ff1a1a',g:'#aa0000'},{b:'#ff1a1a',g:'#aa0000'},
+          {b:'#00cc44',g:'#00882a'},{b:'#00cc44',g:'#00882a'},
+          {b:'#f0f4ff',g:'#8899cc'},{b:'#f0f4ff',g:'#8899cc'},
+        ]})},
+        { name: 'Halloween',     icon: 'halloween',    cfg: () => ({ type:'chase', speed:1.0, pal:[
+          {b:'#00c800',g:'#006600'},{b:'#00c800',g:'#006600'},
+          {b:'#ff6400',g:'#cc3300'},{b:'#ff6400',g:'#cc3300'},
+          {b:'#800080',g:'#440044'},{b:'#800080',g:'#440044'},
+        ]})},
+        { name: 'Valentine',     icon: 'valentine',    cfg: () => ({ type:'shimmer', rate:3.2, leds:Array.from({length:N},(_,i)=>i%2?{b:'#ff1144',g:'#aa0033'}:{b:'#ff88aa',g:'#cc2255'}) })},
+        { name: "St. Patrick's", icon: 'stpatrick',    cfg: () => ({ type:'chase', speed:1.1, pal:[
+          {b:'#00c800',g:'#006620'},{b:'#00c800',g:'#006620'},
+          {b:'#f0f4ff',g:'#8899cc'},{b:'#f0f4ff',g:'#8899cc'},
+        ]})},
+        { name: 'Patriotic',     icon: 'patriotic',    cfg: () => ({ type:'chase', speed:0.8, pal:[
+          {b:'#ff2020',g:'#cc0000'},{b:'#e8f0ff',g:'#aaaacc'},{b:'#2255ff',g:'#0033cc'},
+        ]})},
+        { name: 'Easter',        icon: 'easter',       cfg: () => ({ type:'chase', speed:0.7, pal:[
+          {b:'#ff6496',g:'#aa2255'},{b:'#64b4ff',g:'#2266aa'},
+          {b:'#ffff64',g:'#aaaa00'},{b:'#c882dc',g:'#883299'},
+        ]})},
+        { name: 'Thanksgiving',  icon: 'thanksgiving', cfg: () => ({ type:'chase', speed:0.8, pal:[
+          {b:'#8b4513',g:'#4a2008'},{b:'#ff8c00',g:'#aa5500'},
+          {b:'#ffd700',g:'#aa8800'},{b:'#f0f4ff',g:'#8899cc'},
+        ]})},
+        { name: 'New Year',      icon: 'newyear',      cfg: () => ({ type:'shimmer', rate:2.5, leds:Array.from({length:N},(_,i)=>i%2?{b:'#ffd700',g:'#aa8800'}:{b:'#f0f4ff',g:'#8899cc'}) })},
+        { name: 'Hanukkah',      icon: 'hanukkah',     cfg: () => ({ type:'shimmer', rate:2.0, leds:Array.from({length:N},(_,i)=>[{b:'#0046c8',g:'#001a88'},{b:'#f0f4ff',g:'#8899cc'},{b:'#6495ed',g:'#2244aa'},{b:'#c0c0c0',g:'#666688'}][i%4]) })},
+        { name: 'Mardi Gras',    icon: 'mardigras',    cfg: () => ({ type:'chase', speed:1.0, pal:[
+          {b:'#800080',g:'#440044'},{b:'#800080',g:'#440044'},
+          {b:'#ffd700',g:'#aa8800'},{b:'#ffd700',g:'#aa8800'},
+          {b:'#00c800',g:'#006600'},{b:'#00c800',g:'#006600'},
+        ]})},
+        { name: 'Rainbow',       icon: 'rainbow',      cfg: () => ({ type:'rainbow' }) },
+        { name: 'Fire',          icon: 'fire',         cfg: () => ({ type:'fire' }) },
+        { name: 'Ocean',         icon: 'ocean',        cfg: () => ({ type:'shimmer', rate:1.2, leds:Array.from({length:N},(_,i)=>[{b:'#0077cc',g:'#003366'},{b:'#0099dd',g:'#004477'},{b:'#00bbee',g:'#006688'},{b:'#44ddff',g:'#008899'}][i%4]) })},
+        { name: 'Aurora',        icon: 'aurora',       cfg: () => ({ type:'shimmer', rate:1.4, leds:Array.from({length:N},(_,i)=>[{b:'#00e676',g:'#006633'},{b:'#00e5cc',g:'#005544'},{b:'#4466ff',g:'#1122aa'},{b:'#9955ff',g:'#4400aa'}][i%4]) })},
+        { name: 'Candlelight',   icon: 'candlelight',  cfg: () => ({ type:'shimmer', rate:2.5, leds:Array.from({length:N},(_,i)=>[{b:'#ff9329',g:'#993300'},{b:'#ffa500',g:'#aa4400'},{b:'#ffb84d',g:'#885500'},{b:'#ffd080',g:'#aa7700'}][i%4]) })},
+        { name: 'Sunset',        icon: 'sunset',       cfg: () => ({ type:'chase', speed:0.35, pal:[
+          {b:'#ff6600',g:'#aa2200'},{b:'#ff6600',g:'#aa2200'},{b:'#ff6600',g:'#aa2200'},
+          {b:'#ff6600',g:'#aa2200'},{b:'#ff6600',g:'#aa2200'},
+          {b:'#ff9900',g:'#cc4400'},{b:'#ff9900',g:'#cc4400'},{b:'#ff9900',g:'#cc4400'},
+          {b:'#ff9900',g:'#cc4400'},{b:'#ff9900',g:'#cc4400'},
+          {b:'#ee3366',g:'#880033'},{b:'#ee3366',g:'#880033'},{b:'#ee3366',g:'#880033'},
+          {b:'#ee3366',g:'#880033'},{b:'#ee3366',g:'#880033'},
+          {b:'#882299',g:'#440055'},{b:'#882299',g:'#440055'},{b:'#882299',g:'#440055'},
+          {b:'#882299',g:'#440055'},{b:'#882299',g:'#440055'},
+        ]})},
+        { name: 'Warm White',    icon: 'warm-white',   cfg: () => ({ type:'solid', leds:Array.from({length:N},()=>({b:'#ffb464',g:'#884422'})) })},
+        { name: 'Solid White',   icon: 'solid-white',  cfg: () => ({ type:'solid', leds:Array.from({length:N},()=>({b:'#f0f4ff',g:'#8899cc'})) })},
+      ];
+
+      // Build preset cards
+      const grid = document.getElementById('archPresets');
+      if (grid) {
+        PRESETS.forEach((p, idx) => {
+          const card = document.createElement('div');
+          card.className = 'pm-card';
+          card.dataset.preset = idx;
+          card.innerHTML = `<div class="pm-icon-wrap"><svg viewBox="0 0 100 100"><use href="#icon-${p.icon}"/></svg></div><div class="pm-name">${p.name}</div>`;
+          card.addEventListener('click', () => apply(idx));
+          grid.appendChild(card);
+        });
+      }
+
+      function apply(idx) {
+        if (window._archSet) window._archSet(PRESETS[idx].cfg());
+        document.querySelectorAll('#archPresets .pm-card').forEach((c,i) => c.classList.toggle('active', i===idx));
+      }
+      apply(10);
+
+    })();
+  </script>
+<!-- SVG preset icons (18 firmware presets) -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="icon-christmas" viewbox="0 0 100 100">
+<rect fill="#0D2137" height="100" rx="8" width="100"></rect>
+<circle cx="12" cy="15" fill="#FFF" opacity="0.8" r="1.5"></circle>
+<circle cx="30" cy="8" fill="#FFF" opacity="0.6" r="1"></circle>
+<circle cx="75" cy="12" fill="#FFF" opacity="0.7" r="1.5"></circle>
+<circle cx="90" cy="20" fill="#FFF" opacity="0.5" r="1"></circle>
+<circle cx="8" cy="35" fill="#FFF" opacity="0.6" r="1"></circle>
+<circle cx="95" cy="45" fill="#FFF" opacity="0.7" r="1.5"></circle>
+<circle cx="18" cy="55" fill="#FFF" opacity="0.5" r="1"></circle>
+<ellipse cx="50" cy="92" fill="#E3F2FD" rx="48" ry="10"></ellipse>
+<ellipse cx="20" cy="88" fill="#FFF" opacity="0.5" rx="15" ry="5"></ellipse>
+<ellipse cx="80" cy="88" fill="#FFF" opacity="0.4" rx="12" ry="4"></ellipse>
+<polygon fill="#2E7D32" points="50,10 32,32 68,32"></polygon>
+<polygon fill="#E8F5E9" opacity="0.7" points="34,32 66,32 64,34 36,34"></polygon>
+<polygon fill="#388E3C" points="50,22 28,48 72,48"></polygon>
+<polygon fill="#E8F5E9" opacity="0.7" points="30,48 70,48 68,51 32,51"></polygon>
+<polygon fill="#43A047" points="50,36 24,68 76,68"></polygon>
+<polygon fill="#E8F5E9" opacity="0.7" points="26,68 74,68 72,71 28,71"></polygon>
+<rect fill="#5D4037" height="12" width="12" x="44" y="68"></rect>
+<polygon fill="#FFD700" points="50,6 52,12 58,12 53,16 55,22 50,18 45,22 47,16 42,12 48,12"></polygon>
+<circle cx="50" cy="14" fill="#FFEB3B" opacity="0.3" r="8"></circle>
+<circle cx="42" cy="28" fill="#E53935" r="4"></circle>
+<circle cx="40" cy="26" fill="#FFF" opacity="0.5" r="1"></circle>
+<circle cx="58" cy="28" fill="#2196F3" r="3"></circle>
+<circle cx="57" cy="26" fill="#FFF" opacity="0.5" r="0.8"></circle>
+<circle cx="36" cy="42" fill="#FFD700" r="4"></circle>
+<circle cx="34" cy="40" fill="#FFF" opacity="0.5" r="1"></circle>
+<circle cx="64" cy="44" fill="#E53935" r="3.5"></circle>
+<circle cx="62" cy="42" fill="#FFF" opacity="0.5" r="0.9"></circle>
+<circle cx="40" cy="58" fill="#2196F3" r="3.5"></circle>
+<circle cx="60" cy="56" fill="#FFD700" r="4"></circle>
+<circle cx="50" cy="62" fill="#E53935" r="3"></circle>
+<circle cx="48" cy="35" fill="#FFEB3B" r="2"></circle>
+<circle cx="52" cy="50" fill="#4FC3F7" r="2"></circle>
+<circle cx="45" cy="48" fill="#E91E63" r="2"></circle>
+<circle cx="55" cy="64" fill="#FFEB3B" r="2"></circle>
+<circle cx="33" cy="55" fill="#4FC3F7" r="2"></circle>
+<circle cx="67" cy="60" fill="#E91E63" r="2"></circle>
+<rect fill="#E53935" height="11" rx="2" width="14" x="10" y="76"></rect>
+<rect fill="#FFD700" height="11" width="2" x="16" y="76"></rect>
+<rect fill="#FFD700" height="2" width="14" x="10" y="80"></rect>
+<ellipse cx="17" cy="76" fill="#FFD700" rx="3" ry="2"></ellipse>
+<rect fill="#2196F3" height="9" rx="2" width="12" x="76" y="78"></rect>
+<rect fill="#FFF" height="9" width="2" x="81" y="78"></rect>
+<rect fill="#FFF" height="2" width="12" x="76" y="81"></rect>
+<ellipse cx="82" cy="78" fill="#FFF" rx="2.5" ry="1.5"></ellipse>
+</symbol>
+<symbol id="icon-halloween" viewbox="0 0 100 100">
+<rect fill="#1A1A2E" height="100" rx="8" width="100"></rect>
+<circle cx="78" cy="22" fill="#F5F5DC" opacity="0.3" r="16"></circle>
+<circle cx="78" cy="22" fill="#FFFDE7" r="12"></circle>
+<circle cx="74" cy="19" fill="#E0E0E0" opacity="0.5" r="2"></circle>
+<circle cx="81" cy="25" fill="#E0E0E0" opacity="0.4" r="1.5"></circle>
+<path d="M18 25 Q15 22 12 25 L15 23 L18 25 Q21 22 24 25 L21 23 Z" fill="#1A1A2E" stroke="#2D2D44" stroke-width="0.5"></path>
+<path d="M35 15 Q32 12 29 15 L32 13 L35 15 Q38 12 41 15 L38 13 Z" fill="#1A1A2E" stroke="#2D2D44" stroke-width="0.5"></path>
+<path d="M55 20 Q53 18 51 20 L53 19 L55 20 Q57 18 59 20 L57 19 Z" fill="#1A1A2E" stroke="#2D2D44" stroke-width="0.5"></path>
+<rect fill="#1B5E20" height="20" opacity="0.6" width="100" y="80"></rect>
+<ellipse cx="50" cy="62" fill="#E65100" rx="28" ry="22"></ellipse>
+<ellipse cx="38" cy="62" fill="#EF6C00" rx="12" ry="20"></ellipse>
+<ellipse cx="62" cy="62" fill="#EF6C00" rx="12" ry="20"></ellipse>
+<ellipse cx="50" cy="62" fill="#FF8F00" rx="10" ry="18"></ellipse>
+<path d="M50 40 Q50 62 50 84" opacity="0.5" stroke="#E65100" stroke-width="1"></path>
+<path d="M35 42 Q32 62 35 82" opacity="0.4" stroke="#E65100" stroke-width="1"></path>
+<path d="M65 42 Q68 62 65 82" opacity="0.4" stroke="#E65100" stroke-width="1"></path>
+<path d="M50 40 Q55 35 52 30" fill="none" stroke="#2E7D32" stroke-linecap="round" stroke-width="5"></path>
+<polygon fill="#FFEB3B" points="38,55 44,55 41,48"></polygon>
+<polygon fill="#FFF" opacity="0.3" points="38,55 44,55 41,48"></polygon>
+<polygon fill="#FFEB3B" points="56,55 62,55 59,48"></polygon>
+<polygon fill="#FFF" opacity="0.3" points="56,55 62,55 59,48"></polygon>
+<polygon fill="#FFEB3B" points="50,58 53,64 47,64"></polygon>
+<path d="M35 70 L40 66 L45 72 L50 66 L55 72 L60 66 L65 70" fill="none" stroke="#FFEB3B" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+<ellipse cx="50" cy="60" fill="#FFEB3B" opacity="0.15" rx="18" ry="14"></ellipse>
+<circle cx="10" cy="15" fill="#FFF" opacity="0.7" r="1"></circle>
+<circle cx="92" cy="40" fill="#FFF" opacity="0.6" r="1"></circle>
+<circle cx="8" cy="55" fill="#FFF" opacity="0.5" r="0.8"></circle>
+</symbol>
+<symbol id="icon-valentine" viewbox="0 0 100 100">
+<rect fill="#FADADD" height="100" rx="8" width="100"></rect>
+<path d="M50 74 C20 52 22 30 40 30 C46 30 50 36 50 36 C50 36 54 30 60 30 C78 30 80 52 50 74 Z" fill="#E63946"></path>
+<circle cx="36" cy="38" fill="#FFF" r="2"></circle>
+<circle cx="64" cy="42" fill="#FFF" r="2"></circle>
+</symbol>
+<symbol id="icon-stpatrick" viewbox="0 0 100 100">
+<rect fill="#1B5E20" height="100" rx="8" width="100"></rect>
+<path d="M5 85 Q50 30 95 85" fill="none" opacity="0.6" stroke="#E53935" stroke-width="4"></path>
+<path d="M10 85 Q50 38 90 85" fill="none" opacity="0.6" stroke="#FF9800" stroke-width="4"></path>
+<path d="M15 85 Q50 46 85 85" fill="none" opacity="0.6" stroke="#FFEB3B" stroke-width="4"></path>
+<circle cx="40" cy="38" fill="#4CAF50" r="14"></circle>
+<circle cx="60" cy="38" fill="#4CAF50" r="14"></circle>
+<circle cx="50" cy="25" fill="#4CAF50" r="14"></circle>
+<path d="M50 45 Q52 60 48 75" fill="none" stroke="#2E7D32" stroke-linecap="round" stroke-width="5"></path>
+<circle cx="50" cy="38" fill="#388E3C" r="6"></circle>
+<ellipse cx="78" cy="78" fill="#5D4037" rx="14" ry="10"></ellipse>
+<ellipse cx="78" cy="72" fill="#4E342E" rx="12" ry="6"></ellipse>
+<circle cx="73" cy="72" fill="#FFD700" r="4"></circle>
+<circle cx="78" cy="70" fill="#FFC107" r="4"></circle>
+<circle cx="83" cy="72" fill="#FFD700" r="4"></circle>
+<circle cx="78" cy="75" fill="#FFEB3B" r="3"></circle>
+<circle cx="25" cy="70" fill="#FFF" opacity="0.8" r="2"></circle>
+<circle cx="18" cy="55" fill="#FFF" opacity="0.6" r="1.5"></circle>
+</symbol>
+<symbol id="icon-patriotic" viewbox="0 0 100 100">
+<rect fill="#1A237E" height="100" rx="8" width="100"></rect>
+<rect fill="#E53935" height="10" width="70" x="15" y="20"></rect>
+<rect fill="#FFFFFF" height="10" width="70" x="15" y="35"></rect>
+<rect fill="#E53935" height="10" width="70" x="15" y="50"></rect>
+<rect fill="#FFFFFF" height="10" width="70" x="15" y="65"></rect>
+<circle cx="30" cy="42" fill="#FFFFFF" r="3"></circle>
+<circle cx="40" cy="42" fill="#FFFFFF" r="3"></circle>
+</symbol>
+<symbol id="icon-easter" viewbox="0 0 100 100">
+<rect fill="#E8F6F3" height="100" rx="8" width="100"></rect>
+<ellipse cx="50" cy="54" fill="#FADADD" rx="18" ry="24"></ellipse>
+<path d="M38 50 H62" stroke="#B39DDB" stroke-width="3"></path>
+<path d="M50 38 V70" stroke="#81C784" stroke-width="3"></path>
+</symbol>
+<symbol id="icon-thanksgiving" viewbox="0 0 100 100">
+<rect fill="#FF8F00" height="100" rx="8" width="100"></rect>
+<ellipse cx="50" cy="28" fill="#E53935" rx="8" ry="22"></ellipse>
+<ellipse cx="35" cy="32" fill="#FF9800" rx="8" ry="20" transform="rotate(-20 35 32)"></ellipse>
+<ellipse cx="65" cy="32" fill="#FF9800" rx="8" ry="20" transform="rotate(20 65 32)"></ellipse>
+<ellipse cx="22" cy="40" fill="#FFC107" rx="7" ry="18" transform="rotate(-40 22 40)"></ellipse>
+<ellipse cx="78" cy="40" fill="#FFC107" rx="7" ry="18" transform="rotate(40 78 40)"></ellipse>
+<ellipse cx="14" cy="50" fill="#8D6E63" rx="6" ry="15" transform="rotate(-55 14 50)"></ellipse>
+<ellipse cx="86" cy="50" fill="#8D6E63" rx="6" ry="15" transform="rotate(55 86 50)"></ellipse>
+<ellipse cx="50" cy="62" fill="#6D4C41" rx="22" ry="18"></ellipse>
+<ellipse cx="50" cy="62" fill="#8D6E63" rx="18" ry="14"></ellipse>
+<circle cx="50" cy="48" fill="#6D4C41" r="12"></circle>
+<circle cx="45" cy="46" fill="#FFF" r="4"></circle>
+<circle cx="55" cy="46" fill="#FFF" r="4"></circle>
+<circle cx="46" cy="46" fill="#000" r="2"></circle>
+<circle cx="56" cy="46" fill="#000" r="2"></circle>
+<polygon fill="#FF9800" points="50,50 45,55 55,55"></polygon>
+<ellipse cx="50" cy="58" fill="#E53935" rx="3" ry="5"></ellipse>
+<path d="M40 78 L36 88 M40 78 L40 90 M40 78 L44 88" stroke="#FF9800" stroke-linecap="round" stroke-width="3"></path>
+<path d="M60 78 L56 88 M60 78 L60 90 M60 78 L64 88" stroke="#FF9800" stroke-linecap="round" stroke-width="3"></path>
+</symbol>
+<symbol id="icon-newyear" viewbox="0 0 100 100">
+<rect fill="#0A1128" height="100" rx="8" width="100"></rect>
+<circle cx="50" cy="40" fill="#FFD700" r="6"></circle>
+<line stroke="#FFD700" stroke-width="2" x1="50" x2="50" y1="40" y2="15"></line>
+<line stroke="#FFD700" stroke-width="2" x1="50" x2="70" y1="40" y2="25"></line>
+<line stroke="#FFD700" stroke-width="2" x1="50" x2="75" y1="40" y2="40"></line>
+<line stroke="#FFD700" stroke-width="2" x1="50" x2="70" y1="40" y2="55"></line>
+<line stroke="#FFD700" stroke-width="2" x1="50" x2="30" y1="40" y2="25"></line>
+<line stroke="#FFD700" stroke-width="2" x1="50" x2="25" y1="40" y2="40"></line>
+<line stroke="#FFD700" stroke-width="2" x1="50" x2="30" y1="40" y2="55"></line>
+<circle cx="50" cy="15" fill="#FFF59D" r="3"></circle>
+<circle cx="70" cy="25" fill="#FFF59D" r="2"></circle>
+<circle cx="75" cy="40" fill="#FFF59D" r="2"></circle>
+<circle cx="70" cy="55" fill="#FFF59D" r="2"></circle>
+<circle cx="30" cy="25" fill="#FFF59D" r="2"></circle>
+<circle cx="25" cy="40" fill="#FFF59D" r="2"></circle>
+<circle cx="30" cy="55" fill="#FFF59D" r="2"></circle>
+<circle cx="20" cy="70" fill="#FF4081" r="3"></circle>
+<line stroke="#FF80AB" stroke-width="1.5" x1="20" x2="10" y1="70" y2="60"></line>
+<line stroke="#FF80AB" stroke-width="1.5" x1="20" x2="30" y1="70" y2="60"></line>
+<line stroke="#FF80AB" stroke-width="1.5" x1="20" x2="20" y1="70" y2="58"></line>
+<circle cx="80" cy="75" fill="#29B6F6" r="3"></circle>
+<line stroke="#81D4FA" stroke-width="1.5" x1="80" x2="70" y1="75" y2="68"></line>
+<line stroke="#81D4FA" stroke-width="1.5" x1="80" x2="90" y1="75" y2="68"></line>
+<line stroke="#81D4FA" stroke-width="1.5" x1="80" x2="80" y1="75" y2="63"></line>
+<rect fill="#E91E63" height="4" transform="rotate(30 17 47)" width="4" x="15" y="45"></rect>
+<rect fill="#4CAF50" height="3" transform="rotate(-20 86 51)" width="3" x="85" y="50"></rect>
+<rect fill="#FFEB3B" height="4" transform="rotate(45 62 82)" width="4" x="60" y="80"></rect>
+</symbol>
+<symbol id="icon-hanukkah" viewbox="0 0 100 100">
+<rect fill="#1A237E" height="100" rx="8" width="100"></rect>
+<rect fill="#FFD700" height="6" rx="2" width="20" x="40" y="80"></rect>
+<rect fill="#FFD700" height="10" width="6" x="47" y="72"></rect>
+<rect fill="#FFD700" height="37" width="4" x="48" y="35"></rect>
+<rect fill="#FFF8E1" height="27" rx="1" width="8" x="46" y="45"></rect>
+<ellipse cx="50" cy="38" fill="#FF9800" rx="4" ry="7"></ellipse>
+<ellipse cx="50" cy="36" fill="#FFEB3B" rx="2" ry="4"></ellipse>
+<rect fill="#FFD700" height="22" width="4" x="22" y="50"></rect>
+<rect fill="#E3F2FD" height="17" rx="1" width="8" x="20" y="55"></rect>
+<ellipse cx="24" cy="50" fill="#FF9800" rx="3" ry="5"></ellipse>
+<ellipse cx="24" cy="48" fill="#FFEB3B" rx="1.5" ry="3"></ellipse>
+<rect fill="#FFD700" height="22" width="4" x="32" y="50"></rect>
+<rect fill="#E3F2FD" height="17" rx="1" width="8" x="30" y="55"></rect>
+<ellipse cx="34" cy="50" fill="#FF9800" rx="3" ry="5"></ellipse>
+<ellipse cx="34" cy="48" fill="#FFEB3B" rx="1.5" ry="3"></ellipse>
+<rect fill="#FFD700" height="22" width="4" x="64" y="50"></rect>
+<rect fill="#E3F2FD" height="17" rx="1" width="8" x="62" y="55"></rect>
+<ellipse cx="66" cy="50" fill="#FF9800" rx="3" ry="5"></ellipse>
+<ellipse cx="66" cy="48" fill="#FFEB3B" rx="1.5" ry="3"></ellipse>
+<rect fill="#FFD700" height="22" width="4" x="74" y="50"></rect>
+<rect fill="#E3F2FD" height="17" rx="1" width="8" x="72" y="55"></rect>
+<ellipse cx="76" cy="50" fill="#FF9800" rx="3" ry="5"></ellipse>
+<ellipse cx="76" cy="48" fill="#FFEB3B" rx="1.5" ry="3"></ellipse>
+<polygon fill="#64B5F6" opacity="0.8" points="15,20 18,26 24,26 19,30 21,36 15,32 9,36 11,30 6,26 12,26"></polygon>
+</symbol>
+<symbol id="icon-mardigras" viewbox="0 0 100 100">
+<rect fill="#1A1A2E" height="100" rx="8" width="100"></rect>
+<circle cx="15" cy="25" fill="#FFD700" opacity="0.6" r="1.5"></circle>
+<circle cx="88" cy="20" fill="#FFD700" opacity="0.5" r="1"></circle>
+<path d="M15 50 Q10 25 25 12 Q30 25 28 45 Z" fill="#7B1FA2"></path>
+<circle cx="25" cy="10" fill="#FFD700" r="5"></circle>
+<path d="M35 50 Q45 15 50 8 Q55 15 65 50 Z" fill="#FFD700"></path>
+<circle cx="50" cy="6" fill="#9C27B0" r="5"></circle>
+<path d="M72 45 Q70 25 75 12 Q90 25 85 50 Z" fill="#2E7D32"></path>
+<circle cx="75" cy="10" fill="#FFD700" r="5"></circle>
+<ellipse cx="50" cy="52" fill="#9C27B0" rx="40" ry="10"></ellipse>
+<ellipse cx="50" cy="50" fill="#7B1FA2" rx="38" ry="8"></ellipse>
+<path d="M50 42 L50 35 M50 38 Q45 35 43 40 M50 38 Q55 35 57 40" fill="none" stroke="#FFD700" stroke-linecap="round" stroke-width="2"></path>
+<circle cx="50" cy="34" fill="#FFD700" r="2"></circle>
+<circle cx="18" cy="68" fill="#FFD700" r="3"></circle>
+<circle cx="28" cy="72" fill="#FFD700" r="3"></circle>
+<circle cx="38" cy="74" fill="#FFD700" r="3"></circle>
+<circle cx="50" cy="75" fill="#FFD700" r="3"></circle>
+<circle cx="62" cy="74" fill="#FFD700" r="3"></circle>
+<circle cx="72" cy="72" fill="#FFD700" r="3"></circle>
+<circle cx="82" cy="68" fill="#FFD700" r="3"></circle>
+<circle cx="22" cy="80" fill="#9C27B0" r="2.5"></circle>
+<circle cx="32" cy="84" fill="#9C27B0" r="2.5"></circle>
+<circle cx="44" cy="86" fill="#9C27B0" r="2.5"></circle>
+<circle cx="56" cy="86" fill="#9C27B0" r="2.5"></circle>
+<circle cx="68" cy="84" fill="#9C27B0" r="2.5"></circle>
+<circle cx="78" cy="80" fill="#9C27B0" r="2.5"></circle>
+<circle cx="26" cy="92" fill="#2E7D32" r="2"></circle>
+<circle cx="38" cy="94" fill="#2E7D32" r="2"></circle>
+<circle cx="50" cy="95" fill="#2E7D32" r="2"></circle>
+<circle cx="62" cy="94" fill="#2E7D32" r="2"></circle>
+<circle cx="74" cy="92" fill="#2E7D32" r="2"></circle>
+</symbol>
+<symbol id="icon-rainbow" viewbox="0 0 100 100">
+<rect fill="#303F9F" height="100" rx="8" width="100"></rect>
+<path d="M15 70 Q50 10 85 70" fill="none" stroke="#E53935" stroke-width="6"></path>
+<path d="M20 70 Q50 18 80 70" fill="none" stroke="#FB8C00" stroke-width="6"></path>
+<path d="M25 70 Q50 26 75 70" fill="none" stroke="#FDD835" stroke-width="6"></path>
+<path d="M30 70 Q50 34 70 70" fill="none" stroke="#43A047" stroke-width="6"></path>
+<path d="M35 70 Q50 42 65 70" fill="none" stroke="#1E88E5" stroke-width="6"></path>
+<path d="M40 70 Q50 50 60 70" fill="none" stroke="#8E24AA" stroke-width="6"></path>
+</symbol>
+<symbol id="icon-fire" viewbox="0 0 100 100">
+<rect fill="#BF360C" height="100" rx="8" width="100"></rect>
+<path d="M50 20 Q30 45 35 65 Q40 80 50 80 Q60 80 65 65 Q70 45 50 20" fill="#FF5722"></path>
+<path d="M50 35 Q40 50 45 65 Q47 75 50 75 Q53 75 55 65 Q60 50 50 35" fill="#FFEB3B"></path>
+</symbol>
+<symbol id="icon-ocean" viewbox="0 0 100 100">
+<rect fill="#01579B" height="100" rx="8" width="100"></rect>
+<rect fill="#002171" height="35" width="100" y="65"></rect>
+<path d="M40 100 L50 60" opacity="0.15" stroke="#4FC3F7" stroke-width="8"></path>
+<path d="M50 100 L50 65" opacity="0.12" stroke="#4FC3F7" stroke-width="6"></path>
+<path d="M60 100 L50 70" opacity="0.1" stroke="#4FC3F7" stroke-width="7"></path>
+<path d="M0 40 Q12 30 25 40 Q38 50 50 40 Q62 30 75 40 Q88 50 100 40 L100 55 L0 55 Z" fill="#0288D1" opacity="0.7"></path>
+<path d="M0 48 Q15 38 30 48 Q45 58 50 48 Q55 38 70 48 Q85 58 100 48 L100 65 L0 65 Z" fill="#039BE5" opacity="0.8"></path>
+<path d="M0 55 Q18 45 35 55 Q50 65 65 55 Q82 45 100 55 L100 75 L0 75 Z" fill="#03A9F4"></path>
+<path d="M20 48 Q27 44 34 48" fill="none" stroke="#E1F5FE" stroke-linecap="round" stroke-width="2"></path>
+<path d="M44 45 Q50 41 56 45" fill="none" stroke="#E1F5FE" stroke-linecap="round" stroke-width="2"></path>
+<path d="M66 48 Q73 44 80 48" fill="none" opacity="0.8" stroke="#FFF" stroke-linecap="round" stroke-width="1.5"></path>
+<circle cx="30" cy="42" fill="#FFF" opacity="0.9" r="1.5"></circle>
+<circle cx="50" cy="38" fill="#FFF" opacity="0.8" r="2"></circle>
+<circle cx="70" cy="42" fill="#FFF" opacity="0.7" r="1.5"></circle>
+<circle cx="40" cy="52" fill="#E1F5FE" opacity="0.8" r="1"></circle>
+<circle cx="60" cy="52" fill="#E1F5FE" opacity="0.7" r="1"></circle>
+</symbol>
+<symbol id="icon-aurora" viewbox="0 0 100 100">
+<rect fill="#1A237E" height="100" rx="8" width="100"></rect>
+<path d="M10 80 Q25 40 40 70 Q55 30 70 60 Q85 20 100 50" fill="none" opacity="0.7" stroke="#00E676" stroke-width="8"></path>
+<path d="M0 70 Q20 35 45 65 Q70 25 100 45" fill="none" opacity="0.5" stroke="#00BFA5" stroke-width="6"></path>
+<circle cx="75" cy="25" fill="#FFF" r="2"></circle>
+<circle cx="25" cy="35" fill="#FFF" r="1.5"></circle>
+</symbol>
+<symbol id="icon-candlelight" viewbox="0 0 100 100">
+<rect fill="#3E2723" height="100" rx="8" width="100"></rect>
+<rect fill="#FFF8E1" height="35" rx="2" width="20" x="40" y="50"></rect>
+<ellipse cx="50" cy="35" fill="#FF9800" rx="10" ry="18"></ellipse>
+<ellipse cx="50" cy="32" fill="#FFEB3B" rx="5" ry="10"></ellipse>
+</symbol>
+<symbol id="icon-sunset" viewbox="0 0 100 100">
+<rect fill="#FF6F00" height="100" rx="8" width="100"></rect>
+<rect fill="#E65100" height="35" rx="8" width="100"></rect>
+<rect fill="#FF8F00" height="25" opacity="0.8" width="100" y="35"></rect>
+<rect fill="#BF360C" height="38" opacity="0.6" width="100" y="62"></rect>
+<rect fill="#8D6E63" height="25" opacity="0.4" width="100" y="75"></rect>
+<circle cx="50" cy="52" fill="#FFEB3B" opacity="0.25" r="24"></circle>
+<circle cx="50" cy="52" fill="#FFC107" r="18"></circle>
+<circle cx="50" cy="52" fill="#FFD54F" r="14"></circle>
+<circle cx="50" cy="52" fill="#FFECB3" r="9"></circle>
+<path d="M50 22 L50 30" opacity="0.8" stroke="#FFD54F" stroke-linecap="round" stroke-width="3"></path>
+<path d="M28 38 L34 43" opacity="0.7" stroke="#FFD54F" stroke-linecap="round" stroke-width="2"></path>
+<path d="M72 38 L66 43" opacity="0.7" stroke="#FFD54F" stroke-linecap="round" stroke-width="2"></path>
+<path d="M35 70 L48 70" opacity="0.7" stroke="#FFD54F" stroke-linecap="round" stroke-width="2"></path>
+<path d="M52 70 L65 70" opacity="0.6" stroke="#FFA726" stroke-linecap="round" stroke-width="2"></path>
+<ellipse cx="20" cy="30" fill="#FF8F00" opacity="0.5" rx="14" ry="6"></ellipse>
+<ellipse cx="80" cy="25" fill="#FFB300" opacity="0.4" rx="12" ry="5"></ellipse>
+</symbol>
+<symbol id="icon-warm-white" viewbox="0 0 100 100">
+<rect fill="#FFF8E1" height="100" rx="8" width="100"></rect>
+<circle cx="50" cy="50" fill="#FFE0B2" r="25"></circle>
+</symbol>
+<symbol id="icon-solid-white" viewbox="0 0 100 100">
+<rect fill="#EEEEEE" height="100" rx="8" width="100"></rect>
+<circle cx="50" cy="50" fill="#FFFFFF" r="25" stroke="#CCCCCC" stroke-width="2"></circle>
+</symbol>
+</svg>
+<!-- ─── LIGHTBOX ────────────────────────────────────────── -->
+<div class="lightbox-overlay" id="lightboxOverlay">
+<div class="lightbox-box" id="lightboxBox">
+<img alt="" decoding="async" id="lightboxImg" loading="lazy" src=""/>
+<div class="lightbox-caption" id="lightboxCaption"></div>
+<button aria-label="Cerrar" class="lightbox-close" id="lightboxClose">✕</button>
+</div>
+</div>
+<script>
+    // Hero arch fill-then-empty animation (JS-driven for precise sync)
+    (function() {
+      var wrap = document.querySelector('.hero-arch-wrap');
+      if (!wrap) return;
+      var leds = Array.from(wrap.querySelectorAll('.hero-led'));
+      var N = leds.length;
+      var COLORS = ['#D4A43A','#ef4444','#a855f7','#3b82f6','#10b981'];
+      var ci = 0;
+
+      function run() {
+        var color = COLORS[ci % COLORS.length];
+        ci++;
+        var STAGGER = 380, FADE = 480, HOLD = 2000, DARK = 1400;
+
+        // Fill left to right
+        leds.forEach(function(led, i) {
+          setTimeout(function() {
+            led.style.transition = 'opacity ' + FADE + 'ms ease, filter ' + FADE + 'ms ease';
+            led.style.fill = color;
+            led.style.filter = 'drop-shadow(0 0 10px ' + color + ')';
+            led.style.opacity = '1';
+          }, i * STAGGER);
+        });
+
+        // Empty right to left (reverse of fill)
+        var emptyAt = (N - 1) * STAGGER + FADE + HOLD;
+        leds.forEach(function(led, i) {
+          setTimeout(function() {
+            led.style.transition = 'opacity ' + FADE + 'ms ease';
+            led.style.opacity = '0';
+          }, emptyAt + (N - 1 - i) * STAGGER);
+        });
+
+        // Next cycle after all LEDs are dark
+        setTimeout(run, emptyAt + (N - 1) * STAGGER + FADE + DARK);
+      }
+
+      run();
+    })();
+  </script>
+<!-- Firebase + nav Account button toggle -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+<script>window.AFTERGLO_APPCHECK_SITE_KEY = "6Lc_jcgsAAAAADt2B0iAUvbhQefKVWpLE_Wuf8yp";</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="js/firebase-auth.js"></script>
+<script src="js/nav-account.js"></script>
+<script>
+    (function() {
+      const root = document.documentElement;
+      function setTheme(t) {
+        root.setAttribute('data-theme', t);
+        try { localStorage.setItem('afterglo-theme', t); } catch (e) {}
+      }
+      function toggleTheme() {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        setTheme(next);
+      }
+      const tBtn = document.getElementById('themeToggle');
+      const tBtnMobile = document.getElementById('mobileThemeToggle');
+      tBtn && tBtn.addEventListener('click', toggleTheme);
+      tBtnMobile && tBtnMobile.addEventListener('click', toggleTheme);
+    })();
+  </script>
+</body>
+</html>
