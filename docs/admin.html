@@ -1070,8 +1070,10 @@
     <button class="btn btn-sm" data-ctl-net="read">Read WiFi</button>
     <button class="btn btn-sm" data-ctl-net="rename">Rename controller</button>
     <button class="btn btn-sm btn-danger" data-ctl-net="forget">Reset WiFi (set up again)</button>
+    <button class="btn btn-sm" data-ctl-net="lock">Lock updates</button>
+    <button class="btn btn-sm" data-ctl-net="unlock">Unlock updates</button>
   </div>
-  <div class="cell-sub" id="ctlNetNote" style="margin-bottom:18px;">Needs firmware 1.6.0. Reset WiFi erases the saved network and restarts the controller into its setup network (AFTERGLO-Setup), so it can be connected again with the app on site. Remote support stops until then. The WiFi password is never sent here.</div>
+  <div class="cell-sub" id="ctlNetNote" style="margin-bottom:18px;">Needs firmware 1.6.0. Reset WiFi erases the saved network and restarts the controller into its setup network (AFTERGLO-Setup), so it can be connected again with the app on site. Remote support stops until then. The WiFi password is never sent here. Lock updates (firmware 1.8.6) makes the controller refuse every app update until you unlock it here; a USB flash still works.</div>
 
   <details style="margin-bottom:18px;">
     <summary style="cursor:pointer; color:var(--gold); font-size:0.82rem; font-weight:600; letter-spacing:0.04em; text-transform:uppercase;">Custom command</summary>
@@ -2625,6 +2627,7 @@
       ctlCard('LEDs per zone', zones),
       ctlCard('First seen', d.enrolledAt ? new Date(ctlMillis(d.enrolledAt)).toLocaleString() : '.'),
       ctlCard('Home IP / code', [dev.ip, dev.hostname ? String(dev.hostname).replace(/^ag-/, '').toUpperCase() : ''].filter(Boolean).join(' · ')),
+      ctlCard('Updates', dev.updatesLocked === true ? 'LOCKED (app updates refused)' : dev.updatesLocked === false ? 'allowed' : 'allowed (no lock before fw 1.8.6)'),
       ctlCard('Faults', Array.isArray(dev.faults) && dev.faults.length ? dev.faults.join(' ') : 'none'),
       // fw 1.8.2+: backtrace of the last crash ("<fw> core<n> <pc> ..."); decode
       // with addr2line against that release's firmware.elf.
@@ -2893,6 +2896,14 @@
         + 'Type RESET to confirm.');
       if ((typed || '').trim().toUpperCase() !== 'RESET') return;
       ctlQueue('POST', '/cloud/forget-wifi', JSON.stringify({ confirm: 'forget-wifi' }), 'Reset WiFi (back to setup)');
+    } else if (what === 'lock' || what === 'unlock') {
+      if (!ctlFwAtLeast(fw, '1.8.6')) {
+        toast('This controller is on firmware ' + (fw || 'unknown') + '. Update lock needs 1.8.6 (flash it by USB first).', 'error');
+        return;
+      }
+      const lock = what === 'lock';
+      ctlQueue('POST', '/cloud/update-lock', JSON.stringify({ locked: lock }),
+        lock ? 'Lock updates (app updates refused)' : 'Unlock updates');
     }
   }));
   document.getElementById('ctlSend').addEventListener('click', () => {

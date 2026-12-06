@@ -92,6 +92,8 @@ function commandAllowed(method, path) {
   // setup network and is offline to support until set up again on site.
   if (path === "/cloud/forget-wifi") return method === "POST";
   if (path === "/cloud/name") return method === "POST";
+  // Firmware 1.8.6+: {"locked":true|false}. A locked controller refuses app updates.
+  if (path === "/cloud/update-lock") return method === "POST";
   return false;
 }
 
@@ -395,6 +397,9 @@ exports.supportQueueCommand = onCall(callOpts, async (request) => {
   if (!commandAllowed(method, path)) throw new HttpsError("invalid-argument", "That command is not allowed remotely.");
   if (path === "/cloud/forget-wifi" && body !== JSON.stringify({ confirm: "forget-wifi" })) {
     throw new HttpsError("invalid-argument", 'Forget WiFi needs the body {"confirm":"forget-wifi"}.');
+  }
+  if (path === "/cloud/update-lock" && body !== '{"locked":true}' && body !== '{"locked":false}') {
+    throw new HttpsError("invalid-argument", 'Update lock needs the body {"locked":true} or {"locked":false}.');
   }
   if (body.length > MAX_COMMAND_BODY) throw new HttpsError("invalid-argument", "Body too large.");
   if (body) {
