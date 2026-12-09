@@ -24,7 +24,8 @@
  * Cloud control (control from anywhere, Alexa, Google Home) rides on the same
  * documents: typed commands ({type:"state"|"preset"|"flash"}) are queued by
  * queueDeviceCommand below and delivered here or on the fast channel in
- * cloudCommands.ts. See that file for the pairing model.
+ * cloudCommands.ts (a Realtime Database poke, rtdbChannel.js, then the
+ * controller's take). See cloudCommands.ts for the pairing model.
  *
  * Firestore:
  *   supportDevices/{macHex}            one per controller (admin read only)
@@ -35,6 +36,7 @@ const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https")
 const admin = require("firebase-admin");
 const crypto = require("crypto");
 const { recordControllerHours } = require("./reportHours");
+const rtdbChannel = require("./rtdbChannel");
 const db = () => admin.firestore();
 const FieldValue = admin.firestore.FieldValue;
 const OWNER_EMAIL = "shaneward852@gmail.com";
@@ -240,10 +242,15 @@ async function queueDeviceCommand(mac, cmd, opts) {
         // Firestore TTL policy on commands.expireAt deletes it a day later.
         expireAt: admin.firestore.Timestamp.fromMillis(now + 24 * 3600 * 1000),
     };
-    if (opts && opts.tx)
+    if (opts && opts.tx) {
+        // Inside the caller's transaction: the caller pokes after it commits
+        // (rtdbChannel.pokeDevice), or the next check-in delivers it.
         opts.tx.set(cref, doc);
-    else
+    }
+    else {
         await cref.set(doc);
+        await rtdbChannel.pokeDevice(id);
+    }
     return cref.id;
 }
 /** The "cloud" block a controller with cloud control sends at check-in. */
@@ -261,7 +268,8 @@ function parseCloudBlock(v) {
             owners[pid] = h;
     }
     const epoch = Number.isInteger(v.epoch) && v.epoch >= 0 ? v.epoch : 0;
-    return { enabled: v.enabled === true, support: v.support !== false, epoch, owners };
+    // live (fw 1.9.1+): the controller's fast-channel stream is up.
+    return { enabled: v.enabled === true, support: v.support !== false, epoch, owners, live: v.live === true };
 }
 /** Hand out queued commands, oldest first, and mark them sent, all in one
  *  transaction so two requests can never deliver the same command. Expires
@@ -487,7 +495,12 @@ exports.deviceCheckin = onRequest({ region: "us-central1", memory: "256MiB", max
                 // Sent only when remote support AND cloud control are both off.
                 cloudControl: false,
                 owners: FieldValue.delete(),
+                streamAtMs: FieldValue.delete(),
+                rtdbCh: FieldValue.delete(),
+                rtdbChAtMs: FieldValue.delete(),
+                rtdbChEpoch: FieldValue.delete(),
             }, { merge: true });
+            await rtdbChannel.dropChannel(preD);
             const queued = await ref.collection("commands").where("status", "in", ["queued", "sent"]).get();
             const b = db().batch();
             queued.forEach((c) => b.update(c.ref, { status: "cancelled", doneAt: FieldValue.serverTimestamp(),
@@ -537,7 +550,13 @@ exports.deviceCheckin = onRequest({ region: "us-central1", memory: "256MiB", max
             upd.supportOff = !cloud.support;
             upd.pairEpoch = cloud.epoch;
             upd.owners = cloud.enabled ? cloud.owners : {};
+            // Online for the app / Alexa / Google: the stream was up when the
+            // controller closed it for this check-in (it also proves it on a take).
+            upd.streamAtMs = cloud.enabled && cloud.live ? now : FieldValue.delete();
         }
+        // The fast channel's stream id: issued, kept, rotated or dropped.
+        const chan = await rtdbChannel.channelForCheckin(verdict.d, cloud, now, () => FieldValue.delete());
+        Object.assign(upd, chan.upd);
         // update(), not set(merge): snapshot and owners are replaced whole, so a
         // phone removed on the controller is gone here too. The enrollment
         // transaction above guarantees the document exists.
@@ -596,6 +615,8 @@ exports.deviceCheckin = onRequest({ region: "us-central1", memory: "256MiB", max
         const reply = { poll, commands: out };
         if (hours.meter)
             reply.meter = hours.meter; // firmware 1.6.0+ adds it back
+        if (chan.ch)
+            reply.ch = chan.ch; // firmware 1.9.1+; older firmware ignores it
         res.status(200).json(reply);
     }
     catch (e) {
@@ -688,6 +709,8 @@ exports.supportQueueCommand = onCall(callOpts, async (request) => {
     const cur = snap.data().supportUntil?.toMillis?.() || 0;
     if (cur < until)
         await ref.update({ supportUntil: admin.firestore.Timestamp.fromMillis(until) });
+    // On the fast channel (cloud control on): picked up in seconds.
+    await rtdbChannel.pokeDevice(id, snap.data());
     await audit(uid, request.auth.token.email, "support_command", id, { method, path, commandId: cref.id });
     return { commandId: cref.id };
 });

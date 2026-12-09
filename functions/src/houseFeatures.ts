@@ -36,6 +36,8 @@ import { onRequest } from "firebase-functions/v2/https";
 import { checkTypedBody, rateHit } from "./cloudCommands";
 import { cloudControlEnabled, verifyOwner } from "./houseAuth";
 import { HouseCommand, Source, queueInTx } from "./houseCommands";
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { pokeDevice } = require("./rtdbChannel");
 
 // ── Approved LED colours (app: kLedPalette in app/lib/data/device_api.dart) ──
 export const LED_PALETTE = [
@@ -504,7 +506,7 @@ function merge(a: HouseDoc, b: HouseDoc): HouseDoc {
 export async function settleHouse(args: SettleArgs): Promise<number> {
   const ref = db().collection(HOUSES).doc(args.deviceId);
   const devRef = db().collection("supportDevices").doc(args.deviceId);
-  return db().runTransaction(async (tx) => {
+  const queued = await db().runTransaction(async (tx) => {
     const [hs, ds] = await Promise.all([tx.get(ref), tx.get(devRef)]);
     if (!hs.exists) return 0;
     const prev = hs.data() as HouseDoc;
@@ -541,6 +543,9 @@ export async function settleHouse(args: SettleArgs): Promise<number> {
     tx.set(ref, defined(next), { merge: false });
     return commands.length;
   });
+  // Queued inside the transaction: poke the fast channel once it committed.
+  if (queued > 0) await pokeDevice(args.deviceId);
+  return queued;
 }
 
 /** Houses a tick must look at: those with the feature on, plus any with a look to undo. */

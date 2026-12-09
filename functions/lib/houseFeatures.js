@@ -88,6 +88,8 @@ const https_1 = require("firebase-functions/v2/https");
 const cloudCommands_1 = require("./cloudCommands");
 const houseAuth_1 = require("./houseAuth");
 const houseCommands_1 = require("./houseCommands");
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { pokeDevice } = require("./rtdbChannel");
 // ── Approved LED colours (app: kLedPalette in app/lib/data/device_api.dart) ──
 exports.LED_PALETTE = [
     "#ff0000", "#a00000", "#ff2200", "#ff4000", "#ffa400", "#ffc800", "#8b220a",
@@ -488,7 +490,7 @@ function merge(a, b) {
 async function settleHouse(args) {
     const ref = db().collection(exports.HOUSES).doc(args.deviceId);
     const devRef = db().collection("supportDevices").doc(args.deviceId);
-    return db().runTransaction(async (tx) => {
+    const queued = await db().runTransaction(async (tx) => {
         const [hs, ds] = await Promise.all([tx.get(ref), tx.get(devRef)]);
         if (!hs.exists)
             return 0;
@@ -526,6 +528,10 @@ async function settleHouse(args) {
         tx.set(ref, defined(next), { merge: false });
         return commands.length;
     });
+    // Queued inside the transaction: poke the fast channel once it committed.
+    if (queued > 0)
+        await pokeDevice(args.deviceId);
+    return queued;
 }
 /** Houses a tick must look at: those with the feature on, plus any with a look to undo. */
 async function housesFor(feature) {

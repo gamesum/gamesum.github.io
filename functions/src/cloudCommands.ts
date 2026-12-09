@@ -4,19 +4,21 @@
  *
  * ONE HTTPS function, `cloudControl`, with two kinds of caller:
  *
- *   /device/wait   the controller's long-poll (firmware with cloud control).
+ *   /device/take   the controller fetching its commands (firmware 1.9.1+),
+ *                  right after a Realtime Database poke (rtdbChannel.js).
  *                  Authenticated exactly like the check-in: X-AG-Mac +
  *                  X-AG-Secret (the controller's own 256-bit secret; only its
- *                  SHA-256 is stored). Held open up to ~25 s and answered the
- *                  moment a command is queued (a Firestore listener), so a tap
- *                  in the app lands in about a second.
+ *                  SHA-256 is stored). Answers at once; results of the
+ *                  commands come back on the next take.
+ *   /device/wait   the old 25 s long-poll (1.9.1 test builds only). Answers
+ *                  410, which makes those builds back off for an hour.
  *   /app/...       the customer's app, away from home. Authenticated by a
  *                  pairing key in the X-AG-Owner header (NOT Authorization:
  *                  Google's front end treats any Bearer value there as a
  *                  Google identity token and refuses the request).
  *
- * One function on purpose: controllers hold it open all the time, so it is
- * always warm, and the app's requests never wait for a cold start.
+ * One function on purpose: the app's command request warms the instance the
+ * controller's take lands on a second later.
  *
  * PAIRING (no customer accounts, no passwords):
  *   1. Only on the home network, the app asks the controller to pair
@@ -44,7 +46,6 @@
  */
 import * as admin from "firebase-admin";
 import { onRequest } from "firebase-functions/v2/https";
-import * as crypto from "crypto";
 import { createLinkCode, listLinks, revokeLink, smartHomeEnabled } from "./smartHome/links";
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -55,9 +56,10 @@ const {
 
 const db = () => admin.firestore();
 
-export const HOLD_S = 25;              // how long a device wait is held
-const HOLD_MAX_S = 50;
-const FAST_LIVE_MS = 75_000;           // a wait seen this recently = on the fast channel
+const FAST_LIVE_MS = 75_000;           // an old long-poll seen this recently = online
+// The stream is reported at every check-in (every 2 min) and proved on every
+// take: two missed check-ins and a little slack = offline.
+const STREAM_LIVE_MS = 330_000;
 const APP_WAIT_MS = 9_000;             // the app waits this long for the result
 const KEY = /^[0-9a-f]{64}$/;
 const MAX_OWNER_PAIRS = 8;
@@ -135,7 +137,8 @@ export async function verifyOwners(pairs: OwnerPair[]): Promise<VerifiedDevice[]
 }
 
 export function fastLive(d: Doc, now = Date.now()): boolean {
-  return typeof d.waitAtMs === "number" && now - d.waitAtMs < FAST_LIVE_MS;
+  return (typeof d.streamAtMs === "number" && now - d.streamAtMs < STREAM_LIVE_MS) ||
+    (typeof d.waitAtMs === "number" && now - d.waitAtMs < FAST_LIVE_MS);
 }
 
 function parseField(s: unknown): unknown {
@@ -188,6 +191,12 @@ export async function sendAndWait(id: string, type: string, body: unknown, sourc
   const cref = db().collection("supportDevices").doc(id).collection("commands").doc(cid);
   const r = await waitForResult(cref, waitMs);
   if (!r || r.status === "queued" || r.status === "sent") {
+    // Never even fetched: the stream is gone, whatever the last check-in
+    // said. Show the lights offline until the controller proves otherwise.
+    if (r && r.status === "queued") {
+      await db().collection("supportDevices").doc(id)
+        .update({ streamAtMs: admin.firestore.FieldValue.delete() }).catch(() => undefined);
+    }
     return { status: "timeout", httpStatus: 0, state: null };
   }
   const httpStatus = Number(r.result?.status) || 0;
@@ -199,28 +208,8 @@ export async function sendAndWait(id: string, type: string, body: unknown, sourc
   return { status: r.status === "done" ? "done" : "failed", httpStatus, state };
 }
 
-// ── The controller's long-poll ────────────────────────────────────────────────
-function holdForCommands(ref: FirebaseFirestore.DocumentReference, ms: number, res: Res): Promise<void> {
-  return new Promise((resolve) => {
-    let done = false;
-    let unsub: () => void = () => undefined;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      clearTimeout(t);
-      unsub();
-      resolve();
-    };
-    const t = setTimeout(finish, ms);
-    // The controller went away: stop listening. (res, not req: on current
-    // Node a request's "close" fires as soon as its body has been read.)
-    res.on("close", finish);
-    unsub = ref.collection("commands").where("status", "==", "queued").limit(1)
-      .onSnapshot((s) => { if (!s.empty) finish(); }, () => finish());
-  });
-}
-
-async function deviceWait(req: Req, res: Res): Promise<void> {
+// ── The controller's take (after a poke) ──────────────────────────────────────
+async function deviceTake(req: Req, res: Res): Promise<void> {
   if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
   const mac = String(req.headers["x-ag-mac"] || "").toUpperCase();
   const secret = String(req.headers["x-ag-secret"] || "");
@@ -247,31 +236,18 @@ async function deviceWait(req: Req, res: Res): Promise<void> {
   if (d.cloudControl !== true) { res.status(200).json({ commands: [], retry: 60 }); return; }
 
   const now = Date.now();
-  const waitId = crypto.randomBytes(8).toString("hex");
-  const upd: Record<string, unknown> = { waitAtMs: now, waitId };
-  // The controller sends its state only when it changed since the last wait.
+  // A take proves the stream is up (the controller takes once after every
+  // reconnect the server does not know about yet).
+  const upd: Record<string, unknown> = { streamAtMs: now };
+  // The controller sends its state only when it changed since the last take.
   const st = body.state;
   if (st && typeof st === "object" && !Array.isArray(st) && typeof (st as Doc).power === "boolean") {
     upd["snapshot.state"] = field(st);
     upd.stateAtMs = now;
   }
   await ref.update(upd);
-
-  const opts = { supportOn: d.supportOff !== true, typedOk: d.cloudFw === true };
-  let taken = await takeCommands(ref, now, opts);
-  if (!taken.out.length) {
-    const want = Number(body.hold);
-    const holdS = Number.isFinite(want) && want >= 0 ? Math.min(HOLD_MAX_S, want) : HOLD_S;
-    if (holdS > 0) {
-      await holdForCommands(ref, holdS * 1000, res);
-      // A newer wait from the same controller (this one's connection died
-      // and it reconnected) owns delivery now; this one returns empty so a
-      // command is never handed to a socket nobody reads.
-      const cur = await ref.get();
-      if (cur.data()?.waitId === waitId) taken = await takeCommands(ref, Date.now(), opts);
-    }
-  }
-  res.status(200).json({ commands: taken.out, hold: HOLD_S });
+  const taken = await takeCommands(ref, now, { supportOn: d.supportOff !== true, typedOk: d.cloudFw === true });
+  res.status(200).json({ commands: taken.out });
 }
 
 // ── The app, away from home ──────────────────────────────────────────────────
@@ -354,11 +330,12 @@ async function appRoute(sub: string, req: Req, res: Res): Promise<void> {
 export const cloudControl = onRequest(
   {
     region: "us-central1",
-    // Controllers hold requests open; concurrency lets one instance carry many.
-    concurrency: 200,
+    // Short requests now (takes and the app); concurrency lets one warm
+    // instance carry a burst. The app's command waits up to 9 s.
+    concurrency: 80,
     cpu: 1,
     memory: "512MiB",
-    timeoutSeconds: 70,
+    timeoutSeconds: 30,
     maxInstances: 10,
     cors: false,
   },
@@ -367,7 +344,9 @@ export const cloudControl = onRequest(
     const s = res as unknown as Res;
     try {
       const path = String(req.path || "/");
-      if (path === "/device/wait") { await deviceWait(r, s); return; }
+      if (path === "/device/take") { await deviceTake(r, s); return; }
+      // The 25 s long-poll is gone: 1.9.1 test builds back off an hour on 410.
+      if (path === "/device/wait") { s.status(410).json({ error: "gone", commands: [] }); return; }
       if (path.startsWith("/app/")) { await appRoute(path.slice(5), r, s); return; }
       s.status(404).json({ error: "not found" });
     } catch (e) {
@@ -385,4 +364,4 @@ export const queueDeviceCommand: (mac: string, cmd: {
 export const checkTypedBody: (type: string, body: unknown) => string = typedBody;
 
 // Exposed for tests only.
-export const _test = { parseOwnerHeader, matchOwner, fastLive, publicState };
+export const _test = { parseOwnerHeader, matchOwner, fastLive, publicState, STREAM_LIVE_MS };
