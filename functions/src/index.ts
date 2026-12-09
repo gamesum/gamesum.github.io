@@ -25,6 +25,10 @@ export {
 } from "./deviceSupport";
 // Who owns a controller serial, asked live from Porchlight (needs AG_SUPPORT_LINK_KEY).
 export { supportOwners } from "./supportOwners";
+// Control from anywhere: the controller's fast channel + the paired app's
+// endpoints (no secrets) — see ./cloudCommands.ts. Alexa / Google Home live in
+// ./smartHome and are NOT exported yet (tools/smart-home/SETUP.md).
+export { cloudControl } from "./cloudCommands";
 
 // Emails afterglolights@gmail.com whenever a website lead arrives: quote forms
 // (contact_submissions), homepage email signups (/api/signup -> email_signups),

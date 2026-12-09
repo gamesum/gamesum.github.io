@@ -20,6 +20,11 @@
  *    queued it. Diagnostics are dropped when the customer switches remote
  *    support off.
  *
+ * Cloud control (control from anywhere, Alexa, Google Home) rides on the same
+ * documents: typed commands ({type:"state"|"preset"|"flash"}) are queued by
+ * queueDeviceCommand below and delivered here or on the fast channel in
+ * cloudCommands.ts. See that file for the pairing model.
+ *
  * Firestore:
  *   supportDevices/{macHex}            one per controller (admin read only)
  *   supportDevices/{macHex}/commands/* queued/sent/done/failed/expired
@@ -86,6 +91,8 @@ function commandAllowed(method, path) {
   if (path === "/api/v1/segments") return one("PUT", "POST");
   if (tail("/api/v1/segments/") !== null) return one("PATCH", "POST") && plainId(tail("/api/v1/segments/"));
   if (path === "/api/v1/locate") return one("POST", "PUT", "DELETE");
+  // Security flash (fw 1.9.0+): a timed overlay, nothing saved.
+  if (path === "/api/v1/flash") return method === "POST";
   if (path === "/cloud/restart") return method === "POST";
   // Firmware 1.6.0+. forget-wifi needs the body {"confirm":"forget-wifi"}
   // (checked here AND on the controller); the controller restarts into its
@@ -95,6 +102,193 @@ function commandAllowed(method, path) {
   // Firmware 1.8.6+: {"locked":true|false}. A locked controller refuses app updates.
   if (path === "/cloud/update-lock") return method === "POST";
   return false;
+}
+
+// ── Typed commands (cloud control, firmware with the "cloud" check-in block) ──
+// The shared contract (BRIEF_COMMON.md): { type, body, source, createdAt }.
+// The controller maps each type to ONE fixed local route (agcloud.cpp
+// typedCommandRoute), so a typed command can never reach anything else:
+//   state  -> POST /api/v1/state          (power, brightness, speed, reverse, paused)
+//   preset -> POST /api/v1/presets/apply  (a look: built-in id, or an inline spec)
+//   flash  -> POST /api/v1/flash          (security flash; added on another branch)
+const TYPED = ["state", "preset", "flash"];
+const TYPED_MAX_BODY = 4096;          // the controller refuses bigger (kCloudTypedMaxBody)
+const TYPED_TTL_DEFAULT_MS = 10 * 60 * 1000;
+const TYPED_TTL_MAX_MS = 60 * 60 * 1000;
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+function isPlainObject(v) {
+  return !!v && typeof v === "object" && !Array.isArray(v);
+}
+
+/** Strict check of a typed command body. Returns the body as a JSON string, or
+ *  throws Error(reason). The controller validates again; this keeps junk (and
+ *  anything that is not lighting) out of the queue in the first place. */
+function typedBody(type, body) {
+  if (!TYPED.includes(type)) throw new Error("unknown type");
+  let b = body;
+  if (typeof b === "string") {
+    try { b = JSON.parse(b); } catch (_) { throw new Error("body must be JSON"); }
+  }
+  if (!isPlainObject(b)) throw new Error("body must be an object");
+  const keys = Object.keys(b);
+  if (type === "state") {
+    const ok = { power: "boolean", brightness: "number", speed: "number", reverse: "boolean", paused: "boolean" };
+    if (!keys.length) throw new Error("empty state");
+    for (const k of keys) {
+      if (!(k in ok) || typeof b[k] !== ok[k]) throw new Error(`bad state key ${k}`);
+    }
+    if ("brightness" in b && !(Number.isInteger(b.brightness) && b.brightness >= 0 && b.brightness <= 100)) throw new Error("brightness 0-100");
+    if ("speed" in b && !(Number.isFinite(b.speed) && b.speed >= 0.1 && b.speed <= 5)) throw new Error("speed 0.1-5");
+  } else if (type === "preset") {
+    const allowed = ["id", "name", "description", "category", "subcategory", "effect", "speed", "density", "colors", "colorCounts", "perLed"];
+    for (const k of keys) if (!allowed.includes(k)) throw new Error(`bad preset key ${k}`);
+    if ("id" in b && !(typeof b.id === "string" && /^[A-Za-z0-9_-]{1,48}$/.test(b.id))) throw new Error("bad id");
+    for (const k of ["name", "description", "category", "subcategory"]) {
+      if (k in b && !(typeof b[k] === "string" && b[k].length <= 64)) throw new Error(`bad ${k}`);
+    }
+    if ("effect" in b && !(Number.isInteger(b.effect) && b.effect >= 0 && b.effect < 64)) throw new Error("bad effect");
+    if ("speed" in b && !(typeof b.speed === "number" && b.speed >= 0.1 && b.speed <= 5)) throw new Error("bad speed");
+    if ("density" in b && !(Number.isInteger(b.density) && b.density >= 1 && b.density <= 64)) throw new Error("bad density");
+    if ("colors" in b && !(Array.isArray(b.colors) && b.colors.length <= 16 && b.colors.every((c) => typeof c === "string" && HEX.test(c)))) throw new Error("bad colors");
+    if ("perLed" in b && !(Array.isArray(b.perLed) && b.perLed.length <= 300 && b.perLed.every((c) => typeof c === "string" && HEX.test(c)))) throw new Error("bad perLed");
+    if ("colorCounts" in b && !(Array.isArray(b.colorCounts) && b.colorCounts.length <= 16 && b.colorCounts.every((n) => Number.isInteger(n) && n >= 0 && n <= 1000))) throw new Error("bad colorCounts");
+    // Either a known look by id, or a full spec (the controller needs name + effect).
+    if (!("effect" in b) && !("id" in b)) throw new Error("preset needs an id or a spec");
+    if ("effect" in b && !("name" in b)) throw new Error("preset spec needs a name");
+  } else if (type === "flash") {
+    // Mirrors handleFlash in the firmware (agflash.cpp); seconds:0 stops it.
+    for (const k of keys) if (!["color", "seconds", "pattern"].includes(k)) throw new Error(`bad flash key ${k}`);
+    if ("color" in b && !(typeof b.color === "string" && HEX.test(b.color))) throw new Error("bad color");
+    if ("seconds" in b && !(Number.isInteger(b.seconds) && b.seconds >= 0 && b.seconds <= 600)) throw new Error("bad seconds");
+    if ("pattern" in b && !["solid", "pulse", "strobe-soft"].includes(b.pattern)) throw new Error("bad pattern");
+  }
+  const s = JSON.stringify(b);
+  if (Buffer.byteLength(s) > TYPED_MAX_BODY) throw new Error("body too large");
+  return s;
+}
+
+/**
+ * Queue a typed lighting command for one controller (the helper every server
+ * feature uses: the app's cloud control, Alexa, Google Home, game day,
+ * weather). Returns the command id. Throws Error on a bad command.
+ *   mac: "AA:BB:CC:DD:EE:FF" or "aabbccddeeff"
+ *   cmd: { type, body, source, ttlMs? }
+ */
+async function queueDeviceCommand(mac, cmd) {
+  const id = String(mac || "").replace(/:/g, "").toLowerCase();
+  if (!DEVICE_ID.test(id)) throw new Error("bad mac");
+  const type = String((cmd && cmd.type) || "");
+  const body = typedBody(type, cmd && cmd.body);
+  const source = clean(cmd && cmd.source, 16) || "server";
+  const ttl = Math.max(10000, Math.min(TYPED_TTL_MAX_MS, Number(cmd && cmd.ttlMs) || TYPED_TTL_DEFAULT_MS));
+  const now = Date.now();
+  const cref = db().collection("supportDevices").doc(id).collection("commands").doc();
+  await cref.set({
+    type,
+    body: JSON.parse(body),
+    source,
+    // Who asked: a paired phone's id, or a smart-home grant id. Never a name.
+    by: clean(cmd && cmd.by, 40) || null,
+    status: "queued",
+    createdAt: FieldValue.serverTimestamp(),
+    createdAtMs: now,
+    deadlineMs: now + ttl,
+    // Firestore TTL policy on commands.expireAt deletes it a day later.
+    expireAt: admin.firestore.Timestamp.fromMillis(now + 24 * 3600 * 1000),
+  });
+  return cref.id;
+}
+
+/** The "cloud" block a controller with cloud control sends at check-in. */
+function parseCloudBlock(v) {
+  if (!isPlainObject(v)) return null;
+  const phones = Array.isArray(v.phones) ? v.phones.slice(0, 8) : [];
+  const owners = {};
+  for (const p of phones) {
+    if (!isPlainObject(p)) continue;
+    const pid = String(p.id || "");
+    const h = String(p.h || "");
+    if (/^[0-9a-f]{16}$/.test(pid) && SECRET.test(h)) owners[pid] = h;
+  }
+  const epoch = Number.isInteger(v.epoch) && v.epoch >= 0 ? v.epoch : 0;
+  return { enabled: v.enabled === true, support: v.support !== false, epoch, owners };
+}
+
+/** Hand out queued commands, oldest first, and mark them sent, all in one
+ *  transaction so two requests can never deliver the same command. Expires
+ *  stale ones. opts.supportOn: method/path (support) commands may go out.
+ *  opts.typedOk: this controller understands typed commands. */
+async function takeCommands(ref, now, opts) {
+  return db().runTransaction(async (tx) => {
+    const snap = await tx.get(ref.collection("commands").where("status", "==", "queued").limit(50));
+    const queued = snap.docs
+      .map((c) => ({ ref: c.ref, id: c.id, ...c.data() }))
+      .sort((a, b) => (a.createdAtMs || a.createdAt?.toMillis?.() || 0) - (b.createdAtMs || b.createdAt?.toMillis?.() || 0));
+    const out = [];
+    let replyBytes = 64;
+    let more = false;
+    for (const c of queued) {
+      const created = c.createdAtMs || c.createdAt?.toMillis?.() || now;
+      let item = null;
+      let why = "";
+      if (c.type !== undefined) {
+        let body = "";
+        try { body = typedBody(String(c.type), c.body); } catch (e) { why = "invalid"; }
+        if (!why && !opts.typedOk) why = "firmware too old";
+        if (!why && now > (c.deadlineMs || created + TYPED_TTL_DEFAULT_MS)) why = "too late";
+        if (!why) item = { id: c.id, type: c.type, body };
+      } else {
+        if (now - created > COMMAND_TTL_MS || !commandAllowed(c.method, c.path)) why = "expired";
+        else if (!opts.supportOn) why = "customer switched remote support off";
+        else item = { id: c.id, method: c.method, path: c.path, body: c.body || "" };
+      }
+      if (why) {
+        tx.update(c.ref, { status: why === "customer switched remote support off" ? "cancelled" : "expired",
+          doneAt: FieldValue.serverTimestamp(), result: { status: 0, body: why } });
+        continue;
+      }
+      if (out.length >= COMMANDS_PER_REPLY) { more = true; continue; }
+      const size = Buffer.byteLength(JSON.stringify(item)) + 1;
+      if (replyBytes + size > MAX_REPLY_BYTES) { more = true; continue; }
+      replyBytes += size;
+      out.push(item);
+      tx.update(c.ref, { status: "sent", sentAt: FieldValue.serverTimestamp() });
+    }
+    return { out, more };
+  });
+}
+
+/** Record results the controller reports for commands sent earlier. A state
+ *  or preset result carries the controller's new state: it becomes the
+ *  stored state, so the app away from home sees the change at once. */
+async function recordResults(ref, rawResults) {
+  const results = Array.isArray(rawResults) ? rawResults.slice(0, 16) : [];
+  for (const r of results) {
+    const cid = clean(r && r.id, 40);
+    if (!/^[A-Za-z0-9]{1,40}$/.test(cid)) continue;
+    const cref = ref.collection("commands").doc(cid);
+    const status = Number.isInteger(r.status) ? r.status : 0;
+    const bodyText = clean(r.body, MAX_RESULT_BODY);
+    await db().runTransaction(async (tx) => {
+      const c = await tx.get(cref);
+      if (!c.exists || c.data().status !== "sent") return;
+      tx.update(cref, {
+        status: status >= 200 && status < 300 ? "done" : "failed",
+        doneAt: FieldValue.serverTimestamp(),
+        result: { status, body: bodyText },
+      });
+      const t = c.data().type;
+      if ((t === "state" || t === "preset") && status >= 200 && status < 300) {
+        try {
+          const st = JSON.parse(bodyText);
+          if (isPlainObject(st) && typeof st.power === "boolean") {
+            tx.update(ref, { "snapshot.state": field(st), stateAtMs: Date.now() });
+          }
+        } catch (_) { /* a truncated body is not JSON: keep the old state */ }
+      }
+    });
+  }
 }
 
 function sha256Hex(s) {
@@ -217,6 +411,9 @@ exports.deviceCheckin = onRequest(
           lastSeen: FieldValue.serverTimestamp(),
           snapshot: FieldValue.delete(),
           supportUntil: FieldValue.delete(),
+          // Sent only when remote support AND cloud control are both off.
+          cloudControl: false,
+          owners: FieldValue.delete(),
         }, { merge: true });
         const queued = await ref.collection("commands").where("status", "in", ["queued", "sent"]).get();
         const b = db().batch();
@@ -228,7 +425,12 @@ exports.deviceCheckin = onRequest(
       }
 
       const device = body.device && typeof body.device === "object" ? body.device : {};
-      await ref.set({
+      // Cloud control (control from anywhere). Present only from firmware
+      // that has it; the controller is the source of truth for which phones
+      // are paired (owners = hashes of their keys) and for its switches.
+      const cloud = parseCloudBlock(body.cloud);
+      const supportOn = !cloud || cloud.support;
+      const upd = {
         mac,
         lastSeen: FieldValue.serverTimestamp(),
         optedOut: false,
@@ -237,15 +439,37 @@ exports.deviceCheckin = onRequest(
         fw: clean(device.fw || req.headers["x-ag-fw"], 16),
         // Set on the controller by the app when its label is scanned.
         serial: typeof device.serial === "string" && SERIAL.test(device.serial) ? device.serial : "",
-        snapshot: {
+        // Remote support switched off but cloud control on: keep only what the
+        // customer's own app needs (state, segments, timer status), not the
+        // health readings or LED setup support would look at.
+        snapshot: supportOn ? {
           device: field(device),
           state: field(body.state),
           leds: field(body.leds),
           segments: field(body.segments),
           schedule: field(body.schedule),
           diag: field(body.diag),
+          // The app-chosen look (inline spec) when that is what is playing.
+          inline: field(body.inline),
+        } : {
+          state: field(body.state),
+          segments: field(body.segments),
+          schedule: field(body.schedule),
+          inline: field(body.inline),
         },
-      }, { merge: true });
+        stateAtMs: now,
+      };
+      if (cloud) {
+        upd.cloudFw = true;
+        upd.cloudControl = cloud.enabled;
+        upd.supportOff = !cloud.support;
+        upd.pairEpoch = cloud.epoch;
+        upd.owners = cloud.enabled ? cloud.owners : {};
+      }
+      // update(), not set(merge): snapshot and owners are replaced whole, so a
+      // phone removed on the controller is gone here too. The enrollment
+      // transaction above guarantees the document exists.
+      await ref.update(upd);
 
       // LED type watch: an update must never change what strip the controller
       // drives (a customer's RGB came back as RGBW after one). The last setup
@@ -284,22 +508,7 @@ exports.deviceCheckin = onRequest(
       if (hours.summary) await ref.set({ hours: hours.summary }, { merge: true });
 
       // Results for commands sent earlier.
-      const results = Array.isArray(body.results) ? body.results.slice(0, 16) : [];
-      for (const r of results) {
-        const cid = clean(r && r.id, 40);
-        if (!/^[A-Za-z0-9]{1,40}$/.test(cid)) continue;
-        const cref = ref.collection("commands").doc(cid);
-        const status = Number.isInteger(r.status) ? r.status : 0;
-        await db().runTransaction(async (tx) => {
-          const c = await tx.get(cref);
-          if (!c.exists || c.data().status !== "sent") return;
-          tx.update(cref, {
-            status: status >= 200 && status < 300 ? "done" : "failed",
-            doneAt: FieldValue.serverTimestamp(),
-            result: { status, body: clean(r.body, MAX_RESULT_BODY) },
-          });
-        });
-      }
+      await recordResults(ref, body.results);
 
       // Sent but never answered (the controller restarted mid-command, or the
       // reply was lost): close them out so the panel does not wait forever.
@@ -313,31 +522,9 @@ exports.deviceCheckin = onRequest(
       }
 
       // Hand out queued commands, oldest first; expire stale ones.
-      const queuedSnap = await ref.collection("commands").where("status", "==", "queued").limit(50).get();
-      const queued = queuedSnap.docs
-        .map((c) => ({ ref: c.ref, id: c.id, ...c.data() }))
-        .sort((a, b) => (a.createdAt?.toMillis?.() || 0) - (b.createdAt?.toMillis?.() || 0));
-      const out = [];
-      let replyBytes = 64;
-      const batch = db().batch();
-      for (const c of queued) {
-        const age = now - (c.createdAt?.toMillis?.() || now);
-        if (age > COMMAND_TTL_MS || !commandAllowed(c.method, c.path)) {
-          batch.update(c.ref, { status: "expired", doneAt: FieldValue.serverTimestamp() });
-          continue;
-        }
-        if (out.length >= COMMANDS_PER_REPLY) continue;
-        const item = { id: c.id, method: c.method, path: c.path, body: c.body || "" };
-        const size = Buffer.byteLength(JSON.stringify(item)) + 1;
-        if (replyBytes + size > MAX_REPLY_BYTES) continue;  // next round
-        replyBytes += size;
-        out.push(item);
-        batch.update(c.ref, { status: "sent", sentAt: FieldValue.serverTimestamp() });
-      }
-      await batch.commit();
+      const { out, more } = await takeCommands(ref, now, { supportOn, typedOk: !!cloud });
 
       const until = verdict.d.supportUntil?.toMillis?.() || 0;
-      const more = queued.length > out.length;
       const poll = until > now || more || out.length ? POLL_SESSION_S : POLL_IDLE_S;
       const reply = { poll, commands: out };
       if (hours.meter) reply.meter = hours.meter;  // firmware 1.6.0+ adds it back
@@ -408,7 +595,7 @@ exports.supportQueueCommand = onCall(callOpts, async (request) => {
   const ref = db().collection("supportDevices").doc(id);
   const snap = await ref.get();
   if (!snap.exists) throw new HttpsError("not-found", "Unknown controller.");
-  if (snap.data().optedOut === true) throw new HttpsError("failed-precondition", "The customer has switched remote support off.");
+  if (snap.data().optedOut === true || snap.data().supportOff === true) throw new HttpsError("failed-precondition", "The customer has switched remote support off.");
   const cref = ref.collection("commands").doc();
   await cref.set({
     method, path, body, status: "queued",
@@ -480,8 +667,13 @@ exports.supportAssignSerial = onCall(callOpts, async (request) => {
   return { ok: true };
 });
 
-// Shared with supportOwners.js.
-exports._internal = { requireAdmin, callOpts, SERIAL };
+exports.queueDeviceCommand = queueDeviceCommand;
+
+// Shared with supportOwners.js and cloudCommands.ts.
+exports._internal = {
+  requireAdmin, callOpts, SERIAL, MAC, DEVICE_ID, SECRET, sha256Hex, sameHash, field, clean,
+  ipAllowed, takeCommands, recordResults, typedBody, TYPED,
+};
 
 // Exposed for tests only.
-exports._test = { commandAllowed, scrub, field, sameHash };
+exports._test = { commandAllowed, scrub, field, sameHash, typedBody, parseCloudBlock };

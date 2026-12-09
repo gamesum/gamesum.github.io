@@ -235,6 +235,25 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ── Cloud control + Alexa / Google Home (functions/src/cloudCommands.ts,
+    // functions/src/smartHome). BEGIN feat/cloud-control block.
+    // Server-only: pairing-key checks, link codes, OAuth codes and token
+    // hashes never leave the Cloud Functions. Nobody reads or writes them
+    // from a browser or the app, admin included.
+    match /cloudRate/{key} {
+      allow read, write: if false;
+    }
+    match /smartHomeLinkCodes/{codeHash} {
+      allow read, write: if false;
+    }
+    match /smartHomeAuthCodes/{codeHash} {
+      allow read, write: if false;
+    }
+    match /smartHomeGrants/{grantId} {
+      allow read, write: if false;
+    }
+    // END feat/cloud-control block.
+
     // Default deny
     match /{document=**} {
       allow read, write: if false;
