@@ -18,7 +18,7 @@
   'use strict';
 
   // Cloudflare Turnstile site key (public, not a secret). Empty = Turnstile off.
-  var TURNSTILE_SITE_KEY = '';
+  var TURNSTILE_SITE_KEY = '0x4AAAAAAGnGn3joRcCAgQaC';
 
   var MIN_FILL_MS = 3000;
   var TOKEN_WAIT_MS = 6000;
