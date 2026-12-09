@@ -52,6 +52,12 @@ export {
   communityAiRank,
 } from "./community";
 
+// Game day and weather looks for houses with cloud control (inert until the
+// cloud-control branch marks controllers) — see ./houseFeatures.ts.
+export { houseFeatures } from "./houseFeatures";
+export { gameDayTick } from "./gameDay";
+export { weatherTick } from "./weather";
+
 admin.initializeApp({
   storageBucket: "afterglo-website-fbb89.firebasestorage.app",
 });

@@ -1,0 +1,188 @@
+{
+ "events": [
+  {
+   "id": "401906786",
+   "date": "2026-12-09T02:00Z",
+   "name": "Georgia Bulldogs at Duke Blue Devils",
+   "shortName": "UGA VS DUKE",
+   "status": {
+    "period": 2,
+    "displayClock": "4:21",
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in",
+     "completed": false,
+     "description": "In Progress",
+     "detail": "4:21 - 2nd Half",
+     "shortDetail": "4:21 - 2nd"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401906786",
+     "competitors": [
+      {
+       "id": "150",
+       "homeAway": "home",
+       "score": "70",
+       "team": {
+        "id": "150",
+        "abbreviation": "DUKE",
+        "displayName": "Duke Blue Devils"
+       }
+      },
+      {
+       "id": "61",
+       "homeAway": "away",
+       "score": "55",
+       "team": {
+        "id": "61",
+        "abbreviation": "UGA",
+        "displayName": "Georgia Bulldogs"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401917563",
+   "date": "2026-12-09T02:30Z",
+   "name": "USC Trojans at San Diego Toreros",
+   "shortName": "USC @ USD",
+   "status": {
+    "period": 2,
+    "displayClock": "7:30",
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in",
+     "completed": false,
+     "description": "In Progress",
+     "detail": "7:30 - 2nd Half",
+     "shortDetail": "7:30 - 2nd"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401917563",
+     "competitors": [
+      {
+       "id": "301",
+       "homeAway": "home",
+       "score": "48",
+       "team": {
+        "id": "301",
+        "abbreviation": "USD",
+        "displayName": "San Diego Toreros"
+       }
+      },
+      {
+       "id": "30",
+       "homeAway": "away",
+       "score": "48",
+       "team": {
+        "id": "30",
+        "abbreviation": "USC",
+        "displayName": "USC Trojans"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401906764",
+   "date": "2026-12-08T23:30Z",
+   "name": "Alabama Crimson Tide at Houston Cougars",
+   "shortName": "ALA VS HOU",
+   "status": {
+    "period": 2,
+    "displayClock": "0:00",
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401906764",
+     "competitors": [
+      {
+       "id": "248",
+       "homeAway": "home",
+       "score": "84",
+       "team": {
+        "id": "248",
+        "abbreviation": "HOU",
+        "displayName": "Houston Cougars"
+       }
+      },
+      {
+       "id": "333",
+       "homeAway": "away",
+       "score": "78",
+       "team": {
+        "id": "333",
+        "abbreviation": "ALA",
+        "displayName": "Alabama Crimson Tide"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401921883",
+   "date": "2026-12-09T00:00Z",
+   "name": "Illinois Fighting Illini at Minnesota Golden Gophers",
+   "shortName": "ILL @ MINN",
+   "status": {
+    "period": 2,
+    "displayClock": "0:00",
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401921883",
+     "competitors": [
+      {
+       "id": "135",
+       "homeAway": "home",
+       "score": "77",
+       "team": {
+        "id": "135",
+        "abbreviation": "MINN",
+        "displayName": "Minnesota Golden Gophers"
+       }
+      },
+      {
+       "id": "356",
+       "homeAway": "away",
+       "score": "91",
+       "team": {
+        "id": "356",
+        "abbreviation": "ILL",
+        "displayName": "Illinois Fighting Illini"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

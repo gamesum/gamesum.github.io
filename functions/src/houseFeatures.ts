@@ -1,0 +1,603 @@
+/**
+ * House features run by the server: GAME DAY (gameDay.ts) and WEATHER
+ * (weather.ts). This file holds what both share:
+ *
+ *  - the settings endpoint the app calls (houseFeatures), owner-checked by
+ *    houseAuth.verifyOwner and inert unless cloud control is on;
+ *  - the per-house document houseFeatures/{deviceId} (server-only, see
+ *    firestore.rules);
+ *  - the LOOK PLANNER: one "override" slot per house. When a feature wants a
+ *    look, the current look is saved and the feature's look is sent; when no
+ *    feature wants one any more, the saved look is put back. If the customer
+ *    picks something else meanwhile, the override is dropped and their choice
+ *    is left alone. Priority: severe-weather warning > game > snow.
+ *
+ * Rules every look change obeys:
+ *  - Quiet hours (default 22:00-07:00 house time): no new looks and no
+ *    flashes. Putting the old look back is always allowed.
+ *  - By default lights that are off are never turned on. Game day has an
+ *    option to allow it; weather never turns lights on.
+ *  - Nothing at all is queued unless cloud control is on for the controller.
+ *
+ * Firestore houseFeatures/{deviceId}:
+ *   gameDay  {enabled, teams[], scoreFlash, onlyWhenOn, status, lastFlashAt}
+ *   weather  {enabled, lat, lon, snow, alerts{tornado,thunderstorm,winterStorm},
+ *             place{forecastHourly, gridKey, zones[]}, status{warning, snow}}
+ *   quiet    {start, end}  minutes after midnight, house time
+ *   utcOffsetMinutes      fallback clock when the controller has not reported one
+ *   override              see Override below
+ *   overrideActive        true while override is set (so ticks can query it)
+ */
+import * as admin from "firebase-admin";
+import { onRequest } from "firebase-functions/v2/https";
+
+import { cloudControlEnabled, verifyOwner } from "./houseAuth";
+import { HouseCommand, Source, queueInTx } from "./houseCommands";
+
+// ── Approved LED colours (app: kLedPalette in app/lib/data/device_api.dart) ──
+export const LED_PALETTE = [
+  "#ff0000", "#a00000", "#ff2200", "#ff4000", "#ffa400", "#ffc800", "#8b220a",
+  "#64ff00", "#00c800", "#002800", "#00ff1c", "#00b4a0", "#19c8d8", "#0080ff",
+  "#0028ff", "#000096", "#8000ff", "#4b0082", "#ff00ff", "#ff1478", "#ff0050",
+  "#ff8cc8", "#8cc8ff", "#ffe68c", "#8cffb4", "#c88cff", "#ffffff", "#ffdca3",
+  "#606060",
+];
+/** A deliberate unlit gap, as the team presets use for black/silver teams. */
+export const UNLIT = "#000000";
+
+/** The nearest approved colour (plain RGB distance); UNLIT stays UNLIT. */
+export function snapToPalette(hex: string): string | null {
+  const h = String(hex || "").trim().toLowerCase();
+  if (!/^#[0-9a-f]{6}$/.test(h)) return null;
+  if (h === UNLIT || LED_PALETTE.includes(h)) return h;
+  // Compare hue (each colour scaled to full strength) and brightness
+  // separately: plain RGB distance sends dark screen colours (a team navy
+  // like #0b162a) to whatever palette entry is darkest, deep green.
+  const rgb = (x: string) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
+  const norm = (c: number[]) => {
+    const m = Math.max(...c, 1);
+    return { v: c.map((x) => (x * 255) / m), m };
+  };
+  const a = norm(rgb(h));
+  let best = LED_PALETTE[0];
+  let bestD = Infinity;
+  for (const p of LED_PALETTE) {
+    const q = norm(rgb(p));
+    const d = (a.v[0] - q.v[0]) ** 2 + (a.v[1] - q.v[1]) ** 2 + (a.v[2] - q.v[2]) ** 2 + (a.m - q.m) ** 2;
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  return best;
+}
+
+// ── Settings ────────────────────────────────────────────────────────────────
+export const SPORTS = ["nfl", "nba", "mlb", "nhl", "mls", "nwsl", "college"] as const;
+export type Sport = typeof SPORTS[number];
+export const MAX_TEAMS = 3;
+
+export interface TeamPick { sport: Sport; espnId: string; name: string; colors: string[] }
+
+export interface GameStatus {
+  key: string;        // game:<eventKey>:<espnId>
+  eventKey: string;
+  sport: Sport;
+  espnId: string;
+  name: string;
+  colors: string[];
+}
+
+export interface WarningStatus { kind: AlertKind; key: string; ends: number | null }
+export type AlertKind = "tornado" | "thunderstorm" | "winterStorm";
+
+export interface SavedLook {
+  power: boolean | null;
+  activeKind: string;
+  activeId: string;
+  inline: Record<string, unknown> | null;
+}
+
+export interface Override {
+  by: "warning" | "game" | "snow";
+  key: string;
+  lookId: string;
+  saved: SavedLook;
+  appliedAt: number;
+  turnedOn: boolean;
+  dismissed?: boolean;
+  phase?: "restoring";
+  restoreAt?: number;
+  restoreCommandId?: string;
+}
+
+export interface HouseDoc {
+  deviceId?: string;
+  gameDay?: {
+    enabled?: boolean; teams?: TeamPick[]; scoreFlash?: boolean; onlyWhenOn?: boolean;
+    status?: GameStatus | null; lastFlashAt?: number;
+  };
+  weather?: {
+    enabled?: boolean; lat?: number; lon?: number; snow?: boolean;
+    alerts?: Partial<Record<AlertKind, boolean>>;
+    place?: { forecastHourly: string; gridKey: string; zones: string[] } | null;
+    status?: { warning: WarningStatus | null; snow: boolean } | null;
+  };
+  quiet?: { start: number; end: number };
+  utcOffsetMinutes?: number;
+  override?: Override | null;
+  overrideActive?: boolean;
+}
+
+export const DEFAULT_QUIET = { start: 22 * 60, end: 7 * 60 };
+
+export class BadInput extends Error {}
+
+function bool(v: unknown, dflt: boolean): boolean {
+  return typeof v === "boolean" ? v : dflt;
+}
+
+function minuteOfDay(v: unknown, dflt: number): number {
+  if (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < 1440) return v;
+  if (typeof v === "string") {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(v.trim());
+    if (m && +m[1] < 24 && +m[2] < 60) return +m[1] * 60 + +m[2];
+  }
+  return dflt;
+}
+
+export function normalizeTeam(t: unknown): TeamPick {
+  const o = (t && typeof t === "object" ? t : {}) as Record<string, unknown>;
+  const sport = String(o.sport || "") as Sport;
+  if (!SPORTS.includes(sport)) throw new BadInput("sport");
+  const espnId = String(o.espnId || "");
+  if (!/^\d{1,7}$/.test(espnId)) throw new BadInput("espnId");
+  const name = String(o.name || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 40);
+  const raw = Array.isArray(o.colors) ? o.colors.slice(0, 4) : [];
+  const colors = raw.map((c) => snapToPalette(String(c))).filter((c): c is string => !!c);
+  if (!colors.some((c) => c !== UNLIT)) throw new BadInput("colors");
+  return { sport, espnId, name, colors };
+}
+
+/** Round to ~1 km: the most the server ever keeps. */
+export function coarse(v: number): number {
+  return Math.round(v * 100) / 100;
+}
+
+/**
+ * The settings part of a POST, merged over [prev]. Throws BadInput.
+ * Returns the fields to write (status fields are left to the ticks).
+ */
+export function normalizeSettings(input: Record<string, unknown>, prev: HouseDoc): HouseDoc {
+  const out: HouseDoc = {};
+  if (input.gameDay && typeof input.gameDay === "object") {
+    const g = input.gameDay as Record<string, unknown>;
+    const p = prev.gameDay || {};
+    const teams = Array.isArray(g.teams) ? g.teams.slice(0, MAX_TEAMS + 1).map(normalizeTeam) : (p.teams || []);
+    if (teams.length > MAX_TEAMS) throw new BadInput("teams");
+    const seen = new Set(teams.map((t) => `${t.sport}:${t.espnId}`));
+    if (seen.size !== teams.length) throw new BadInput("teams");
+    out.gameDay = {
+      enabled: bool(g.enabled, p.enabled ?? false),
+      teams,
+      scoreFlash: bool(g.scoreFlash, p.scoreFlash ?? true),
+      onlyWhenOn: bool(g.onlyWhenOn, p.onlyWhenOn ?? true),
+    };
+    if (!out.gameDay.enabled || !out.gameDay.teams!.length) out.gameDay.status = null;
+  }
+  if (input.weather && typeof input.weather === "object") {
+    const w = input.weather as Record<string, unknown>;
+    const p = prev.weather || {};
+    const a = (w.alerts && typeof w.alerts === "object" ? w.alerts : {}) as Record<string, unknown>;
+    const pa = p.alerts || {};
+    out.weather = {
+      enabled: bool(w.enabled, p.enabled ?? false),
+      snow: bool(w.snow, p.snow ?? true),
+      alerts: {
+        tornado: bool(a.tornado, pa.tornado ?? true),
+        thunderstorm: bool(a.thunderstorm, pa.thunderstorm ?? true),
+        winterStorm: bool(a.winterStorm, pa.winterStorm ?? true),
+      },
+    };
+    if (w.lat !== undefined || w.lon !== undefined) {
+      const lat = Number(w.lat), lon = Number(w.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw new BadInput("location");
+      // api.weather.gov covers the US and its territories only.
+      if (lat < 13 || lat > 72 || lon < -180 || lon > -60) throw new BadInput("us-only");
+      const la = coarse(lat), lo = coarse(lon);
+      out.weather.lat = la;
+      out.weather.lon = lo;
+      if (la !== p.lat || lo !== p.lon) out.weather.place = null;
+    }
+    if (out.weather.enabled && (out.weather.lat ?? p.lat) === undefined) throw new BadInput("location");
+    if (!out.weather.enabled) out.weather.status = null;
+  }
+  if (input.quiet && typeof input.quiet === "object") {
+    const q = input.quiet as Record<string, unknown>;
+    const pq = prev.quiet || DEFAULT_QUIET;
+    out.quiet = { start: minuteOfDay(q.start, pq.start), end: minuteOfDay(q.end, pq.end) };
+  }
+  if (typeof input.utcOffsetMinutes === "number" && Number.isInteger(input.utcOffsetMinutes) &&
+      Math.abs(input.utcOffsetMinutes) <= 14 * 60) {
+    out.utcOffsetMinutes = input.utcOffsetMinutes;
+  }
+  return out;
+}
+
+/** What the app is shown: settings only, never internals or coordinates. */
+export function publicView(h: HouseDoc): Record<string, unknown> {
+  const g = h.gameDay || {};
+  const w = h.weather || {};
+  const q = h.quiet || DEFAULT_QUIET;
+  const o = h.override && !h.override.dismissed && h.override.phase !== "restoring" ? h.override : null;
+  return {
+    gameDay: {
+      enabled: g.enabled ?? false, teams: g.teams || [],
+      scoreFlash: g.scoreFlash ?? true, onlyWhenOn: g.onlyWhenOn ?? true,
+    },
+    weather: {
+      enabled: w.enabled ?? false, snow: w.snow ?? true,
+      alerts: { tornado: true, thunderstorm: true, winterStorm: true, ...(w.alerts || {}) },
+      hasLocation: typeof w.lat === "number",
+    },
+    quiet: { start: q.start, end: q.end },
+    showing: o ? o.by : null,
+  };
+}
+
+// ── The controller as the server last saw it ────────────────────────────────
+export interface DeviceView {
+  lightsOn: boolean | null;
+  activeKind: string;
+  activeId: string;
+  inline: Record<string, unknown> | null;
+  lastSeenMs: number | null;
+  fw: string;
+  /** House clock (minutes after midnight) now, if the controller reported one. */
+  localMinute: number | null;
+}
+
+function parseField(v: unknown): Record<string, unknown> | null {
+  if (typeof v !== "string" || !v) return null;
+  try {
+    const j = JSON.parse(v);
+    return j && typeof j === "object" && !Array.isArray(j) ? j : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function tsMillis(v: unknown): number | null {
+  if (v && typeof (v as { toMillis?: unknown }).toMillis === "function") {
+    return (v as admin.firestore.Timestamp).toMillis();
+  }
+  return typeof v === "number" ? v : null;
+}
+
+export function deviceView(d: admin.firestore.DocumentData | undefined | null, nowMs: number): DeviceView {
+  const snap = (d && d.snapshot) || {};
+  const st = parseField(snap.state) || {};
+  const sched = parseField(snap.schedule) || {};
+  const lastSeenMs = tsMillis(d && d.lastSeen);
+  let localMinute: number | null = null;
+  const m = typeof sched.time === "string" ? /^(\d{2}):(\d{2})$/.exec(sched.time) : null;
+  if (m && sched.clockSynced !== false && lastSeenMs !== null) {
+    const elapsed = Math.max(0, Math.round((nowMs - lastSeenMs) / 60000));
+    if (elapsed < 24 * 60) localMinute = (+m[1] * 60 + +m[2] + elapsed) % 1440;
+  }
+  return {
+    lightsOn: typeof st.power === "boolean" ? st.power : null,
+    activeKind: typeof st.activeKind === "string" ? st.activeKind : "",
+    activeId: typeof st.activeId === "string" ? st.activeId : "",
+    inline: parseField(snap.inline),
+    lastSeenMs,
+    fw: String((d && d.fw) || ""),
+    localMinute,
+  };
+}
+
+export function houseMinute(h: HouseDoc, dev: DeviceView, nowMs: number): number | null {
+  if (dev.localMinute !== null) return dev.localMinute;
+  if (typeof h.utcOffsetMinutes !== "number") return null;
+  const utc = Math.floor(nowMs / 60000) % 1440;
+  return (((utc + h.utcOffsetMinutes) % 1440) + 1440) % 1440;
+}
+
+/** Inside quiet hours. Unknown house time counts as quiet: never surprise anyone. */
+export function inQuietHours(minute: number | null, quiet: { start: number; end: number }): boolean {
+  if (quiet.start === quiet.end) return false;
+  if (minute === null) return true;
+  return quiet.start < quiet.end
+    ? minute >= quiet.start && minute < quiet.end
+    : minute >= quiet.start || minute < quiet.end;
+}
+
+// ── Looks ───────────────────────────────────────────────────────────────────
+export interface Want { by: Override["by"]; key: string; pattern: Record<string, unknown> & { id: string } }
+
+/** Firmware that draws the Snow effect (app: Effects.newEffectsFw). */
+const NEW_EFFECTS_FW = [1, 8, 7];
+function fwAtLeast(fw: string, min: number[]): boolean {
+  const a = (fw.match(/\d+/g) || []).map(Number);
+  if (!a.length) return false;
+  for (let i = 0; i < 3; i++) {
+    const x = a[i] || 0, y = min[i] || 0;
+    if (x !== y) return x > y;
+  }
+  return true;
+}
+
+export function gamePattern(s: GameStatus): Want["pattern"] {
+  return {
+    id: `gameday-${s.sport}-${s.espnId}`,
+    name: "Game day",
+    description: s.name ? `${s.name} game` : "Game day",
+    category: "sports",
+    effect: 1,          // chase, as the team presets
+    speed: 0.7,
+    density: 5,
+    colors: s.colors,
+  };
+}
+
+export function warningPattern(): Want["pattern"] {
+  return {
+    id: "weather-warning",
+    name: "Weather warning",
+    description: "Slow red and amber pulse",
+    category: "other",
+    effect: 4,          // breathe
+    speed: 0.4,
+    density: 5,
+    colors: ["#ff0000", "#ff4000"],
+  };
+}
+
+export function snowPattern(fw: string): Want["pattern"] {
+  return {
+    id: "weather-snow",
+    name: "Snow",
+    description: "Falling snow",
+    category: "other",
+    effect: fwAtLeast(fw, NEW_EFFECTS_FW) ? 18 : 2,   // snow, else twinkle
+    speed: 0.6,
+    density: 5,
+    colors: ["#ffffff", "#8cc8ff"],
+  };
+}
+
+/** The look this house should show now, from both features' stored status. */
+export function wantFor(h: HouseDoc, dev: DeviceView): Want | null {
+  const w = h.weather || {};
+  const g = h.gameDay || {};
+  const warn = w.enabled ? w.status?.warning : null;
+  if (warn && (w.alerts?.[warn.kind] ?? true)) {
+    return { by: "warning", key: `warn:${warn.kind}`, pattern: warningPattern() };
+  }
+  if (g.enabled && g.status) return { by: "game", key: g.status.key, pattern: gamePattern(g.status) };
+  if (w.enabled && (w.snow ?? true) && w.status?.snow) {
+    return { by: "snow", key: "snow", pattern: snowPattern(dev.fw) };
+  }
+  return null;
+}
+
+const OWN_LOOK = /^(gameday-|weather-)/;
+/** After this, a look of ours that the controller does not show was changed by the customer. */
+export const CONFIRM_MS = 5 * 60 * 1000;
+/** Give up waiting for the restore to be collected (controller offline). */
+export const RESTORE_WAIT_MS = 30 * 60 * 1000;
+
+export function restoreBody(saved: SavedLook): Record<string, unknown> {
+  if (saved.activeId && !OWN_LOOK.test(saved.activeId)) {
+    if (saved.activeKind === "preset" || saved.activeKind === "pattern") return { id: saved.activeId };
+    if (saved.activeKind === "inline" && saved.inline && "effect" in saved.inline) {
+      return { ...saved.inline, id: saved.activeId };
+    }
+  }
+  // An app look the controller has not reported in full (firmware before the
+  // check-in carries the inline pattern), or no look known: warm white, the
+  // controller's own default.
+  return { id: "warm-white" };
+}
+
+function lookGone(o: Override, dev: DeviceView): boolean {
+  if (dev.lastSeenMs === null || dev.lastSeenMs < o.appliedAt + CONFIRM_MS) return false;
+  return !(dev.activeKind === "inline" && dev.activeId === o.lookId);
+}
+
+export interface PlanInput {
+  override: Override | null;
+  want: Want | null;
+  dev: DeviceView;
+  nowMs: number;
+  quiet: boolean;
+  allowTurnOn: boolean;
+  /** For phase "restoring": the restore command has been handed out. */
+  restoreSent?: boolean;
+}
+export interface Plan {
+  commands: HouseCommand[];
+  override: Override | null;
+  /** The first command is the restore whose collection gates the power off. */
+  trackRestore?: boolean;
+}
+
+/** Pure: what to send and what the override slot becomes. */
+export function planLook(p: PlanInput): Plan {
+  const { want, dev, nowMs } = p;
+  let o = p.override;
+
+  if (o && o.phase === "restoring") {
+    if (p.restoreSent) return { commands: [{ kind: "state", body: { power: false } }], override: null };
+    if (nowMs - (o.restoreAt || 0) > RESTORE_WAIT_MS) return { commands: [], override: null };
+    return { commands: [], override: o };
+  }
+
+  if (o && !o.dismissed && lookGone(o, dev)) o = { ...o, dismissed: true };
+
+  if (want) {
+    if (o && o.key === want.key) return { commands: [], override: o };
+    if (p.quiet) return { commands: [], override: o };
+    const on = dev.lightsOn === true;
+    if (!on && !p.allowTurnOn) return { commands: [], override: o };
+    const keep = o && !o.dismissed;
+    const saved: SavedLook = keep ? o!.saved : {
+      power: dev.lightsOn, activeKind: dev.activeKind, activeId: dev.activeId, inline: dev.inline,
+    };
+    return {
+      commands: [{ kind: "look", body: want.pattern }],
+      override: {
+        by: want.by, key: want.key, lookId: want.pattern.id, saved,
+        appliedAt: nowMs, turnedOn: keep ? o!.turnedOn : !on,
+      },
+    };
+  }
+
+  if (!o) return { commands: [], override: null };
+  if (o.dismissed) return { commands: [], override: null };
+  const restore: HouseCommand = { kind: "look", body: restoreBody(o.saved) };
+  // presets/apply always switches the lights on, so lights that should end up
+  // off get a power off once the restore has been collected.
+  const powerOff = dev.lightsOn === false || (o.turnedOn && o.saved.power === false);
+  if (powerOff) {
+    return { commands: [restore], override: { ...o, phase: "restoring", restoreAt: nowMs }, trackRestore: true };
+  }
+  return { commands: [restore], override: null };
+}
+
+// ── Applying a plan to one house (transaction) ──────────────────────────────
+const db = () => admin.firestore();
+export const HOUSES = "houseFeatures";
+
+export interface SettleArgs {
+  deviceId: string;
+  source: Source;
+  nowMs: number;
+  /** This feature's new status fields, merged before planning. */
+  patch: (h: HouseDoc) => HouseDoc;
+  /** Extra commands after the plan (the score flash). */
+  extra?: (h: HouseDoc, dev: DeviceView, plan: Plan, quiet: boolean) => { commands: HouseCommand[]; patch?: HouseDoc };
+}
+
+/** Drops undefined values (Firestore refuses them) inside plain objects and arrays. */
+export function defined<T>(v: T): T {
+  if (Array.isArray(v)) return v.map(defined) as unknown as T;
+  if (v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
+    const out: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v)) if (x !== undefined) out[k] = defined(x);
+    return out as T;
+  }
+  return v;
+}
+
+function merge(a: HouseDoc, b: HouseDoc): HouseDoc {
+  const out: HouseDoc = { ...a, ...b };
+  if (b.gameDay) out.gameDay = { ...(a.gameDay || {}), ...b.gameDay };
+  if (b.weather) out.weather = { ...(a.weather || {}), ...b.weather };
+  for (const k of Object.keys(out) as (keyof HouseDoc)[]) if (out[k] === undefined) delete out[k];
+  return out;
+}
+
+/** Writes the feature's status, plans the look and queues any commands, atomically. */
+export async function settleHouse(args: SettleArgs): Promise<number> {
+  const ref = db().collection(HOUSES).doc(args.deviceId);
+  const devRef = db().collection("supportDevices").doc(args.deviceId);
+  return db().runTransaction(async (tx) => {
+    const [hs, ds] = await Promise.all([tx.get(ref), tx.get(devRef)]);
+    if (!hs.exists) return 0;
+    const prev = hs.data() as HouseDoc;
+    let h = merge(prev, args.patch(prev));
+    const device = ds.exists ? ds.data() : undefined;
+    const dev = deviceView(device, args.nowMs);
+
+    if (!cloudControlEnabled(device)) {
+      // Inert: keep the status current but never send anything.
+      tx.set(ref, defined({ ...h, override: null, overrideActive: false }), { merge: false });
+      return 0;
+    }
+
+    let restoreSent = false;
+    const o = h.override || null;
+    if (o && o.phase === "restoring" && o.restoreCommandId) {
+      const c = await tx.get(devRef.collection("commands").doc(o.restoreCommandId));
+      restoreSent = !c.exists || c.data()!.status !== "queued";
+    }
+    const quiet = inQuietHours(houseMinute(h, dev, args.nowMs), h.quiet || DEFAULT_QUIET);
+    const want = wantFor(h, dev);
+    const plan = planLook({
+      override: o, want, dev, nowMs: args.nowMs, quiet,
+      allowTurnOn: want?.by === "game" && h.gameDay?.onlyWhenOn === false,
+      restoreSent,
+    });
+    const commands = [...plan.commands];
+    if (args.extra) {
+      const ex = args.extra(h, dev, plan, quiet);
+      commands.push(...ex.commands);
+      if (ex.patch) h = merge(h, ex.patch);
+    }
+    const ids = queueInTx(tx, args.deviceId, commands, args.source, args.nowMs);
+    let override = plan.override;
+    if (override && plan.trackRestore) override = { ...override, restoreCommandId: ids[0] };
+    const next = { ...h, override, overrideActive: !!override };
+    // Nothing changed (say, waiting for the lights to come on): no write.
+    if (!commands.length && JSON.stringify(next) === JSON.stringify({ ...prev, override: prev.override ?? null,
+      overrideActive: !!prev.override })) return 0;
+    tx.set(ref, defined(next), { merge: false });
+    return commands.length;
+  });
+}
+
+/** Houses a tick must look at: those with the feature on, plus any with a look to undo. */
+export async function housesFor(feature: "gameDay" | "weather"): Promise<Map<string, HouseDoc>> {
+  const col = db().collection(HOUSES);
+  const [on, active] = await Promise.all([
+    col.where(`${feature}.enabled`, "==", true).get(),
+    col.where("overrideActive", "==", true).get(),
+  ]);
+  const out = new Map<string, HouseDoc>();
+  for (const s of [...on.docs, ...active.docs]) out.set(s.id, s.data() as HouseDoc);
+  return out;
+}
+
+// ── Settings endpoint ───────────────────────────────────────────────────────
+// GET  ?deviceId=<12 hex>               -> publicView
+// POST {deviceId, gameDay?, weather?, quiet?, utcOffsetMinutes?} -> publicView
+// Header X-AG-Owner: the controller's pairing key (cloud control).
+export const houseFeatures = onRequest(
+  { region: "us-central1", memory: "256MiB", maxInstances: 5, timeoutSeconds: 20, cors: false },
+  async (req, res) => {
+    try {
+      if (req.method !== "GET" && req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
+      if ((req.rawBody?.length || 0) > 8 * 1024) { res.status(413).json({ error: "too large" }); return; }
+      const owner = await verifyOwner(req);
+      if (!owner) { res.status(403).json({ error: "cloud control is off for this controller" }); return; }
+      const ref = db().collection(HOUSES).doc(owner.deviceId);
+      if (req.method === "GET") {
+        const s = await ref.get();
+        res.status(200).json(publicView(s.exists ? (s.data() as HouseDoc) : {}));
+        return;
+      }
+      const body = (req.body && typeof req.body === "object" ? req.body : {}) as Record<string, unknown>;
+      let view: Record<string, unknown> = {};
+      await db().runTransaction(async (tx) => {
+        const s = await tx.get(ref);
+        const prev = (s.exists ? s.data() : {}) as HouseDoc;
+        const next = normalizeSettings(body, prev);
+        const merged = merge({ ...prev, deviceId: owner.deviceId }, next);
+        tx.set(ref, defined({ ...merged, override: merged.override ?? null, overrideActive: !!merged.override,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp() }), { merge: false });
+        view = publicView(merged);
+      });
+      // A changed team list takes effect at the next minute, not at the next
+      // scheduled scoreboard check.
+      if (body.gameDay) {
+        await db().collection("gameDayMeta").doc("state").set({ nextCheckAt: 0 }, { merge: true });
+      }
+      res.status(200).json(view);
+    } catch (e) {
+      if (e instanceof BadInput) {
+        const msg = e.message === "us-only" ? "Weather works for US addresses only." : `Check ${e.message}.`;
+        res.status(400).json({ error: msg });
+        return;
+      }
+      console.error("houseFeatures failed", String((e as Error)?.message).slice(0, 200));
+      res.status(500).json({ error: "server" });
+    }
+  });
