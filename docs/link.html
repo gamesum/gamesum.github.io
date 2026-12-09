@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Link AFTERGLO | Alexa and Google Home</title>
+  <link rel="stylesheet" href="/fonts/fonts.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; background: #0F0F11; color: #F2F2F4; font-family: 'Inter', sans-serif; }
+    main { max-width: 440px; margin: 0 auto; padding: 56px 24px 40px; }
+    .brand { font-family: 'Outfit', sans-serif; font-weight: 900; letter-spacing: 0.18em; color: #D4A43A; font-size: 0.95rem; }
+    h1 { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.7rem; line-height: 1.2; margin: 18px 0 10px; }
+    p { color: #9A9AA2; line-height: 1.55; font-size: 1rem; margin: 0 0 14px; }
+    ol { color: #9A9AA2; line-height: 1.6; padding-left: 20px; margin: 0 0 22px; }
+    label { display: block; font-weight: 600; margin: 8px 0 8px; }
+    input {
+      width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 2rem; letter-spacing: 0.3em;
+      text-transform: uppercase; text-align: center; padding: 14px 10px; border-radius: 10px;
+      border: 1px solid #3a3a40; background: #17171a; color: #F2F2F4;
+    }
+    input:focus { outline: 2px solid #D4A43A; outline-offset: 2px; }
+    button {
+      width: 100%; margin-top: 16px; padding: 16px; border: 0; border-radius: 10px; cursor: pointer;
+      background: #D4A43A; color: #0F0F11; font-family: 'Outfit', sans-serif; font-weight: 800;
+      font-size: 1.05rem; letter-spacing: 0.06em;
+    }
+    button:disabled { opacity: 0.6; cursor: default; }
+    .msg { min-height: 1.5em; margin-top: 14px; color: #F0C04A; }
+    .small { font-size: 0.85rem; margin-top: 26px; }
+    a { color: #F0C04A; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">AFTERGLO</div>
+    <h1>Link your lights</h1>
+    <p id="who">Connect your AFTERGLO lights to your voice assistant.</p>
+    <ol>
+      <li>Open the AFTERGLO app at home.</li>
+      <li>Go to Setup, then Connect, then Alexa and Google Home.</li>
+      <li>Tap Get link code and type the 6 letters and numbers here.</li>
+    </ol>
+    <form id="f" autocomplete="off">
+      <label for="code">Link code</label>
+      <input id="code" name="code" maxlength="7" inputmode="text" autocapitalize="characters"
+             spellcheck="false" aria-describedby="msg" required />
+      <button id="go" type="submit">LINK</button>
+      <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    </form>
+    <p class="small">The code works once, for 10 minutes. Linking shares only your lights' name, on or off, brightness, colour and look. It never shares your WiFi password or your location. <a href="/privacy.html">Privacy</a></p>
+  </main>
+  <script>
+    (function () {
+      var ENDPOINT = "https://us-central1-afterglo-website-fbb89.cloudfunctions.net/smartHomeAuthorize";
+      var q = new URLSearchParams(window.location.search);
+      var client = q.get("client_id") || "";
+      var who = document.getElementById("who");
+      if (client === "afterglo-alexa") who.textContent = "Connect your AFTERGLO lights to Alexa.";
+      if (client === "afterglo-google") who.textContent = "Connect your AFTERGLO lights to Google Home.";
+      var msg = document.getElementById("msg");
+      var btn = document.getElementById("go");
+      var input = document.getElementById("code");
+      if (!client || !q.get("redirect_uri")) {
+        msg.textContent = "Start from the Alexa or Google Home app: add AFTERGLO there, and it brings you back here.";
+        btn.disabled = true;
+        return;
+      }
+      input.focus();
+      document.getElementById("f").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var code = input.value.toUpperCase().replace(/[\s-]/g, "");
+        if (code.length !== 6) { msg.textContent = "The code has 6 letters and numbers."; return; }
+        btn.disabled = true;
+        msg.textContent = "Linking...";
+        fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            client_id: client,
+            redirect_uri: q.get("redirect_uri"),
+            state: q.get("state") || "",
+            response_type: q.get("response_type") || "",
+            code: code
+          })
+        }).then(function (r) {
+          return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+        }).then(function (res) {
+          if (res.ok && res.j && typeof res.j.redirect === "string" &&
+              /^https:\/\/([a-z-]+\.amazon\.com|alexa\.amazon\.co\.jp|oauth-redirect(-sandbox)?\.googleusercontent\.com)\//.test(res.j.redirect)) {
+            msg.textContent = "Linked. Taking you back...";
+            window.location.replace(res.j.redirect);
+          } else {
+            msg.textContent = (res.j && res.j.error) || "That did not work. Try again.";
+            btn.disabled = false;
+          }
+        }).catch(function () {
+          msg.textContent = "Could not reach AFTERGLO. Check your connection and try again.";
+          btn.disabled = false;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
