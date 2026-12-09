@@ -33,21 +33,25 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.communityApplied = exports.communityReport = exports.communityReview = exports.communityDelete = exports.communitySubmit = exports.communityRename = exports.communityRegister = exports.communityGet = exports.communityList = void 0;
+exports._test = exports.communityApplied = exports.communityReport = exports.communityReview = exports.communityDelete = exports.communitySubmit = exports.communityRename = exports.communityRegister = exports.communityGet = exports.communityList = void 0;
+exports.runEndpoint = runEndpoint;
 /**
  * Community library — public HTTP API (contract: BRIEF_COMMUNITY_CONTRACT.md).
  *
- *   GET  communityList     browse (live only), sort top|new|trending
+ *   GET  communityList     browse (live only), sort top|new|trending; mine=1: the caller's own (live + hidden)
  *   GET  communityGet      one item + newest 50 live reviews
  *   POST communityRegister {name} -> {installId, token}
  *   POST communityRename   {name}
- *   POST communitySubmit   {title, description, category, kind, look?, steps?}
+ *   POST communitySubmit   {title, description, category, kind, look?, steps?, clientId?}
+ *                          -> {id, status, duplicate?}. A retry with the same clientId, or the
+ *                          same post again within a day, returns the first one (no duplicate).
  *   POST communityReview   {id, stars, text}
  *   POST communityReport   {id, reviewId?, reason}   (header optional: the website reports by IP)
  *   POST communityApplied  {id}
  *   POST communityDelete   {id}
  *
- * Callers identify with "X-AG-Install: <installId>.<token>". Errors are
+ * Callers identify with "X-AG-Install: <installId>.<token>". Submit and review
+ * also need "X-AG-Controller" (store.ts, requireController). Errors are
  * HTTP 4xx {error: "<plain message>"}.
  */
 const https_1 = require("firebase-functions/v2/https");
@@ -76,45 +80,46 @@ const opts = {
 const MAX_BODY = 64 * 1024;
 const ID = /^[A-Za-z0-9]{10,40}$/;
 /** Method check, body size, and the error -> {error} mapping. */
-function endpoint(method, fn) {
-    return (0, https_1.onRequest)(opts, async (req, res) => {
-        if (req.method === "OPTIONS") {
-            res.status(204).send("");
-            return;
-        }
-        if (req.method !== method) {
-            res.status(405).json({ error: "Method not allowed." });
-            return;
-        }
-        if (method === "POST") {
-            let size = 0;
-            try {
-                size = JSON.stringify(req.body || {}).length;
-            }
-            catch (_) {
-                size = MAX_BODY + 1;
-            }
-            if (size > MAX_BODY) {
-                res.status(413).json({ error: "That's too large to post." });
-                return;
-            }
-            if (req.body == null || typeof req.body !== "object" || Array.isArray(req.body)) {
-                res.status(400).json({ error: "Bad request." });
-                return;
-            }
-        }
+async function runEndpoint(method, fn, req, res) {
+    if (req.method === "OPTIONS") {
+        res.status(204).send("");
+        return;
+    }
+    if (req.method !== method) {
+        res.status(405).json({ error: "Method not allowed." });
+        return;
+    }
+    if (method === "POST") {
+        let size = 0;
         try {
-            await fn(req, res);
+            size = JSON.stringify(req.body || {}).length;
         }
-        catch (e) {
-            if (e instanceof validate_1.InputError || e instanceof limits_1.LimitError || e instanceof store_1.HttpError) {
-                res.status(e.status).json({ error: e.message });
-                return;
-            }
-            console.error("community error", String(e && e.stack || e).slice(0, 800));
-            res.status(500).json({ error: "Something went wrong. Please try again." });
+        catch (_) {
+            size = MAX_BODY + 1;
         }
-    });
+        if (size > MAX_BODY) {
+            res.status(413).json({ error: "That's too large to post." });
+            return;
+        }
+        if (req.body == null || typeof req.body !== "object" || Array.isArray(req.body)) {
+            res.status(400).json({ error: "Bad request." });
+            return;
+        }
+    }
+    try {
+        await fn(req, res);
+    }
+    catch (e) {
+        if (e instanceof validate_1.InputError || e instanceof limits_1.LimitError || e instanceof store_1.HttpError) {
+            res.status(e.status).json({ error: e.message });
+            return;
+        }
+        console.error("community error", String(e && e.stack || e).slice(0, 800));
+        res.status(500).json({ error: "Something went wrong. Please try again." });
+    }
+}
+function endpoint(method, fn) {
+    return (0, https_1.onRequest)(opts, (req, res) => runEndpoint(method, fn, req, res));
 }
 function idOf(raw) {
     const id = String(raw || "");
@@ -123,8 +128,14 @@ function idOf(raw) {
     return id;
 }
 // ── Browse ──────────────────────────────────────────────────────────────────
-exports.communityList = endpoint("GET", async (req, res) => {
+/** Every post by one install (any status), fresh from Firestore. */
+async function ownItems(installId) {
+    const snap = await (0, store_1.db)().collection(store_1.ITEMS).where("authorId", "==", installId).limit(300).get();
+    return snap.docs.map((s) => ({ id: s.id, d: s.data() }));
+}
+const listHandler = async (req, res) => {
     const sort = (0, listing_1.parseSort)(req.query.sort);
+    const mineOnly = req.query.mine === "1" || req.query.mine === "true";
     const catRaw = String(req.query.category || "").toLowerCase();
     const category = validate_1.CATEGORIES.includes(catRaw) ? catRaw : "";
     const kindRaw = String(req.query.kind || "").toLowerCase();
@@ -134,17 +145,26 @@ exports.communityList = endpoint("GET", async (req, res) => {
     if (!Number.isInteger(limit) || limit < 1)
         limit = 30;
     limit = Math.min(50, limit);
-    const sig = (0, listing_1.querySignature)({ sort, category, kind, q });
+    const sig = (0, listing_1.querySignature)({ sort, category, kind, q, mine: mineOnly });
     const offset = (0, listing_1.decodeCursor)(req.query.cursor, sig);
     const viewer = await (0, store_1.optionalInstall)(req);
-    const rows = await (0, store_1.liveItems)();
+    let rows;
+    if (mineOnly) {
+        rows = viewer ? (await ownItems(viewer.id)).filter((r) => r.d.status === "live" || r.d.status === "hidden") : [];
+    }
+    else {
+        rows = await (0, store_1.liveItems)();
+        if (viewer)
+            rows = (0, listing_1.mergeOwn)(rows, await ownItems(viewer.id));
+    }
     const { page, nextOffset } = (0, listing_1.filterAndSort)(rows, { sort, category, kind, q, limit, offset });
     res.set("Cache-Control", viewer ? "private, no-store" : "public, max-age=30, s-maxage=30");
     res.json({
         items: page.map((r) => (0, store_1.publicItem)(r.id, r.d, viewer?.id)),
         next: nextOffset == null ? null : (0, listing_1.encodeCursor)(nextOffset, sig),
     });
-});
+};
+exports.communityList = endpoint("GET", listHandler);
 exports.communityGet = endpoint("GET", async (req, res) => {
     const id = idOf(req.query.id);
     const viewer = await (0, store_1.optionalInstall)(req);
@@ -168,7 +188,7 @@ exports.communityGet = endpoint("GET", async (req, res) => {
     res.json(out);
 });
 // ── Identity ────────────────────────────────────────────────────────────────
-exports.communityRegister = endpoint("POST", async (req, res) => {
+const registerHandler = async (req, res) => {
     const name = (0, validate_1.validateName)(req.body.name);
     await (0, limits_1.takeQuota)("register", (0, store_1.ipKey)((0, store_1.clientIp)(req)));
     const installId = crypto.randomBytes(16).toString("hex");
@@ -181,7 +201,8 @@ exports.communityRegister = endpoint("POST", async (req, res) => {
         ipKey: (0, store_1.ipKey)((0, store_1.clientIp)(req)),
     });
     res.json({ installId, token, name });
-});
+};
+exports.communityRegister = endpoint("POST", registerHandler);
 exports.communityRename = endpoint("POST", async (req, res) => {
     const me = await (0, store_1.requireInstall)(req);
     (0, store_1.assertNotBanned)(me);
@@ -205,44 +226,81 @@ exports.communityRename = endpoint("POST", async (req, res) => {
     res.json({ ok: true, name });
 });
 // ── Posting ─────────────────────────────────────────────────────────────────
-exports.communitySubmit = endpoint("POST", async (req, res) => {
+const submitHandler = async (req, res) => {
     const me = await (0, store_1.requireInstall)(req);
     (0, store_1.assertNotBanned)(me);
+    const controller = await (0, store_1.requireController)(req, me);
     const b = req.body;
     const title = (0, validate_1.validateTitle)(b.title);
     const description = (0, validate_1.validateDescription)(b.description);
     const category = (0, validate_1.validateCategory)(b.category);
     const kind = (0, validate_1.validateKind)(b.kind);
-    const ref = (0, store_1.db)().collection(store_1.ITEMS).doc();
-    const meta = { id: `community-${ref.id}`, name: title, description, category };
+    const clientId = (0, store_1.parseClientId)(b.clientId);
+    const itemId = clientId ? (0, store_1.itemIdForClient)(me.id, clientId) : (0, store_1.db)().collection(store_1.ITEMS).doc().id;
+    const meta = { id: `community-${itemId}`, name: title, description, category };
     let look = null;
     let steps = null;
     if (kind === "sequence") {
-        steps = (0, validate_1.validateSteps)(b.steps, ref.id, title, category);
+        steps = (0, validate_1.validateSteps)(b.steps, itemId, title, category);
         look = b.look ? (0, validate_1.validateLook)(b.look, meta) : { ...steps[0].look, ...meta };
     }
     else {
         look = (0, validate_1.validateLook)(b.look, meta);
     }
-    await (0, limits_1.takeQuota)("submit", me.id);
     const now = Date.now();
-    const doc = {
-        title, description, category, kind, look,
-        authorId: me.id, authorName: me.name,
-        createdAt: now, updatedAt: now,
-        status: "live",
-        ratingSum: 0, ratingCount: 0, reviewCount: 0, applyCount: 0, reportCount: 0,
-        aiRank: 0,
-        words: (0, filter_1.searchWords)(title, description, me.name, category),
-    };
-    if (steps)
-        doc.steps = steps;
-    Object.assign(doc, (0, store_1.derived)(doc, now));
-    await ref.set(doc);
-    (0, store_1.invalidateCache)();
-    res.json({ id: ref.id, status: "live" });
-});
-exports.communityDelete = endpoint("POST", async (req, res) => {
+    const itemRef = (0, store_1.db)().collection(store_1.ITEMS).doc(itemId);
+    const dupRef = (0, store_1.db)().collection(store_1.DEDUPE).doc((0, store_1.dedupeKey)(me.id, { title, kind, look, steps }));
+    // One transaction: a retry of the same upload (same clientId) or the same
+    // post again within a day returns the first one, and uses no quota.
+    const out = await (0, store_1.db)().runTransaction(async (tx) => {
+        const [itemSnap, dupSnap] = await Promise.all([tx.get(itemRef), tx.get(dupRef)]);
+        if (itemSnap.exists) {
+            if (itemSnap.get("authorId") !== me.id)
+                throw new store_1.HttpError(409, "Please try again.");
+            return { id: itemId, status: String(itemSnap.get("status") || "live"), duplicate: true };
+        }
+        const dup = dupSnap.exists ? dupSnap.data() || {} : null;
+        if (dup && typeof dup.itemId === "string" && now - (Number(dup.at) || 0) < store_1.DEDUPE_MS) {
+            const prev = await tx.get((0, store_1.db)().collection(store_1.ITEMS).doc(dup.itemId));
+            const st = prev.exists ? String(prev.get("status") || "") : "";
+            if (prev.exists && prev.get("authorId") === me.id && st !== "removed") {
+                return { id: prev.id, status: st || "live", duplicate: true };
+            }
+        }
+        const qInstall = await (0, limits_1.readQuota)(tx, "submit", me.id, now);
+        const qController = controller ? await (0, limits_1.readQuota)(tx, "submitController", controller, now) : null;
+        (0, limits_1.writeQuota)(tx, qInstall, now);
+        if (qController)
+            (0, limits_1.writeQuota)(tx, qController, now);
+        const doc = {
+            title, description, category, kind, look,
+            authorId: me.id, authorName: me.name,
+            createdAt: now, updatedAt: now,
+            status: "live",
+            ratingSum: 0, ratingCount: 0, reviewCount: 0, applyCount: 0, reportCount: 0,
+            aiRank: 0,
+            words: (0, filter_1.searchWords)(title, description, me.name, category),
+        };
+        if (steps)
+            doc.steps = steps;
+        if (controller)
+            doc.controllerId = controller;
+        if (clientId)
+            doc.clientId = clientId;
+        Object.assign(doc, (0, store_1.derived)(doc, now));
+        tx.set(itemRef, doc);
+        tx.set(dupRef, { itemId, installId: me.id, at: now, expiresAt: firestore_1.Timestamp.fromMillis(now + store_1.DEDUPE_MS) });
+        return { id: itemId, status: "live", duplicate: false };
+    });
+    if (!out.duplicate)
+        (0, store_1.invalidateCache)();
+    const body = { id: out.id, status: out.status };
+    if (out.duplicate)
+        body.duplicate = true;
+    res.json(body);
+};
+exports.communitySubmit = endpoint("POST", submitHandler);
+const deleteHandler = async (req, res) => {
     const me = await (0, store_1.requireInstall)(req);
     const id = idOf(req.body.id);
     const ref = (0, store_1.db)().collection(store_1.ITEMS).doc(id);
@@ -253,10 +311,11 @@ exports.communityDelete = endpoint("POST", async (req, res) => {
         await ref.update({ status: "removed", removedBy: "author", removedAt: Date.now() });
     }
     (0, store_1.invalidateCache)();
-    res.json({ ok: true });
-});
+    res.json({ ok: true, status: "removed" });
+};
+exports.communityDelete = endpoint("POST", deleteHandler);
 // ── Reviews ─────────────────────────────────────────────────────────────────
-exports.communityReview = endpoint("POST", async (req, res) => {
+const reviewHandler = async (req, res) => {
     const me = await (0, store_1.requireInstall)(req);
     (0, store_1.assertNotBanned)(me);
     const id = idOf(req.body.id);
@@ -269,6 +328,7 @@ exports.communityReview = endpoint("POST", async (req, res) => {
     const f = (0, filter_1.checkText)(text);
     if (!f.ok)
         throw new validate_1.InputError(f.message);
+    await (0, store_1.requireController)(req, me);
     await (0, limits_1.takeQuota)("review", me.id);
     const itemRef = (0, store_1.db)().collection(store_1.ITEMS).doc(id);
     const rid = (0, store_1.reviewIdFor)(id, me.id);
@@ -307,7 +367,8 @@ exports.communityReview = endpoint("POST", async (req, res) => {
     });
     (0, store_1.invalidateCache)();
     res.json({ ok: true });
-});
+};
+exports.communityReview = endpoint("POST", reviewHandler);
 // ── Reports ─────────────────────────────────────────────────────────────────
 const REASONS = new Set(["hate", "harassment", "sexual", "violence", "spam", "personal", "impersonation", "copyright", "illegal", "other"]);
 exports.communityReport = endpoint("POST", async (req, res) => {
@@ -381,4 +442,9 @@ exports.communityApplied = endpoint("POST", async (req, res) => {
     });
     res.json({ ok: true });
 });
+/** Tests only (not deployed: community/index.ts exports the functions by name). */
+exports._test = {
+    runEndpoint,
+    handlers: { list: listHandler, submit: submitHandler, delete: deleteHandler, review: reviewHandler, register: registerHandler },
+};
 //# sourceMappingURL=api.js.map

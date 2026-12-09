@@ -9,6 +9,8 @@ exports.adminCommunityStats = exports.adminCommunityUnban = exports.adminCommuni
  *   adminCommunityList      {type: items|reviews|reports|installs, status?, installId?, itemId?, limit?}
  *   adminCommunitySetStatus {type: item|review, id, status: live|hidden|removed, note?}
  *   adminCommunityBan       {installId, reason, days? (0 = permanent), hideContent?}
+ *                           (also bans the controllers that install posted from, so a
+ *                           reinstall does not get around it)
  *   adminCommunityUnban     {installId}
  *   adminCommunityStats     {}
  */
@@ -185,6 +187,15 @@ exports.adminCommunityBan = (0, https_1.onCall)(callOpts, async (request) => {
         throw new https_1.HttpsError("not-found", "Unknown install.");
     const bannedUntil = days > 0 ? Date.now() + days * 86400000 : null;
     await ref.update({ banned: true, bannedReason: reason, bannedUntil, bannedAt: Date.now() });
+    const controllers = (Array.isArray(snap.get("controllers")) ? snap.get("controllers") : [])
+        .filter((c) => typeof c === "string" && /^[0-9a-f]{12}$/.test(c));
+    if (controllers.length) {
+        const b = (0, store_1.db)().batch();
+        for (const c of controllers) {
+            b.set((0, store_1.db)().collection(store_1.CONTROLLER_BANS).doc(c), { installId, reason, until: bannedUntil, at: Date.now() });
+        }
+        await b.commit();
+    }
     let hidden = 0;
     if (data.hideContent === true) {
         const [items, reviews] = await Promise.all([
@@ -205,8 +216,8 @@ exports.adminCommunityBan = (0, https_1.onCall)(callOpts, async (request) => {
             await (0, store_1.recomputeItem)(itemId);
         (0, store_1.invalidateCache)();
     }
-    await audit(request, "community_ban", `install:${installId}`, { reason, days, hidden });
-    return { ok: true, bannedUntil, hidden };
+    await audit(request, "community_ban", `install:${installId}`, { reason, days, hidden, controllers });
+    return { ok: true, bannedUntil, hidden, controllers };
 });
 exports.adminCommunityUnban = (0, https_1.onCall)(callOpts, async (request) => {
     await requireAdmin(request);
@@ -215,6 +226,12 @@ exports.adminCommunityUnban = (0, https_1.onCall)(callOpts, async (request) => {
     if (!(await ref.get()).exists)
         throw new https_1.HttpsError("not-found", "Unknown install.");
     await ref.update({ banned: false, bannedUntil: null, unbannedAt: Date.now() });
+    const bans = await (0, store_1.db)().collection(store_1.CONTROLLER_BANS).where("installId", "==", installId).get();
+    if (!bans.empty) {
+        const b = (0, store_1.db)().batch();
+        bans.forEach((s) => b.delete(s.ref));
+        await b.commit();
+    }
     await audit(request, "community_unban", `install:${installId}`, null);
     return { ok: true };
 });

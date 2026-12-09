@@ -257,6 +257,8 @@ service cloud.firestore {
     match /communityInstalls/{id} { allow read, write: if false; }
     match /communityApplies/{id}  { allow read, write: if false; }
     match /communityLimits/{id}   { allow read, write: if false; }
+    match /communityDedupe/{id}   { allow read, write: if false; }
+    match /communityControllerBans/{id} { allow read, write: if false; }
     // ── END community library ───────────────────────────────────────────
     // ── Cloud control + Alexa / Google Home (functions/src/cloudCommands.ts,
     // functions/src/smartHome). BEGIN feat/cloud-control block.

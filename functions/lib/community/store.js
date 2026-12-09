@@ -33,7 +33,8 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MAX_LIVE = exports.sha256 = exports.HttpError = exports.REPORT_HIDE_AT = exports.APPLIES = exports.REPORTS = exports.INSTALLS = exports.REVIEWS = exports.ITEMS = exports.db = void 0;
+exports.MAX_LIVE = exports.DEDUPE_MS = exports.MSG_NEED_CONTROLLER = exports.MSG_UPDATE_APP = exports.REQUIRE_CONTROLLER = exports.sha256 = exports.HttpError = exports.REPORT_HIDE_AT = exports.CONTROLLER_BANS = exports.DEDUPE = exports.APPLIES = exports.REPORTS = exports.INSTALLS = exports.REVIEWS = exports.ITEMS = exports.db = void 0;
+exports._setDbForTests = _setDbForTests;
 exports.reviewIdFor = reviewIdFor;
 exports.ipKey = ipKey;
 exports.clientIp = clientIp;
@@ -42,6 +43,13 @@ exports.optionalInstall = optionalInstall;
 exports.requireInstall = requireInstall;
 exports.isBanned = isBanned;
 exports.assertNotBanned = assertNotBanned;
+exports.parseControllerHeader = parseControllerHeader;
+exports.knownControllers = knownControllers;
+exports.assertControllersNotBanned = assertControllersNotBanned;
+exports.requireController = requireController;
+exports.parseClientId = parseClientId;
+exports.itemIdForClient = itemIdForClient;
+exports.dedupeKey = dedupeKey;
 exports.derived = derived;
 exports.publicItem = publicItem;
 exports.publicReview = publicReview;
@@ -58,17 +66,24 @@ exports.invalidateCache = invalidateCache;
  *   communityReports/{hash}        one per reporter per target
  *   communityApplies/{...}         "used it" dedupe, one per install per item per day
  *   communityLimits/{...}          daily counters (limits.ts)
+ *   communityDedupe/{hash}         author + content -> item, so a repeated upload returns the first
+ *   communityControllerBans/{id}   a ban carried to the controllers a banned install posted from
  */
 const admin = __importStar(require("firebase-admin"));
 const crypto = __importStar(require("crypto"));
 const score_1 = require("./score");
-const db = () => admin.firestore();
+let dbOverride = null;
+const db = () => dbOverride || admin.firestore();
 exports.db = db;
+/** Tests only: run against an in-memory Firestore. */
+function _setDbForTests(f) { dbOverride = f; }
 exports.ITEMS = "communityItems";
 exports.REVIEWS = "communityReviews";
 exports.INSTALLS = "communityInstalls";
 exports.REPORTS = "communityReports";
 exports.APPLIES = "communityApplies";
+exports.DEDUPE = "communityDedupe";
+exports.CONTROLLER_BANS = "communityControllerBans";
 exports.REPORT_HIDE_AT = 3;
 class HttpError extends Error {
     constructor(status, message) {
@@ -117,6 +132,7 @@ async function optionalInstall(req) {
     return {
         id: h.installId, name: String(d.name || ""), banned: d.banned === true,
         bannedReason: d.bannedReason || "", bannedUntil: typeof d.bannedUntil === "number" ? d.bannedUntil : null,
+        controllers: Array.isArray(d.controllers) ? d.controllers.filter((c) => typeof c === "string") : [],
     };
 }
 async function requireInstall(req) {
@@ -138,6 +154,124 @@ function assertNotBanned(me) {
         : "";
     throw new HttpError(403, `Your community access is paused${until}. See the community guidelines to appeal.`);
 }
+// ── Controller gate ─────────────────────────────────────────────────────────
+// Posting and reviewing need a real AFTERGLO controller. The app sends
+// "X-AG-Controller: <mac12hex>[,<mac12hex>...]" (the MACs of the controllers
+// it has talked to, or "none"). A MAC counts when that controller has
+// reported to us: its run hours (controllerHours/{MAC}, fw 1.1.0+, sent by
+// the app) or a remote-support check-in (supportDevices/{mac}, fw 1.4.0+).
+// This is a soft proof (a MAC is not a secret) but it ties every post to a
+// controller we sold, lets limits and bans follow the controller instead of
+// an app install, and keeps out people with no AFTERGLO lights at all.
+exports.REQUIRE_CONTROLLER = true;
+const CONTROLLER_ID = /^[0-9a-f]{12}$/;
+const MAX_CONTROLLERS = 8;
+exports.MSG_UPDATE_APP = "Please update the AFTERGLO app to share and review looks.";
+exports.MSG_NEED_CONTROLLER = "Sharing and reviews need your AFTERGLO lights. Open the app at home with your lights on, then try again.";
+/** Null when the header is absent (an older app); else the valid ids in it. */
+function parseControllerHeader(value) {
+    if (value == null)
+        return null;
+    const out = [];
+    for (const part of String(value).split(",").slice(0, MAX_CONTROLLERS)) {
+        const id = part.trim().replace(/[:-]/g, "").toLowerCase();
+        if (CONTROLLER_ID.test(id) && !out.includes(id))
+            out.push(id);
+    }
+    return out;
+}
+/** The ids that belong to controllers that have reported to us. */
+async function knownControllers(ids) {
+    if (!ids.length)
+        return [];
+    const checks = await Promise.all(ids.map(async (id) => {
+        const sd = await (0, exports.db)().collection("supportDevices").doc(id).get();
+        if (sd.exists)
+            return sd.get("blocked") === true ? null : id;
+        const ch = await (0, exports.db)().collection("controllerHours").doc(id.toUpperCase()).get();
+        return ch.exists ? id : null;
+    }));
+    return checks.filter((x) => !!x);
+}
+/** Throws when any of these controllers carries an active ban. */
+async function assertControllersNotBanned(ids, now = Date.now()) {
+    if (!ids.length)
+        return;
+    const snaps = await Promise.all(ids.map((id) => (0, exports.db)().collection(exports.CONTROLLER_BANS).doc(id).get()));
+    for (const s of snaps) {
+        if (!s.exists)
+            continue;
+        const until = s.get("until");
+        if (typeof until === "number" && until <= now)
+            continue;
+        assertNotBanned({ id: "", name: "", banned: true, bannedUntil: typeof until === "number" ? until : null });
+    }
+}
+/**
+ * The controller a post or review is made from, or throws a plain 403.
+ * Remembers it on the install so moderators (and bans) can see it.
+ */
+async function requireController(req, me) {
+    const ids = parseControllerHeader(req.headers?.["x-ag-controller"]);
+    if (ids == null) {
+        if (exports.REQUIRE_CONTROLLER)
+            throw new HttpError(403, exports.MSG_UPDATE_APP);
+        return "";
+    }
+    const known = await knownControllers(ids);
+    if (!known.length) {
+        if (exports.REQUIRE_CONTROLLER)
+            throw new HttpError(403, exports.MSG_NEED_CONTROLLER);
+        return "";
+    }
+    await assertControllersNotBanned(known);
+    const have = me.controllers || [];
+    const add = known.filter((k) => !have.includes(k));
+    if (add.length) {
+        const next = [...have, ...add].slice(-16);
+        await (0, exports.db)().collection(exports.INSTALLS).doc(me.id).update({ controllers: next });
+        me.controllers = next;
+    }
+    return known[0];
+}
+// ── Duplicate uploads ───────────────────────────────────────────────────────
+/** Optional client upload id: 16-64 of [A-Za-z0-9_-]. Null when absent or bad. */
+function parseClientId(raw) {
+    const v = typeof raw === "string" ? raw.trim() : "";
+    return /^[A-Za-z0-9_-]{16,64}$/.test(v) ? v : null;
+}
+/** The item id for a client upload id: the same retry always lands on the same doc. */
+function itemIdForClient(installId, clientId) {
+    return (0, exports.sha256)(`item|${installId}|${clientId}`).slice(0, 28);
+}
+function stripMeta(look) {
+    if (!look || typeof look !== "object")
+        return null;
+    const { id: _i, name: _n, description: _d, category: _c, ...rest } = look;
+    return rest;
+}
+function stable(v) {
+    if (Array.isArray(v))
+        return `[${v.map(stable).join(",")}]`;
+    if (v && typeof v === "object") {
+        return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(",")}}`;
+    }
+    return JSON.stringify(v);
+}
+/**
+ * Key for "the same author posted the same thing": title (case-insensitive),
+ * kind and the light settings. Validated looks only, so it is canonical.
+ */
+function dedupeKey(installId, p) {
+    const body = {
+        t: p.title.trim().toLowerCase(), k: p.kind,
+        l: p.kind === "sequence" ? null : stripMeta(p.look),
+        s: p.steps ? p.steps.map((s) => ({ l: stripMeta(s.look), sec: s.seconds })) : null,
+    };
+    return (0, exports.sha256)(`dup|${installId}|${stable(body)}`).slice(0, 32);
+}
+/** How long a repeated identical upload returns the first one. */
+exports.DEDUPE_MS = 24 * 3600 * 1000;
 // ── Items ───────────────────────────────────────────────────────────────────
 /** Fields derived from counts — written whenever counts change. */
 function derived(d, now = Date.now()) {

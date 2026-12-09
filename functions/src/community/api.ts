@@ -1,17 +1,20 @@
 /**
  * Community library — public HTTP API (contract: BRIEF_COMMUNITY_CONTRACT.md).
  *
- *   GET  communityList     browse (live only), sort top|new|trending
+ *   GET  communityList     browse (live only), sort top|new|trending; mine=1: the caller's own (live + hidden)
  *   GET  communityGet      one item + newest 50 live reviews
  *   POST communityRegister {name} -> {installId, token}
  *   POST communityRename   {name}
- *   POST communitySubmit   {title, description, category, kind, look?, steps?}
+ *   POST communitySubmit   {title, description, category, kind, look?, steps?, clientId?}
+ *                          -> {id, status, duplicate?}. A retry with the same clientId, or the
+ *                          same post again within a day, returns the first one (no duplicate).
  *   POST communityReview   {id, stars, text}
  *   POST communityReport   {id, reviewId?, reason}   (header optional: the website reports by IP)
  *   POST communityApplied  {id}
  *   POST communityDelete   {id}
  *
- * Callers identify with "X-AG-Install: <installId>.<token>". Errors are
+ * Callers identify with "X-AG-Install: <installId>.<token>". Submit and review
+ * also need "X-AG-Controller" (store.ts, requireController). Errors are
  * HTTP 4xx {error: "<plain message>"}.
  */
 import { onRequest } from "firebase-functions/v2/https";
@@ -19,12 +22,13 @@ import { Timestamp } from "firebase-admin/firestore";
 import * as crypto from "crypto";
 
 import { checkText, cleanMultiline, cleanText, searchWords } from "./filter";
-import { LimitError, takeQuota, dayKey } from "./limits";
-import { decodeCursor, encodeCursor, filterAndSort, parseSort, querySignature } from "./listing";
+import { LimitError, takeQuota, dayKey, readQuota, writeQuota } from "./limits";
+import { decodeCursor, encodeCursor, filterAndSort, mergeOwn, parseSort, querySignature, Row } from "./listing";
 import {
-  APPLIES, HttpError, INSTALLS, ITEMS, REPORTS, REPORT_HIDE_AT, REVIEWS,
-  assertNotBanned, clientIp, db, derived, invalidateCache, ipKey, liveItems, optionalInstall,
-  publicItem, publicReview, recomputeItem, requireInstall, reviewIdFor, sha256,
+  APPLIES, DEDUPE, DEDUPE_MS, HttpError, INSTALLS, ITEMS, REPORTS, REPORT_HIDE_AT, REVIEWS,
+  assertNotBanned, clientIp, db, dedupeKey, derived, invalidateCache, ipKey, itemIdForClient, liveItems,
+  optionalInstall, parseClientId, publicItem, publicReview, recomputeItem, requireController,
+  requireInstall, reviewIdFor, sha256,
 } from "./store";
 import {
   CATEGORIES, InputError, REVIEW_MAX, validateCategory, validateDescription, validateKind,
@@ -54,29 +58,31 @@ const ID = /^[A-Za-z0-9]{10,40}$/;
 type Handler = (req: any, res: any) => Promise<void>;
 
 /** Method check, body size, and the error -> {error} mapping. */
+export async function runEndpoint(method: "GET" | "POST", fn: Handler, req: any, res: any): Promise<void> {
+  if (req.method === "OPTIONS") { res.status(204).send(""); return; }
+  if (req.method !== method) { res.status(405).json({ error: "Method not allowed." }); return; }
+  if (method === "POST") {
+    let size = 0;
+    try { size = JSON.stringify(req.body || {}).length; } catch (_) { size = MAX_BODY + 1; }
+    if (size > MAX_BODY) { res.status(413).json({ error: "That's too large to post." }); return; }
+    if (req.body == null || typeof req.body !== "object" || Array.isArray(req.body)) {
+      res.status(400).json({ error: "Bad request." }); return;
+    }
+  }
+  try {
+    await fn(req, res);
+  } catch (e: any) {
+    if (e instanceof InputError || e instanceof LimitError || e instanceof HttpError) {
+      res.status(e.status).json({ error: e.message });
+      return;
+    }
+    console.error("community error", String(e && e.stack || e).slice(0, 800));
+    res.status(500).json({ error: "Something went wrong. Please try again." });
+  }
+}
+
 function endpoint(method: "GET" | "POST", fn: Handler) {
-  return onRequest(opts, async (req, res) => {
-    if (req.method === "OPTIONS") { res.status(204).send(""); return; }
-    if (req.method !== method) { res.status(405).json({ error: "Method not allowed." }); return; }
-    if (method === "POST") {
-      let size = 0;
-      try { size = JSON.stringify(req.body || {}).length; } catch (_) { size = MAX_BODY + 1; }
-      if (size > MAX_BODY) { res.status(413).json({ error: "That's too large to post." }); return; }
-      if (req.body == null || typeof req.body !== "object" || Array.isArray(req.body)) {
-        res.status(400).json({ error: "Bad request." }); return;
-      }
-    }
-    try {
-      await fn(req, res);
-    } catch (e: any) {
-      if (e instanceof InputError || e instanceof LimitError || e instanceof HttpError) {
-        res.status(e.status).json({ error: e.message });
-        return;
-      }
-      console.error("community error", String(e && e.stack || e).slice(0, 800));
-      res.status(500).json({ error: "Something went wrong. Please try again." });
-    }
-  });
+  return onRequest(opts, (req, res) => runEndpoint(method, fn, req, res));
 }
 
 function idOf(raw: unknown): string {
@@ -87,8 +93,15 @@ function idOf(raw: unknown): string {
 
 // ── Browse ──────────────────────────────────────────────────────────────────
 
-export const communityList = endpoint("GET", async (req, res) => {
+/** Every post by one install (any status), fresh from Firestore. */
+async function ownItems(installId: string): Promise<Row[]> {
+  const snap = await db().collection(ITEMS).where("authorId", "==", installId).limit(300).get();
+  return snap.docs.map((s) => ({ id: s.id, d: s.data() }));
+}
+
+const listHandler: Handler = async (req, res) => {
   const sort = parseSort(req.query.sort);
+  const mineOnly = req.query.mine === "1" || req.query.mine === "true";
   const catRaw = String(req.query.category || "").toLowerCase();
   const category = (CATEGORIES as readonly string[]).includes(catRaw) ? catRaw : "";
   const kindRaw = String(req.query.kind || "").toLowerCase();
@@ -97,18 +110,25 @@ export const communityList = endpoint("GET", async (req, res) => {
   let limit = parseInt(String(req.query.limit || "30"), 10);
   if (!Number.isInteger(limit) || limit < 1) limit = 30;
   limit = Math.min(50, limit);
-  const sig = querySignature({ sort, category, kind, q });
+  const sig = querySignature({ sort, category, kind, q, mine: mineOnly });
   const offset = decodeCursor(req.query.cursor, sig);
 
   const viewer = await optionalInstall(req);
-  const rows = await liveItems();
+  let rows: Row[];
+  if (mineOnly) {
+    rows = viewer ? (await ownItems(viewer.id)).filter((r) => r.d.status === "live" || r.d.status === "hidden") : [];
+  } else {
+    rows = await liveItems();
+    if (viewer) rows = mergeOwn(rows, await ownItems(viewer.id));
+  }
   const { page, nextOffset } = filterAndSort(rows, { sort, category, kind, q, limit, offset });
   res.set("Cache-Control", viewer ? "private, no-store" : "public, max-age=30, s-maxage=30");
   res.json({
     items: page.map((r) => publicItem(r.id, r.d, viewer?.id)),
     next: nextOffset == null ? null : encodeCursor(nextOffset, sig),
   });
-});
+};
+export const communityList = endpoint("GET", listHandler);
 
 export const communityGet = endpoint("GET", async (req, res) => {
   const id = idOf(req.query.id);
@@ -134,7 +154,7 @@ export const communityGet = endpoint("GET", async (req, res) => {
 
 // ── Identity ────────────────────────────────────────────────────────────────
 
-export const communityRegister = endpoint("POST", async (req, res) => {
+const registerHandler: Handler = async (req, res) => {
   const name = validateName(req.body.name);
   await takeQuota("register", ipKey(clientIp(req)));
   const installId = crypto.randomBytes(16).toString("hex");
@@ -147,7 +167,8 @@ export const communityRegister = endpoint("POST", async (req, res) => {
     ipKey: ipKey(clientIp(req)),
   });
   res.json({ installId, token, name });
-});
+};
+export const communityRegister = endpoint("POST", registerHandler);
 
 export const communityRename = endpoint("POST", async (req, res) => {
   const me = await requireInstall(req);
@@ -173,43 +194,75 @@ export const communityRename = endpoint("POST", async (req, res) => {
 
 // ── Posting ─────────────────────────────────────────────────────────────────
 
-export const communitySubmit = endpoint("POST", async (req, res) => {
+const submitHandler: Handler = async (req, res) => {
   const me = await requireInstall(req);
   assertNotBanned(me);
+  const controller = await requireController(req, me);
   const b = req.body;
   const title = validateTitle(b.title);
   const description = validateDescription(b.description);
   const category = validateCategory(b.category);
   const kind = validateKind(b.kind);
-  const ref = db().collection(ITEMS).doc();
-  const meta = { id: `community-${ref.id}`, name: title, description, category };
+  const clientId = parseClientId(b.clientId);
+  const itemId = clientId ? itemIdForClient(me.id, clientId) : db().collection(ITEMS).doc().id;
+  const meta = { id: `community-${itemId}`, name: title, description, category };
   let look = null;
   let steps = null;
   if (kind === "sequence") {
-    steps = validateSteps(b.steps, ref.id, title, category);
+    steps = validateSteps(b.steps, itemId, title, category);
     look = b.look ? validateLook(b.look, meta) : { ...steps[0].look, ...meta };
   } else {
     look = validateLook(b.look, meta);
   }
-  await takeQuota("submit", me.id);
   const now = Date.now();
-  const doc: any = {
-    title, description, category, kind, look,
-    authorId: me.id, authorName: me.name,
-    createdAt: now, updatedAt: now,
-    status: "live",
-    ratingSum: 0, ratingCount: 0, reviewCount: 0, applyCount: 0, reportCount: 0,
-    aiRank: 0,
-    words: searchWords(title, description, me.name, category),
-  };
-  if (steps) doc.steps = steps;
-  Object.assign(doc, derived(doc, now));
-  await ref.set(doc);
-  invalidateCache();
-  res.json({ id: ref.id, status: "live" });
-});
+  const itemRef = db().collection(ITEMS).doc(itemId);
+  const dupRef = db().collection(DEDUPE).doc(dedupeKey(me.id, { title, kind, look, steps }));
 
-export const communityDelete = endpoint("POST", async (req, res) => {
+  // One transaction: a retry of the same upload (same clientId) or the same
+  // post again within a day returns the first one, and uses no quota.
+  const out = await db().runTransaction(async (tx) => {
+    const [itemSnap, dupSnap] = await Promise.all([tx.get(itemRef), tx.get(dupRef)]);
+    if (itemSnap.exists) {
+      if (itemSnap.get("authorId") !== me.id) throw new HttpError(409, "Please try again.");
+      return { id: itemId, status: String(itemSnap.get("status") || "live"), duplicate: true };
+    }
+    const dup = dupSnap.exists ? dupSnap.data() || {} : null;
+    if (dup && typeof dup.itemId === "string" && now - (Number(dup.at) || 0) < DEDUPE_MS) {
+      const prev = await tx.get(db().collection(ITEMS).doc(dup.itemId));
+      const st = prev.exists ? String(prev.get("status") || "") : "";
+      if (prev.exists && prev.get("authorId") === me.id && st !== "removed") {
+        return { id: prev.id, status: st || "live", duplicate: true };
+      }
+    }
+    const qInstall = await readQuota(tx, "submit", me.id, now);
+    const qController = controller ? await readQuota(tx, "submitController", controller, now) : null;
+    writeQuota(tx, qInstall, now);
+    if (qController) writeQuota(tx, qController, now);
+    const doc: any = {
+      title, description, category, kind, look,
+      authorId: me.id, authorName: me.name,
+      createdAt: now, updatedAt: now,
+      status: "live",
+      ratingSum: 0, ratingCount: 0, reviewCount: 0, applyCount: 0, reportCount: 0,
+      aiRank: 0,
+      words: searchWords(title, description, me.name, category),
+    };
+    if (steps) doc.steps = steps;
+    if (controller) doc.controllerId = controller;
+    if (clientId) doc.clientId = clientId;
+    Object.assign(doc, derived(doc, now));
+    tx.set(itemRef, doc);
+    tx.set(dupRef, { itemId, installId: me.id, at: now, expiresAt: Timestamp.fromMillis(now + DEDUPE_MS) });
+    return { id: itemId, status: "live", duplicate: false };
+  });
+  if (!out.duplicate) invalidateCache();
+  const body: any = { id: out.id, status: out.status };
+  if (out.duplicate) body.duplicate = true;
+  res.json(body);
+};
+export const communitySubmit = endpoint("POST", submitHandler);
+
+const deleteHandler: Handler = async (req, res) => {
   const me = await requireInstall(req);
   const id = idOf(req.body.id);
   const ref = db().collection(ITEMS).doc(id);
@@ -219,12 +272,13 @@ export const communityDelete = endpoint("POST", async (req, res) => {
     await ref.update({ status: "removed", removedBy: "author", removedAt: Date.now() });
   }
   invalidateCache();
-  res.json({ ok: true });
-});
+  res.json({ ok: true, status: "removed" });
+};
+export const communityDelete = endpoint("POST", deleteHandler);
 
 // ── Reviews ─────────────────────────────────────────────────────────────────
 
-export const communityReview = endpoint("POST", async (req, res) => {
+const reviewHandler: Handler = async (req, res) => {
   const me = await requireInstall(req);
   assertNotBanned(me);
   const id = idOf(req.body.id);
@@ -234,6 +288,7 @@ export const communityReview = endpoint("POST", async (req, res) => {
   if (text.length > REVIEW_MAX) throw new InputError(`Reviews are up to ${REVIEW_MAX} characters.`);
   const f = checkText(text);
   if (!f.ok) throw new InputError(f.message);
+  await requireController(req, me);
   await takeQuota("review", me.id);
 
   const itemRef = db().collection(ITEMS).doc(id);
@@ -269,7 +324,8 @@ export const communityReview = endpoint("POST", async (req, res) => {
   });
   invalidateCache();
   res.json({ ok: true });
-});
+};
+export const communityReview = endpoint("POST", reviewHandler);
 
 // ── Reports ─────────────────────────────────────────────────────────────────
 
@@ -339,3 +395,9 @@ export const communityApplied = endpoint("POST", async (req, res) => {
   });
   res.json({ ok: true });
 });
+
+/** Tests only (not deployed: community/index.ts exports the functions by name). */
+export const _test = {
+  runEndpoint,
+  handlers: { list: listHandler, submit: submitHandler, delete: deleteHandler, review: reviewHandler, register: registerHandler },
+};

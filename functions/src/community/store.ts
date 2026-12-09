@@ -8,17 +8,24 @@
  *   communityReports/{hash}        one per reporter per target
  *   communityApplies/{...}         "used it" dedupe, one per install per item per day
  *   communityLimits/{...}          daily counters (limits.ts)
+ *   communityDedupe/{hash}         author + content -> item, so a repeated upload returns the first
+ *   communityControllerBans/{id}   a ban carried to the controllers a banned install posted from
  */
 import * as admin from "firebase-admin";
 import * as crypto from "crypto";
 import { computeScore, ratingAvg } from "./score";
 
-export const db = () => admin.firestore();
+let dbOverride: FirebaseFirestore.Firestore | null = null;
+export const db = (): FirebaseFirestore.Firestore => dbOverride || admin.firestore();
+/** Tests only: run against an in-memory Firestore. */
+export function _setDbForTests(f: any): void { dbOverride = f; }
 export const ITEMS = "communityItems";
 export const REVIEWS = "communityReviews";
 export const INSTALLS = "communityInstalls";
 export const REPORTS = "communityReports";
 export const APPLIES = "communityApplies";
+export const DEDUPE = "communityDedupe";
+export const CONTROLLER_BANS = "communityControllerBans";
 export const REPORT_HIDE_AT = 3;
 
 export class HttpError extends Error {
@@ -43,6 +50,8 @@ export function clientIp(req: any): string {
 
 export interface Install {
   id: string; name: string; banned: boolean; bannedReason?: string; bannedUntil?: number | null;
+  /** Controllers (12 hex) this install has posted from. */
+  controllers?: string[];
 }
 
 const INSTALL_ID = /^[0-9a-f]{32}$/;
@@ -71,6 +80,7 @@ export async function optionalInstall(req: any): Promise<Install | null> {
   return {
     id: h.installId, name: String(d.name || ""), banned: d.banned === true,
     bannedReason: d.bannedReason || "", bannedUntil: typeof d.bannedUntil === "number" ? d.bannedUntil : null,
+    controllers: Array.isArray(d.controllers) ? d.controllers.filter((c: unknown) => typeof c === "string") : [],
   };
 }
 
@@ -92,6 +102,128 @@ export function assertNotBanned(me: Install): void {
     : "";
   throw new HttpError(403, `Your community access is paused${until}. See the community guidelines to appeal.`);
 }
+
+// ── Controller gate ─────────────────────────────────────────────────────────
+// Posting and reviewing need a real AFTERGLO controller. The app sends
+// "X-AG-Controller: <mac12hex>[,<mac12hex>...]" (the MACs of the controllers
+// it has talked to, or "none"). A MAC counts when that controller has
+// reported to us: its run hours (controllerHours/{MAC}, fw 1.1.0+, sent by
+// the app) or a remote-support check-in (supportDevices/{mac}, fw 1.4.0+).
+// This is a soft proof (a MAC is not a secret) but it ties every post to a
+// controller we sold, lets limits and bans follow the controller instead of
+// an app install, and keeps out people with no AFTERGLO lights at all.
+
+export const REQUIRE_CONTROLLER = true;
+const CONTROLLER_ID = /^[0-9a-f]{12}$/;
+const MAX_CONTROLLERS = 8;
+
+export const MSG_UPDATE_APP = "Please update the AFTERGLO app to share and review looks.";
+export const MSG_NEED_CONTROLLER =
+  "Sharing and reviews need your AFTERGLO lights. Open the app at home with your lights on, then try again.";
+
+/** Null when the header is absent (an older app); else the valid ids in it. */
+export function parseControllerHeader(value: unknown): string[] | null {
+  if (value == null) return null;
+  const out: string[] = [];
+  for (const part of String(value).split(",").slice(0, MAX_CONTROLLERS)) {
+    const id = part.trim().replace(/[:-]/g, "").toLowerCase();
+    if (CONTROLLER_ID.test(id) && !out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+/** The ids that belong to controllers that have reported to us. */
+export async function knownControllers(ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  const checks = await Promise.all(ids.map(async (id) => {
+    const sd = await db().collection("supportDevices").doc(id).get();
+    if (sd.exists) return sd.get("blocked") === true ? null : id;
+    const ch = await db().collection("controllerHours").doc(id.toUpperCase()).get();
+    return ch.exists ? id : null;
+  }));
+  return checks.filter((x): x is string => !!x);
+}
+
+/** Throws when any of these controllers carries an active ban. */
+export async function assertControllersNotBanned(ids: string[], now: number = Date.now()): Promise<void> {
+  if (!ids.length) return;
+  const snaps = await Promise.all(ids.map((id) => db().collection(CONTROLLER_BANS).doc(id).get()));
+  for (const s of snaps) {
+    if (!s.exists) continue;
+    const until = s.get("until");
+    if (typeof until === "number" && until <= now) continue;
+    assertNotBanned({ id: "", name: "", banned: true, bannedUntil: typeof until === "number" ? until : null });
+  }
+}
+
+/**
+ * The controller a post or review is made from, or throws a plain 403.
+ * Remembers it on the install so moderators (and bans) can see it.
+ */
+export async function requireController(req: any, me: Install): Promise<string> {
+  const ids = parseControllerHeader(req.headers?.["x-ag-controller"]);
+  if (ids == null) {
+    if (REQUIRE_CONTROLLER) throw new HttpError(403, MSG_UPDATE_APP);
+    return "";
+  }
+  const known = await knownControllers(ids);
+  if (!known.length) {
+    if (REQUIRE_CONTROLLER) throw new HttpError(403, MSG_NEED_CONTROLLER);
+    return "";
+  }
+  await assertControllersNotBanned(known);
+  const have = me.controllers || [];
+  const add = known.filter((k) => !have.includes(k));
+  if (add.length) {
+    const next = [...have, ...add].slice(-16);
+    await db().collection(INSTALLS).doc(me.id).update({ controllers: next });
+    me.controllers = next;
+  }
+  return known[0];
+}
+
+// ── Duplicate uploads ───────────────────────────────────────────────────────
+
+/** Optional client upload id: 16-64 of [A-Za-z0-9_-]. Null when absent or bad. */
+export function parseClientId(raw: unknown): string | null {
+  const v = typeof raw === "string" ? raw.trim() : "";
+  return /^[A-Za-z0-9_-]{16,64}$/.test(v) ? v : null;
+}
+
+/** The item id for a client upload id: the same retry always lands on the same doc. */
+export function itemIdForClient(installId: string, clientId: string): string {
+  return sha256(`item|${installId}|${clientId}`).slice(0, 28);
+}
+
+function stripMeta(look: any) {
+  if (!look || typeof look !== "object") return null;
+  const { id: _i, name: _n, description: _d, category: _c, ...rest } = look;
+  return rest;
+}
+
+function stable(v: any): string {
+  if (Array.isArray(v)) return `[${v.map(stable).join(",")}]`;
+  if (v && typeof v === "object") {
+    return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(",")}}`;
+  }
+  return JSON.stringify(v);
+}
+
+/**
+ * Key for "the same author posted the same thing": title (case-insensitive),
+ * kind and the light settings. Validated looks only, so it is canonical.
+ */
+export function dedupeKey(installId: string, p: { title: string; kind: string; look: any; steps: any[] | null }): string {
+  const body = {
+    t: p.title.trim().toLowerCase(), k: p.kind,
+    l: p.kind === "sequence" ? null : stripMeta(p.look),
+    s: p.steps ? p.steps.map((s: any) => ({ l: stripMeta(s.look), sec: s.seconds })) : null,
+  };
+  return sha256(`dup|${installId}|${stable(body)}`).slice(0, 32);
+}
+
+/** How long a repeated identical upload returns the first one. */
+export const DEDUPE_MS = 24 * 3600 * 1000;
 
 // ── Items ───────────────────────────────────────────────────────────────────
 

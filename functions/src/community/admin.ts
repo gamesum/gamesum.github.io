@@ -6,12 +6,14 @@
  *   adminCommunityList      {type: items|reviews|reports|installs, status?, installId?, itemId?, limit?}
  *   adminCommunitySetStatus {type: item|review, id, status: live|hidden|removed, note?}
  *   adminCommunityBan       {installId, reason, days? (0 = permanent), hideContent?}
+ *                           (also bans the controllers that install posted from, so a
+ *                           reinstall does not get around it)
  *   adminCommunityUnban     {installId}
  *   adminCommunityStats     {}
  */
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { FieldValue } from "firebase-admin/firestore";
-import { INSTALLS, ITEMS, REPORTS, REVIEWS, db, invalidateCache, recomputeItem } from "./store";
+import { CONTROLLER_BANS, INSTALLS, ITEMS, REPORTS, REVIEWS, db, invalidateCache, recomputeItem } from "./store";
 import { cleanText } from "./filter";
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -173,6 +175,15 @@ export const adminCommunityBan = onCall(callOpts, async (request) => {
   if (!snap.exists) throw new HttpsError("not-found", "Unknown install.");
   const bannedUntil = days > 0 ? Date.now() + days * 86400000 : null;
   await ref.update({ banned: true, bannedReason: reason, bannedUntil, bannedAt: Date.now() });
+  const controllers: string[] = (Array.isArray(snap.get("controllers")) ? snap.get("controllers") : [])
+    .filter((c: unknown) => typeof c === "string" && /^[0-9a-f]{12}$/.test(c as string));
+  if (controllers.length) {
+    const b = db().batch();
+    for (const c of controllers) {
+      b.set(db().collection(CONTROLLER_BANS).doc(c), { installId, reason, until: bannedUntil, at: Date.now() });
+    }
+    await b.commit();
+  }
 
   let hidden = 0;
   if (data.hideContent === true) {
@@ -192,8 +203,8 @@ export const adminCommunityBan = onCall(callOpts, async (request) => {
     for (const itemId of touched) await recomputeItem(itemId);
     invalidateCache();
   }
-  await audit(request, "community_ban", `install:${installId}`, { reason, days, hidden });
-  return { ok: true, bannedUntil, hidden };
+  await audit(request, "community_ban", `install:${installId}`, { reason, days, hidden, controllers });
+  return { ok: true, bannedUntil, hidden, controllers };
 });
 
 export const adminCommunityUnban = onCall(callOpts, async (request) => {
@@ -202,6 +213,12 @@ export const adminCommunityUnban = onCall(callOpts, async (request) => {
   const ref = db().collection(INSTALLS).doc(installId);
   if (!(await ref.get()).exists) throw new HttpsError("not-found", "Unknown install.");
   await ref.update({ banned: false, bannedUntil: null, unbannedAt: Date.now() });
+  const bans = await db().collection(CONTROLLER_BANS).where("installId", "==", installId).get();
+  if (!bans.empty) {
+    const b = db().batch();
+    bans.forEach((s) => b.delete(s.ref));
+    await b.commit();
+  }
   await audit(request, "community_unban", `install:${installId}`, null);
   return { ok: true };
 });

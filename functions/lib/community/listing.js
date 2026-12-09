@@ -4,6 +4,7 @@ exports.parseSort = parseSort;
 exports.encodeCursor = encodeCursor;
 exports.decodeCursor = decodeCursor;
 exports.querySignature = querySignature;
+exports.mergeOwn = mergeOwn;
 exports.filterAndSort = filterAndSort;
 /**
  * Sorting, filtering, search and paging for communityList. Pure, so the
@@ -30,7 +31,21 @@ function decodeCursor(cursor, sig) {
     return 0;
 }
 function querySignature(o) {
-    return [o.sort, o.category || "", o.kind || "", (o.q || "").toLowerCase()].join("|").slice(0, 120);
+    const sig = [o.sort, o.category || "", o.kind || "", (o.q || "").toLowerCase()].join("|").slice(0, 120);
+    return o.mine ? `${sig}|mine` : sig;
+}
+/**
+ * The cached live list with the viewer's own posts read fresh: each Cloud
+ * Function runs on its own instances, so the list cache does not hear about
+ * a post or delete made through communitySubmit / communityDelete for up to
+ * a minute. The author must see their change at once.
+ */
+function mergeOwn(cached, own) {
+    const ownIds = new Set(own.map((r) => r.id));
+    return [
+        ...cached.filter((r) => !ownIds.has(r.id)),
+        ...own.filter((r) => r.d && r.d.status === "live"),
+    ];
 }
 function searchTerms(q) {
     return (0, filter_1.fold)(q || "").split(/[^a-z0-9]+/).filter((w) => w.length >= 2).slice(0, 6);

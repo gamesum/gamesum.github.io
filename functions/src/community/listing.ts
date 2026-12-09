@@ -27,8 +27,23 @@ export function decodeCursor(cursor: unknown, sig: string): number {
   return 0;
 }
 
-export function querySignature(o: Pick<ListOpts, "sort" | "category" | "kind" | "q">): string {
-  return [o.sort, o.category || "", o.kind || "", (o.q || "").toLowerCase()].join("|").slice(0, 120);
+export function querySignature(o: Pick<ListOpts, "sort" | "category" | "kind" | "q"> & { mine?: boolean }): string {
+  const sig = [o.sort, o.category || "", o.kind || "", (o.q || "").toLowerCase()].join("|").slice(0, 120);
+  return o.mine ? `${sig}|mine` : sig;
+}
+
+/**
+ * The cached live list with the viewer's own posts read fresh: each Cloud
+ * Function runs on its own instances, so the list cache does not hear about
+ * a post or delete made through communitySubmit / communityDelete for up to
+ * a minute. The author must see their change at once.
+ */
+export function mergeOwn(cached: Row[], own: Row[]): Row[] {
+  const ownIds = new Set(own.map((r) => r.id));
+  return [
+    ...cached.filter((r) => !ownIds.has(r.id)),
+    ...own.filter((r) => r.d && r.d.status === "live"),
+  ];
 }
 
 function searchTerms(q: string | undefined): string[] {
