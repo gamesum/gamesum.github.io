@@ -112,8 +112,8 @@
       }
       function words(p) {
         if (p.comp) return "On, free (covered by AFTERGLO)";
-        if (p.status === "trial") return "Free until " + day(p.until);
-        if (p.status === "active") return "On, paid through " + day(p.until);
+        if (p.status === "trial") return "Free until " + day(p.until) + (p.renews ? "" : " (canceled)");
+        if (p.status === "active") return (p.renews ? "On, renews " : "On until ") + day(p.until);
         if (p.status === "past_due") return "On, but the last $19 did not go through";
         if (p.status === "canceled") return "Off";
         return "Off";
@@ -130,7 +130,7 @@
         });
         $("state").textContent = anyOn && !anyOff ? "Control from anywhere is on." : "Control from anywhere is off. Your lights still work at home.";
         $("start").hidden = !anyOff; $("startNote").hidden = !anyOff;
-        var cancelable = j.devices.some(function (d) { return d.plan.active && !d.plan.comp; });
+        var cancelable = j.devices.some(function (d) { return d.plan.active && !d.plan.comp && d.plan.renews; });
         $("stop").hidden = !cancelable;
       }
       post("/page/info", { t: token }).then(show).catch(function (e) { $("state").textContent = e.message; });

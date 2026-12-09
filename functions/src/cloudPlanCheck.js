@@ -9,6 +9,7 @@
  *     status: "trial" | "active" | "past_due" | "canceled" | "none",
  *     until:  ms the cloud features run to (0 with source "comp" = forever),
  *     source: "quote" | "web" | "comp",
+ *     renews: true while the next yearly charge is coming (false once canceled),
  *     updatedAtMs
  *   }
  *
@@ -38,11 +39,11 @@ function planEnforced() {
  * What the app and the page may show about a controller's plan.
  * @param {Record<string, any> | null | undefined} d supportDevices doc
  * @param {number} [now]
- * @returns {{status: string, until: number, source: string, comp: boolean, active: boolean}}
+ * @returns {{status: string, until: number, source: string, comp: boolean, active: boolean, renews: boolean}}
  */
 function planView(d, now = Date.now()) {
   const p = d && d.cloudPlan && typeof d.cloudPlan === "object" ? d.cloudPlan : null;
-  if (!p) return { status: "none", until: 0, source: "", comp: false, active: false };
+  if (!p) return { status: "none", until: 0, source: "", comp: false, active: false, renews: false };
   const status = STATUSES.includes(p.status) ? p.status : "none";
   const source = SOURCES.includes(p.source) ? p.source : "";
   const until = Number(p.until) || 0;
@@ -50,7 +51,8 @@ function planView(d, now = Date.now()) {
   const active = comp || (LIVE.includes(status) && until + GRACE_MS > now);
   // A plan whose time ran out reads as ended, whatever Stripe last said.
   const shown = active || status === "none" ? status : "canceled";
-  return { status: shown, until, source, comp, active };
+  const renews = active && !comp && p.renews === true;
+  return { status: shown, until, source, comp, active, renews };
 }
 
 /**
@@ -69,14 +71,14 @@ function planAllows(d, now = Date.now(), enforced = planEnforced()) {
 /**
  * A plan sent by Porchlight, cleaned. Null when it is not one.
  * @param {any} p
- * @returns {{status: string, until: number, source: string} | null}
+ * @returns {{status: string, until: number, source: string, renews: boolean} | null}
  */
 function cleanPlan(p) {
   if (!p || typeof p !== "object") return null;
   if (!STATUSES.includes(p.status)) return null;
   const source = SOURCES.includes(p.source) && p.source !== "comp" ? p.source : "quote";
   const until = Math.max(0, Math.min(Number(p.until) || 0, Date.now() + 3 * 366 * DAY));
-  return { status: p.status, until, source };
+  return { status: p.status, until, source, renews: p.renews === true };
 }
 
 module.exports = { planEnforced, planView, planAllows, cleanPlan, GRACE_MS };

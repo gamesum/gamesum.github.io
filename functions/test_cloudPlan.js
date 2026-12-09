@@ -26,7 +26,9 @@ assert.strictEqual(check.planAllows(dev({ status: "canceled", until: now + 5 * D
 assert.strictEqual(check.planAllows(dev({ status: "active", until: 0, source: "comp" }), now, true), true, "comp is forever");
 assert.strictEqual(check.planAllows(dev({ status: "weird", until: now + DAY }), now, true), false);
 assert.deepStrictEqual(check.planView(dev({ status: "trial", until: now - 10 * DAY, source: "quote" }), now).status, "canceled", "ran out");
-assert.deepStrictEqual(check.planView(dev(null), now), { status: "none", until: 0, source: "", comp: false, active: false });
+assert.deepStrictEqual(check.planView(dev(null), now), { status: "none", until: 0, source: "", comp: false, active: false, renews: false });
+assert.strictEqual(check.planView(dev({ status: "trial", until: now + DAY, source: "quote", renews: true }), now).renews, true);
+assert.strictEqual(check.cleanPlan({ status: "trial", until: 5, renews: true }).renews, true);
 process.env.CLOUD_PLAN_ENFORCED = "true";
 assert.strictEqual(check.planEnforced(), true);
 assert.strictEqual(houseAuth.cloudControlEnabled(dev(null)), false, "enforced: game day / weather need the plan");
