@@ -14,6 +14,8 @@
 import * as admin from "firebase-admin";
 import * as crypto from "crypto";
 import { DeviceEpoch, sha256 } from "./links";
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { planAllows } = require("../cloudPlanCheck");
 
 const db = () => admin.firestore();
 
@@ -133,6 +135,8 @@ export async function verifyAccess(token: unknown): Promise<Grant | "expired" | 
     const d = ds.exists ? ds.data() : null;
     if (!d || d.blocked === true || d.cloudControl !== true) continue;
     if (!d.owners || !Object.keys(d.owners).length) continue;
+    // Control from anywhere plan (inert until CLOUD_PLAN_ENFORCED=true).
+    if (!planAllows(d)) continue;
     if ((Number(d.pairEpoch) || 0) !== Number(g.epochs?.[id] ?? -1)) continue;
     devices.push({ id, d });
   }

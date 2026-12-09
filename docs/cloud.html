@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Control from anywhere | AFTERGLO</title>
+  <link rel="stylesheet" href="/fonts/fonts.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; background: #0F0F11; color: #F2F2F4; font-family: 'Inter', sans-serif; }
+    main { max-width: 520px; margin: 0 auto; padding: 48px 22px 48px; }
+    .brand { font-family: 'Outfit', sans-serif; font-weight: 900; letter-spacing: 0.18em; color: #D4A43A; font-size: 0.95rem; }
+    h1 { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.8rem; line-height: 1.2; margin: 18px 0 12px; }
+    h2 { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.2rem; margin: 34px 0 10px; }
+    p, li { color: #C9C9CF; line-height: 1.6; font-size: 1.05rem; }
+    p { margin: 0 0 14px; }
+    ul { padding-left: 20px; margin: 0 0 16px; }
+    .lead { color: #F2F2F4; font-size: 1.15rem; }
+    .card { border: 1px solid #2a2a30; background: #17171a; border-radius: 14px; padding: 18px; margin: 20px 0; }
+    .price { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.4rem; color: #F2F2F4; }
+    .muted { color: #9A9AA2; font-size: 0.95rem; }
+    .status { font-weight: 600; color: #F2F2F4; }
+    .lights { list-style: none; padding: 0; margin: 8px 0 0; }
+    .lights li { padding: 6px 0; border-top: 1px solid #2a2a30; display: flex; justify-content: space-between; gap: 12px; }
+    .lights li:first-child { border-top: 0; }
+    button {
+      width: 100%; margin-top: 14px; padding: 17px; border: 0; border-radius: 12px; cursor: pointer;
+      background: #D4A43A; color: #0F0F11; font-family: 'Outfit', sans-serif; font-weight: 800;
+      font-size: 1.1rem; letter-spacing: 0.03em;
+    }
+    button.quiet { background: transparent; color: #F2F2F4; border: 1px solid #3a3a40; font-weight: 600; }
+    button:disabled { opacity: 0.6; cursor: default; }
+    .msg { min-height: 1.5em; margin-top: 12px; color: #F0C04A; }
+    a { color: #F0C04A; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">AFTERGLO</div>
+    <h1>Control from anywhere</h1>
+    <p class="lead">Optional. Your lights work without it.</p>
+    <p>At home on your WiFi, the AFTERGLO app, your timers and everything else are free, forever.</p>
+    <p>Control from anywhere adds the things that need our cloud: the app away from home, Alexa and Google Home, and game day and weather lights. It costs us money to run, so it is an optional plan.</p>
+
+    <div class="card">
+      <div class="price">First year free</div>
+      <p class="muted" style="margin:4px 0 0">Then $19 a year. Cancel any time. We email you 30 days before any charge.</p>
+    </div>
+
+    <!-- Filled in when opened from the app. -->
+    <section id="mine" hidden>
+      <div class="card">
+        <div class="status" id="state">Checking your lights...</div>
+        <ul class="lights" id="lights"></ul>
+      </div>
+      <button id="start" hidden>Add a card — first year free</button>
+      <p class="muted" id="startNote" hidden>You will not be charged today. Your first $19 is a year from now, and we will email you 30 days before. Secure checkout by Stripe.</p>
+      <button id="stop" class="quiet" hidden>Cancel Control from anywhere</button>
+      <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="noLink">
+      <div class="card">
+        <p style="margin:0">To turn it on, open the <strong>AFTERGLO app</strong>, go to <strong>Setup</strong>, then <strong>Connect</strong>, and tap <strong>Turn on</strong> under Control from anywhere. It brings you back here with your lights already filled in.</p>
+      </div>
+    </section>
+
+    <section id="done" hidden>
+      <div class="card">
+        <div class="status">Thank you. Control from anywhere is on.</div>
+        <p class="muted" style="margin:6px 0 0">It is free for the first year. Go back to the AFTERGLO app; it may take a minute to show.</p>
+      </div>
+    </section>
+
+    <h2 id="details">The details</h2>
+    <ul>
+      <li><strong>Price:</strong> the first year is free. After that it is $19 a year, charged to your card once a year, until you cancel.</li>
+      <li><strong>Reminder:</strong> we email you 30 days before your first $19 charge, and before each yearly renewal, with a link to cancel.</li>
+      <li><strong>Cancel any time:</strong> with the link in that email, from the AFTERGLO app, or by calling or texting (385) 337-4144. Canceling during the free year costs nothing.</li>
+      <li><strong>After you cancel:</strong> it stays on until the end of the year you already have (or the free year), and is not charged again. There are no partial refunds.</li>
+      <li><strong>What stops:</strong> only the app away from home, Alexa and Google Home, and game day and weather lights. Your lights, the app at home, your timers and your warranty keep working.</li>
+      <li><strong>Why it costs anything:</strong> those features run on servers we pay for every month. The plan only covers that.</li>
+    </ul>
+    <p class="muted">Questions? Call or text <a href="tel:+13853374144">(385) 337-4144</a>. <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
+  </main>
+  <script>
+    (function () {
+      var ENDPOINT = "https://us-central1-afterglo-website-fbb89.cloudfunctions.net/cloudPlan";
+      var $ = function (id) { return document.getElementById(id); };
+      var q = new URLSearchParams(window.location.search);
+      var token = new URLSearchParams(window.location.hash.slice(1)).get("t") || "";
+      if (q.get("done") === "1") { $("done").hidden = false; $("noLink").hidden = true; return; }
+      if (!token) return;
+      // Keep the token in memory only: not in the address bar for a screenshot or a share.
+      try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) { /* old browser */ }
+      $("noLink").hidden = true;
+      $("mine").hidden = false;
+
+      function day(ms) { return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+      function post(path, body) {
+        return fetch(ENDPOINT + path, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again.");
+            return j;
+          });
+        });
+      }
+      function words(p) {
+        if (p.comp) return "On, free (covered by AFTERGLO)";
+        if (p.status === "trial") return "Free until " + day(p.until);
+        if (p.status === "active") return "On, paid through " + day(p.until);
+        if (p.status === "past_due") return "On, but the last $19 did not go through";
+        if (p.status === "canceled") return "Off";
+        return "Off";
+      }
+      function show(j) {
+        var list = $("lights"); list.textContent = "";
+        var anyOn = false, anyOff = false;
+        j.devices.forEach(function (d) {
+          var li = document.createElement("li");
+          var n = document.createElement("span"); n.textContent = d.name || "Your lights";
+          var s = document.createElement("span"); s.className = "muted"; s.textContent = words(d.plan);
+          li.appendChild(n); li.appendChild(s); list.appendChild(li);
+          if (d.plan.active) anyOn = true; else anyOff = true;
+        });
+        $("state").textContent = anyOn && !anyOff ? "Control from anywhere is on." : "Control from anywhere is off. Your lights still work at home.";
+        $("start").hidden = !anyOff; $("startNote").hidden = !anyOff;
+        var cancelable = j.devices.some(function (d) { return d.plan.active && !d.plan.comp; });
+        $("stop").hidden = !cancelable;
+      }
+      post("/page/info", { t: token }).then(show).catch(function (e) { $("state").textContent = e.message; });
+
+      $("start").addEventListener("click", function () {
+        $("start").disabled = true; $("msg").textContent = "Opening secure checkout...";
+        post("/page/checkout", { t: token }).then(function (j) {
+          if (j.already) { $("msg").textContent = "It is already on" + (j.until ? ", free until " + day(j.until) : "") + "."; return; }
+          window.location.href = j.url;
+        }).catch(function (e) { $("msg").textContent = e.message; $("start").disabled = false; });
+      });
+      $("stop").addEventListener("click", function () {
+        if (!window.confirm("Cancel Control from anywhere? It stays on until the end of the year you have, and you will not be charged again. Your lights keep working at home.")) return;
+        $("stop").disabled = true; $("msg").textContent = "Canceling...";
+        post("/page/cancel", { t: token }).then(function (j) {
+          $("msg").textContent = j.canceled
+            ? "Canceled. You will not be charged again." + (j.until ? " It stays on until " + day(j.until) + "." : "")
+            : "There was nothing to cancel. If you think there is, call or text (385) 337-4144.";
+        }).catch(function (e) { $("msg").textContent = e.message; $("stop").disabled = false; });
+      });
+    })();
+  </script>
+</body>
+</html>

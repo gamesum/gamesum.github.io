@@ -63,6 +63,8 @@ exports.lightState = lightState;
 const admin = __importStar(require("firebase-admin"));
 const crypto = __importStar(require("crypto"));
 const links_1 = require("./links");
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { planAllows } = require("../cloudPlanCheck");
 const db = () => admin.firestore();
 exports.ACCESS_TTL_S = 3600;
 exports.AUTH_CODE_TTL_MS = 5 * 60 * 1000;
@@ -176,6 +178,9 @@ async function verifyAccess(token) {
         if (!d || d.blocked === true || d.cloudControl !== true)
             continue;
         if (!d.owners || !Object.keys(d.owners).length)
+            continue;
+        // Control from anywhere plan (inert until CLOUD_PLAN_ENFORCED=true).
+        if (!planAllows(d))
             continue;
         if ((Number(d.pairEpoch) || 0) !== Number(g.epochs?.[id] ?? -1))
             continue;

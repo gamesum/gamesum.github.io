@@ -1137,6 +1137,13 @@
     <pre id="ctlRaw" style="margin-top:10px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; max-height:360px; overflow:auto; font-family:ui-monospace,Menlo,monospace; font-size:0.75rem; color:var(--muted); white-space:pre-wrap;"></pre>
   </details>
 
+  <!-- Control from anywhere plan (functions/src/cloudPlan.js) -->
+  <div class="ctl-label">Control from anywhere plan</div>
+  <div id="ctlPlan" class="cell-sub" style="margin-bottom:8px;">.</div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+    <button class="btn btn-sm" id="ctlPlanComp">Comp (free forever)</button>
+  </div>
+
   <div class="ctl-label">Enrollment</div>
   <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
     <button class="btn btn-sm" id="ctlResetEnroll">Reset enrollment</button>
@@ -2694,7 +2701,29 @@
     for (const k of ['device', 'state', 'leds', 'segments', 'schedule', 'diag']) raw[k] = ctlParse(snap[k]);
     document.getElementById('ctlRaw').textContent = JSON.stringify(raw, null, 2);
     document.getElementById('ctlBlock').textContent = d.blocked ? 'Unblock controller' : 'Block controller';
+    ctlRenderPlan(d);
   }
+
+  // Control from anywhere plan: what Porchlight last sent, or a comp. Only
+  // enforced once CLOUD_PLAN_ENFORCED=true is set on the server.
+  function ctlRenderPlan(d) {
+    const p = d.cloudPlan && typeof d.cloudPlan === 'object' ? d.cloudPlan : null;
+    const day = (ms) => ms ? new Date(ms).toLocaleDateString() : '.';
+    const comp = !!(p && p.source === 'comp');
+    let txt = 'None. Works today (the plan is not enforced yet); would be off once it is.';
+    if (comp) txt = 'Comped: free forever' + (p.compBy ? ' (by ' + esc(p.compBy) + ')' : '') + '.';
+    else if (p) txt = esc(p.status) + ' until ' + esc(day(p.until)) + ' &middot; from ' + esc(p.source || '.') + (p.status === 'trial' ? ' (free year)' : '');
+    document.getElementById('ctlPlan').innerHTML = txt;
+    document.getElementById('ctlPlanComp').textContent = comp ? 'Remove comp' : 'Comp (free forever)';
+    document.getElementById('ctlPlanComp').dataset.comp = comp ? '1' : '';
+  }
+  document.getElementById('ctlPlanComp').addEventListener('click', async () => {
+    if (!ctlOpenId) return;
+    const comp = document.getElementById('ctlPlanComp').dataset.comp !== '1';
+    if (!confirm(comp ? 'Give this controller Control from anywhere free forever?' : 'Remove the comp? It goes back to what Porchlight last sent, or none.')) return;
+    try { await call('supportSetCloudPlan', { deviceId: ctlOpenId, comp }); toast(comp ? 'Comped.' : 'Comp removed.', 'success'); }
+    catch (err) { toast('Failed: ' + (err.message || 'error'), 'error'); }
+  });
 
   async function ctlRenderOwner(d) {
     const box = document.getElementById('ctlOwner');

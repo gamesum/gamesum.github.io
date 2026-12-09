@@ -9,6 +9,7 @@
     "build": "tsc",
     "build:watch": "tsc --watch",
     "test:house": "tsc && node test_gameDay.js && node test_weather.js",
+    "test:cloudplan": "tsc && node test_cloudPlan.js",
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "npm run build && firebase deploy --only functions",
     "logs": "firebase functions:log",

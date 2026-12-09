@@ -47,6 +47,9 @@
 import * as admin from "firebase-admin";
 import { onRequest } from "firebase-functions/v2/https";
 import { createLinkCode, listLinks, revokeLink, smartHomeEnabled } from "./smartHome/links";
+// Control from anywhere plan (off until CLOUD_PLAN_ENFORCED=true; see cloudPlanCheck.js).
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const plan = require("./cloudPlanCheck");
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const ds = require("./deviceSupport");
@@ -273,11 +276,13 @@ async function appRoute(sub: string, req: Req, res: Res): Promise<void> {
   switch (sub) {
     case "status": {
       if (!one) { res.status(403).json({ error: "not paired", paired: false }); return; }
-      res.status(200).json({ paired: true, online: fastLive(one.d), smartHome: smartHomeEnabled() });
+      res.status(200).json({ paired: true, online: fastLive(one.d), smartHome: smartHomeEnabled(),
+        plan: plan.planView(one.d), planEnforced: plan.planEnforced() });
       return;
     }
     case "state": {
       if (!one) { res.status(403).json({ error: "not paired", paired: false }); return; }
+      if (!plan.planAllows(one.d)) { res.status(402).json({ error: "plan", plan: plan.planView(one.d) }); return; }
       if (!(await rateHit("state:" + one.id + ":" + one.phone, 40, 60_000))) {
         res.status(429).json({ error: "slow down" });
         return;
@@ -287,6 +292,7 @@ async function appRoute(sub: string, req: Req, res: Res): Promise<void> {
     }
     case "command": {
       if (!one) { res.status(403).json({ error: "not paired", paired: false }); return; }
+      if (!plan.planAllows(one.d)) { res.status(402).json({ error: "plan", plan: plan.planView(one.d) }); return; }
       const type = String(body.type || "");
       if (type !== "state" && type !== "preset") { res.status(400).json({ error: "type" }); return; }
       try { typedBody(type, body.body); } catch (e) {
@@ -307,6 +313,7 @@ async function appRoute(sub: string, req: Req, res: Res): Promise<void> {
     case "smart-home/revoke": {
       if (!smartHomeEnabled()) { res.status(404).json({ error: "not available" }); return; }
       if (sub === "smart-home/code") {
+        if (!verified.every((v) => plan.planAllows(v.d))) { res.status(402).json({ error: "plan" }); return; }
         for (const v of verified) {
           if (!(await rateHit("linkcode:" + v.id, 12, 3600_000))) {
             res.status(429).json({ error: "slow down" });

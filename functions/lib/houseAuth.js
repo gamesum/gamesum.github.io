@@ -6,6 +6,8 @@ exports.requestedDeviceId = requestedDeviceId;
 exports.pickPair = pickPair;
 exports.verifyOwner = verifyOwner;
 const cloudCommands_1 = require("./cloudCommands");
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { planAllows } = require("./cloudPlanCheck");
 exports.DEVICE_ID = /^[0-9a-f]{12}$/;
 /**
  * True when cloud control is on for this controller and its firmware runs
@@ -17,7 +19,9 @@ function cloudControlEnabled(device) {
         return false;
     if (device.blocked === true || device.optedOut === true)
         return false;
-    return device.cloudControl === true && device.cloudFw === true;
+    // Control from anywhere plan: game day and weather are cloud features
+    // (inert until CLOUD_PLAN_ENFORCED=true; see cloudPlanCheck.js).
+    return device.cloudControl === true && device.cloudFw === true && planAllows(device);
 }
 /** The deviceId (12 lowercase hex, the MAC without colons) the request names. */
 function requestedDeviceId(req) {
