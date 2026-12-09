@@ -199,7 +199,7 @@ function flashFor(status, transitions, games) {
     if (!scored)
         return null;
     const color = status.colors.find((c) => c !== houseFeatures_1.UNLIT) || "#ffffff";
-    return { kind: "flash", body: { color, seconds: 15 } };
+    return { type: "flash", body: { color, seconds: 15 } };
 }
 const FLASH_GAP_MS = 90 * 1000;
 const MAX_GAME_MS = 8 * 60 * MINUTE;
@@ -262,7 +262,6 @@ async function runGameDay(nowMs) {
         }
     }
     const transitions = diffGames(prev, games);
-    let busy = false;
     for (const [deviceId, h] of houses) {
         const g = h.gameDay || {};
         const status = g.enabled ? gameStatusFor(g.teams || [], games) : null;
@@ -271,10 +270,7 @@ async function runGameDay(nowMs) {
         const hNext = { ...h, gameDay: { ...g, status } };
         const want = (0, houseFeatures_1.wantFor)(hNext, (0, houseFeatures_1.deviceView)(null, nowMs));
         const statusChanged = JSON.stringify(g.status ?? null) !== JSON.stringify(status);
-        const needs = statusChanged || !!flash || o?.phase === "restoring" ||
-            (want ? !o || o.key !== want.key : !!o);
-        if (o?.phase === "restoring")
-            busy = true;
+        const needs = statusChanged || !!flash || (want ? !o || o.key !== want.key : !!o);
         if (!needs)
             continue;
         try {
@@ -285,7 +281,7 @@ async function runGameDay(nowMs) {
                     const o2 = plan.override;
                     const last = cur.gameDay?.lastFlashAt || 0;
                     if (!flash || quiet || dev.lightsOn !== true || plan.commands.length || !o2 ||
-                        o2.by !== "game" || o2.dismissed || o2.phase || nowMs - last < FLASH_GAP_MS) {
+                        o2.by !== "game" || o2.dismissed || nowMs - last < FLASH_GAP_MS) {
                         return { commands: [] };
                     }
                     return { commands: [flash], patch: { gameDay: { ...(cur.gameDay || {}), lastFlashAt: nowMs } } };
@@ -299,7 +295,7 @@ async function runGameDay(nowMs) {
     const stored = {};
     for (const g of games)
         stored[g.key] = { state: g.state, scores: g.scores, startMs: g.startMs };
-    const next = busy ? nowMs + 50 * 1000 : nextCheckAt(games, nowMs);
+    const next = nextCheckAt(games, nowMs);
     await metaRef.set({ nextCheckAt: next, games: stored, checkedAt: nowMs }, { merge: false });
 }
 exports.gameDayTick = (0, scheduler_1.onSchedule)({ schedule: "every 1 minutes", region: "us-central1", memory: "256MiB", timeoutSeconds: 50, maxInstances: 1 }, async () => { await runGameDay(Date.now()); });

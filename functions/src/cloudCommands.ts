@@ -379,7 +379,10 @@ export const cloudControl = onRequest(
 /** Re-exported so every server feature imports one helper (BRIEF_COMMON.md). */
 export const queueDeviceCommand: (mac: string, cmd: {
   type: string; body: unknown; source?: string; by?: string; ttlMs?: number;
-}) => Promise<string> = ds.queueDeviceCommand;
+}, opts?: { tx?: FirebaseFirestore.Transaction; nowMs?: number }) => Promise<string> = ds.queueDeviceCommand;
+
+/** Throws Error(reason) unless [body] is valid for typed command [type]. */
+export const checkTypedBody: (type: string, body: unknown) => string = typedBody;
 
 // Exposed for tests only.
 export const _test = { parseOwnerHeader, matchOwner, fastLive, publicState };

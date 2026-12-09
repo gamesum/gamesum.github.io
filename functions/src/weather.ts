@@ -196,7 +196,7 @@ export async function runWeather(nowMs: number): Promise<void> {
     const want = wantFor(hNext, deviceView(null, nowMs));
     const o = h.override || null;
     const needs = placeChanged || JSON.stringify(prevStatus) !== JSON.stringify(status) ||
-      o?.phase === "restoring" || (want ? !o || o.key !== want.key : !!o);
+      (want ? !o || o.key !== want.key : !!o);
     if (!needs) continue;
     try {
       await settleHouse({

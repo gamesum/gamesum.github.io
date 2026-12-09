@@ -173,18 +173,22 @@ function typedBody(type, body) {
  * feature uses: the app's cloud control, Alexa, Google Home, game day,
  * weather). Returns the command id. Throws Error on a bad command.
  *   mac: "AA:BB:CC:DD:EE:FF" or "aabbccddeeff"
- *   cmd: { type, body, source, ttlMs? }
+ *   cmd: { type, body, source, by?, ttlMs? }
+ *   opts: { tx?, nowMs? }  tx: queue inside a Firestore transaction (the
+ *         caller's reads are done; this only writes). nowMs: the clock to
+ *         stamp, so several commands from one caller keep their order
+ *         (delivery is oldest createdAtMs first).
  */
-async function queueDeviceCommand(mac, cmd) {
+async function queueDeviceCommand(mac, cmd, opts) {
   const id = String(mac || "").replace(/:/g, "").toLowerCase();
   if (!DEVICE_ID.test(id)) throw new Error("bad mac");
   const type = String((cmd && cmd.type) || "");
   const body = typedBody(type, cmd && cmd.body);
   const source = clean(cmd && cmd.source, 16) || "server";
   const ttl = Math.max(10000, Math.min(TYPED_TTL_MAX_MS, Number(cmd && cmd.ttlMs) || TYPED_TTL_DEFAULT_MS));
-  const now = Date.now();
+  const now = opts && Number.isFinite(opts.nowMs) ? opts.nowMs : Date.now();
   const cref = db().collection("supportDevices").doc(id).collection("commands").doc();
-  await cref.set({
+  const doc = {
     type,
     body: JSON.parse(body),
     source,
@@ -196,7 +200,9 @@ async function queueDeviceCommand(mac, cmd) {
     deadlineMs: now + ttl,
     // Firestore TTL policy on commands.expireAt deletes it a day later.
     expireAt: admin.firestore.Timestamp.fromMillis(now + 24 * 3600 * 1000),
-  });
+  };
+  if (opts && opts.tx) opts.tx.set(cref, doc);
+  else await cref.set(doc);
   return cref.id;
 }
 

@@ -87,7 +87,7 @@ const duke = { sport: "college", espnId: "150", name: "Durham Royal", colors: ["
   const prev = stored(nhlGames);
   prev.nhl_401892890.scores["124292"] = 2;
   const t = diffGames(prev, nhlGames);
-  assert.deepStrictEqual(flashFor(s, t, nhlGames), { kind: "flash", body: { color: "#000096", seconds: 15 } });
+  assert.deepStrictEqual(flashFor(s, t, nhlGames), { type: "flash", body: { color: "#000096", seconds: 15 } });
   // The other team scoring is no flash.
   const prevOther = stored(nhlGames);
   prevOther.nhl_401892890.scores["18"] = 0;
@@ -131,7 +131,7 @@ assert.deepStrictEqual(want.pattern.colors, seattle.colors);
   // Game starts, lights on: team look, old look saved.
   const p1 = planLook({ override: null, want, dev: devOn, nowMs: T0, quiet: false, allowTurnOn: false });
   assert.strictEqual(p1.commands.length, 1);
-  assert.strictEqual(p1.commands[0].kind, "look");
+  assert.strictEqual(p1.commands[0].type, "preset");
   assert.strictEqual(p1.commands[0].body.id, "gameday-nhl-124292");
   assert.deepStrictEqual(p1.override.saved, { power: true, activeKind: "preset", activeId: "warm-white", inline: null });
   // Next minute, same game: nothing new.
@@ -140,7 +140,7 @@ assert.deepStrictEqual(want.pattern.colors, seattle.colors);
   assert.deepStrictEqual(p2.commands, []);
   // Game ends: the saved look comes back.
   const p3 = planLook({ override: p1.override, want: null, dev: showing, nowMs: T0 + 90 * MIN, quiet: true, allowTurnOn: false });
-  assert.deepStrictEqual(p3.commands, [{ kind: "look", body: { id: "warm-white" } }], "restore even in quiet hours");
+  assert.deepStrictEqual(p3.commands, [{ type: "preset", body: { id: "warm-white" } }], "restore even in quiet hours");
   assert.strictEqual(p3.override, null);
   // The customer picked another look mid-game: left alone at the end.
   const changed = { ...devOn, activeKind: "preset", activeId: "candy-cane", lastSeenMs: T0 + 30 * MIN };
@@ -160,19 +160,18 @@ assert.deepStrictEqual(want.pattern.colors, seattle.colors);
   // Quiet hours: wait too.
   const q = planLook({ override: null, want, dev: devOn, nowMs: T0, quiet: true, allowTurnOn: false });
   assert.deepStrictEqual(q.commands, []);
-  // Allowed to turn on: look now; at the end restore THEN power off, in two steps.
+  // Allowed to turn on: look now; at the end restore THEN power off, queued
+  // together in that order (typed commands go out oldest createdAtMs first).
   const p1 = planLook({ override: null, want, dev: off, nowMs: T0, quiet: false, allowTurnOn: true });
   assert.strictEqual(p1.override.turnedOn, true);
   const onNow = { ...devOn, activeKind: "inline", activeId: "gameday-nhl-124292", lastSeenMs: T0 + 60 * MIN };
   const p2 = planLook({ override: p1.override, want: null, dev: onNow, nowMs: T0 + 90 * MIN, quiet: false, allowTurnOn: true });
-  assert.strictEqual(p2.commands.length, 1);
-  assert.strictEqual(p2.trackRestore, true);
-  assert.strictEqual(p2.override.phase, "restoring");
-  const p3 = planLook({ override: p2.override, want: null, dev: onNow, nowMs: T0 + 91 * MIN, quiet: false, allowTurnOn: true, restoreSent: false });
-  assert.deepStrictEqual(p3.commands, [], "power off waits for the restore to be collected");
-  const p4 = planLook({ override: p2.override, want: null, dev: onNow, nowMs: T0 + 93 * MIN, quiet: false, allowTurnOn: true, restoreSent: true });
-  assert.deepStrictEqual(p4.commands, [{ kind: "state", body: { power: false } }]);
-  assert.strictEqual(p4.override, null);
+  assert.deepStrictEqual(p2.commands, [{ type: "preset", body: { id: "warm-white" } }, { type: "state", body: { power: false } }]);
+  assert.strictEqual(p2.override, null);
+  // The look change seen on the fast channel (stateAtMs) counts, not just check-ins.
+  const fast = { ...devOn, activeKind: "preset", activeId: "candy-cane", lastSeenMs: T0, stateAtMs: T0 + 20 * MIN };
+  const p3 = planLook({ override: p1.override, want: null, dev: fast, nowMs: T0 + 30 * MIN, quiet: false, allowTurnOn: true });
+  assert.deepStrictEqual(p3.commands, [], "customer changed it: left alone");
 }
 {
   // Snow showing, then the game starts: game look, the ORIGINAL look still saved.
@@ -198,6 +197,42 @@ assert.deepStrictEqual(restoreBody({ power: true, activeKind: "inline", activeId
   { name: "C", effect: 1, colors: ["#ff0000"], id: "christmas-chase" });
 assert.deepStrictEqual(restoreBody({ power: true, activeKind: "inline", activeId: "christmas-chase", inline: null }), { id: "warm-white" });
 assert.deepStrictEqual(restoreBody({ power: true, activeKind: "inline", activeId: "weather-snow", inline: null }), { id: "warm-white" });
+// Keys a typed preset command does not carry are dropped; an invalid spec falls back.
+assert.deepStrictEqual(restoreBody({ power: true, activeKind: "inline", activeId: "x1", inline: { name: "C", effect: 1, colors: ["#ff0000"], brightness: 80 } }),
+  { name: "C", effect: 1, colors: ["#ff0000"], id: "x1" });
+assert.deepStrictEqual(restoreBody({ power: true, activeKind: "inline", activeId: "x1", inline: { name: "C", effect: 1, colors: ["red"] } }), { id: "warm-white" });
+assert.deepStrictEqual(restoreBody({ power: true, activeKind: "preset", activeId: "../bad", inline: null }), { id: "warm-white" });
+// Every look the planner can send passes the server's typed-command check.
+{
+  const { _test: dsT } = require("./src/deviceSupport.js");
+  for (const p of [want.pattern, hf.warningPattern(), hf.snowPattern("1.9.0"), hf.snowPattern("1.8.6"),
+    hf.gamePattern({ ...status, colors: ["#000000", "#ffffff"] })]) assert.ok(dsT.typedBody("preset", p), p.id);
+  assert.ok(dsT.typedBody("flash", { color: "#000096", seconds: 15 }), "score flash body");
+  assert.ok(dsT.typedBody("state", { power: false }));
+}
+
+// ── Owner check (cloud control's pairing) ────────────────────────────────────
+{
+  const auth = require("./lib/houseAuth.js");
+  const key = "c".repeat(64), id = "aabbccddeeff";
+  const hdr = (v, extra = {}) => ({ headers: { "x-ag-owner": v }, ...extra });
+  assert.strictEqual(auth.pickPair(hdr(`${id}.${key}`)).id, id, "one pair: that controller");
+  const two = `${id}.${key},112233445566.${"d".repeat(64)}`;
+  assert.strictEqual(auth.pickPair(hdr(two)), null, "two pairs: the request must name one");
+  assert.strictEqual(auth.pickPair(hdr(two, { query: { deviceId: "112233445566" } })).id, "112233445566");
+  assert.strictEqual(auth.pickPair(hdr(two, { body: { deviceId: "AA:BB:CC:DD:EE:FF" } })).id, id);
+  assert.strictEqual(auth.pickPair(hdr(`${id}.${key}`, { query: { deviceId: "112233445566" } })), null, "named controller not in the header");
+  assert.strictEqual(auth.pickPair(hdr("Bearer x")), null);
+  assert.strictEqual(auth.pickPair(hdr(`${id}.short`)), null);
+  const on = { cloudControl: true, cloudFw: true };
+  assert.ok(auth.cloudControlEnabled(on));
+  assert.ok(auth.cloudControlEnabled({ ...on, supportOff: true }), "remote support off does not matter");
+  assert.ok(!auth.cloudControlEnabled({ ...on, cloudFw: false }), "firmware without typed commands");
+  assert.ok(!auth.cloudControlEnabled({ cloudControl: true }));
+  assert.ok(!auth.cloudControlEnabled({ ...on, cloudControl: false }));
+  assert.ok(!auth.cloudControlEnabled({ ...on, blocked: true }));
+  assert.ok(!auth.cloudControlEnabled(null));
+}
 
 // ── Quiet hours, house clock, palette, settings ──────────────────────────────
 const Q = { start: 22 * 60, end: 7 * 60 };

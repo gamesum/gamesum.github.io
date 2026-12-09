@@ -174,7 +174,7 @@ export function flashFor(
     t.type === "score" && t.eventKey === status.eventKey && t.teamId === status.espnId);
   if (!scored) return null;
   const color = status.colors.find((c) => c !== UNLIT) || "#ffffff";
-  return { kind: "flash", body: { color, seconds: 15 } };
+  return { type: "flash", body: { color, seconds: 15 } };
 }
 
 const FLASH_GAP_MS = 90 * 1000;
@@ -232,7 +232,6 @@ export async function runGameDay(nowMs: number): Promise<void> {
   }
   const transitions = diffGames(prev, games);
 
-  let busy = false;
   for (const [deviceId, h] of houses) {
     const g = h.gameDay || {};
     const status = g.enabled ? gameStatusFor(g.teams || [], games) : null;
@@ -241,9 +240,7 @@ export async function runGameDay(nowMs: number): Promise<void> {
     const hNext: HouseDoc = { ...h, gameDay: { ...g, status } };
     const want = wantFor(hNext, deviceView(null, nowMs));
     const statusChanged = JSON.stringify(g.status ?? null) !== JSON.stringify(status);
-    const needs = statusChanged || !!flash || o?.phase === "restoring" ||
-      (want ? !o || o.key !== want.key : !!o);
-    if (o?.phase === "restoring") busy = true;
+    const needs = statusChanged || !!flash || (want ? !o || o.key !== want.key : !!o);
     if (!needs) continue;
     try {
       await settleHouse({
@@ -253,7 +250,7 @@ export async function runGameDay(nowMs: number): Promise<void> {
           const o2 = plan.override;
           const last = cur.gameDay?.lastFlashAt || 0;
           if (!flash || quiet || dev.lightsOn !== true || plan.commands.length || !o2 ||
-              o2.by !== "game" || o2.dismissed || o2.phase || nowMs - last < FLASH_GAP_MS) {
+              o2.by !== "game" || o2.dismissed || nowMs - last < FLASH_GAP_MS) {
             return { commands: [] };
           }
           return { commands: [flash], patch: { gameDay: { ...(cur.gameDay || {}), lastFlashAt: nowMs } } };
@@ -266,7 +263,7 @@ export async function runGameDay(nowMs: number): Promise<void> {
 
   const stored: Record<string, StoredGame> = {};
   for (const g of games) stored[g.key] = { state: g.state, scores: g.scores, startMs: g.startMs };
-  const next = busy ? nowMs + 50 * 1000 : nextCheckAt(games, nowMs);
+  const next = nextCheckAt(games, nowMs);
   await metaRef.set({ nextCheckAt: next, games: stored, checkedAt: nowMs }, { merge: false });
 }
 

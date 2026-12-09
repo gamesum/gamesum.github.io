@@ -1,25 +1,27 @@
 /**
- * Thin owner check for the house-feature endpoints (game day, weather).
+ * Owner check for the house-feature endpoints (game day, weather), using
+ * cloud control's own pairing (cloudCommands.ts: parseOwnerHeader,
+ * verifyOwners -> matchOwner):
  *
- * TODO(cloud-control merge): replace the body of verifyOwner() and
- * cloudControlEnabled() with the cloud-control branch's own verification of
- * the X-AG-Owner pairing key. Until that branch is merged nothing here can
- * succeed in production, because no controller record carries
- * `cloudControl: true` or an `ownerKeyHash` yet: every endpoint and both
- * scheduled ticks stay inert.
+ *   supportDevices/{deviceId}.owners       {phoneId: sha256 hex of its pairing key},
+ *                                          reported by the controller at check-in
+ *   supportDevices/{deviceId}.cloudControl true while the owner has it switched on
+ *   supportDevices/{deviceId}.cloudFw      the firmware runs typed commands
  *
- * Assumed shape (to be confirmed against cloud-control on merge):
- *   supportDevices/{deviceId}.ownerKeyHash  sha256 hex of the pairing key
- *   supportDevices/{deviceId}.cloudControl  true once the owner switched it on
+ * Header: X-AG-Owner: <deviceId>.<key>[,<deviceId>.<key>...], exactly as the
+ * app's cloud control sends it. The controller is named by deviceId in the
+ * body or query; with a single pair in the header that pair's controller is used.
  */
 import * as admin from "firebase-admin";
-import * as crypto from "crypto";
+
+import { OwnerPair, parseOwnerHeader, verifyOwners } from "./cloudCommands";
 
 export const DEVICE_ID = /^[0-9a-f]{12}$/;
-const OWNER_KEY = /^[A-Za-z0-9_-]{16,128}$/;
 
 export interface OwnerCheck {
   deviceId: string;
+  /** The paired phone's id (16 hex). Never a name. */
+  phone: string;
   device: admin.firestore.DocumentData;
 }
 
@@ -30,21 +32,15 @@ export interface OwnerRequest {
   query?: Record<string, unknown>;
 }
 
-function sha256Hex(s: string): string {
-  return crypto.createHash("sha256").update(s).digest("hex");
-}
-
-function sameHex(a: unknown, b: string): boolean {
-  if (typeof a !== "string" || a.length !== b.length || !/^[0-9a-f]+$/.test(a)) return false;
-  return crypto.timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
-}
-
-/** True when the owner has cloud control switched on for this controller,
- *  and remote check-ins are not switched off or blocked. */
+/**
+ * True when cloud control is on for this controller and its firmware runs
+ * typed commands, so game day and weather may queue looks for it. Remote
+ * support being off does not matter: typed lighting commands do not need it.
+ */
 export function cloudControlEnabled(device: admin.firestore.DocumentData | undefined | null): boolean {
   if (!device) return false;
-  if (device.optedOut === true || device.blocked === true) return false;
-  return device.cloudControl === true;
+  if (device.blocked === true || device.optedOut === true) return false;
+  return device.cloudControl === true && device.cloudFw === true;
 }
 
 /** The deviceId (12 lowercase hex, the MAC without colons) the request names. */
@@ -55,17 +51,22 @@ export function requestedDeviceId(req: OwnerRequest): string | null {
   return DEVICE_ID.test(raw) ? raw : null;
 }
 
+/** Pure: the header pair the request is about, or null. */
+export function pickPair(req: OwnerRequest): OwnerPair | null {
+  const pairs = parseOwnerHeader(req.headers["x-ag-owner"]);
+  const want = requestedDeviceId(req);
+  if (want) return pairs.find((p) => p.id === want) || null;
+  return pairs.length === 1 ? pairs[0] : null;
+}
+
 /**
- * Null unless the X-AG-Owner header holds the pairing key for the named
- * controller AND cloud control is on for it.
+ * Null unless the X-AG-Owner header holds a key currently paired with the
+ * named controller AND cloud control is on for it (with typed-command firmware).
  */
 export async function verifyOwner(req: OwnerRequest): Promise<OwnerCheck | null> {
-  const key = String(req.headers["x-ag-owner"] || "");
-  const deviceId = requestedDeviceId(req);
-  if (!deviceId || !OWNER_KEY.test(key)) return null;
-  const snap = await admin.firestore().collection("supportDevices").doc(deviceId).get();
-  const d = snap.exists ? snap.data() : undefined;
-  if (!d || !sameHex(d.ownerKeyHash, sha256Hex(key))) return null;
-  if (!cloudControlEnabled(d)) return null;
-  return { deviceId, device: d };
+  const pair = pickPair(req);
+  if (!pair) return null;
+  const [v] = await verifyOwners([pair]);
+  if (!v || !cloudControlEnabled(v.d)) return null;
+  return { deviceId: v.id, phone: v.phone, device: v.d };
 }

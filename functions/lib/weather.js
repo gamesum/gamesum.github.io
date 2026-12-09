@@ -239,7 +239,7 @@ async function runWeather(nowMs) {
         const want = (0, houseFeatures_1.wantFor)(hNext, (0, houseFeatures_1.deviceView)(null, nowMs));
         const o = h.override || null;
         const needs = placeChanged || JSON.stringify(prevStatus) !== JSON.stringify(status) ||
-            o?.phase === "restoring" || (want ? !o || o.key !== want.key : !!o);
+            (want ? !o || o.key !== want.key : !!o);
         if (!needs)
             continue;
         try {

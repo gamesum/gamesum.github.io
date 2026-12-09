@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports._test = exports.queueDeviceCommand = exports.cloudControl = exports.HOLD_S = void 0;
+exports._test = exports.checkTypedBody = exports.queueDeviceCommand = exports.cloudControl = exports.HOLD_S = void 0;
 exports.rateHit = rateHit;
 exports.parseOwnerHeader = parseOwnerHeader;
 exports.matchOwner = matchOwner;
@@ -459,6 +459,8 @@ exports.cloudControl = (0, https_1.onRequest)({
 });
 /** Re-exported so every server feature imports one helper (BRIEF_COMMON.md). */
 exports.queueDeviceCommand = ds.queueDeviceCommand;
+/** Throws Error(reason) unless [body] is valid for typed command [type]. */
+exports.checkTypedBody = typedBody;
 // Exposed for tests only.
 exports._test = { parseOwnerHeader, matchOwner, fastLive, publicState };
 //# sourceMappingURL=cloudCommands.js.map

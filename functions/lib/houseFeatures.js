@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.houseFeatures = exports.HOUSES = exports.RESTORE_WAIT_MS = exports.CONFIRM_MS = exports.BadInput = exports.DEFAULT_QUIET = exports.MAX_TEAMS = exports.SPORTS = exports.UNLIT = exports.LED_PALETTE = void 0;
+exports.houseFeatures = exports.HOUSES = exports.CONFIRM_MS = exports.BadInput = exports.DEFAULT_QUIET = exports.MAX_TEAMS = exports.SPORTS = exports.UNLIT = exports.LED_PALETTE = void 0;
 exports.snapToPalette = snapToPalette;
 exports.normalizeTeam = normalizeTeam;
 exports.coarse = coarse;
@@ -56,7 +56,8 @@ exports.housesFor = housesFor;
  * (weather.ts). This file holds what both share:
  *
  *  - the settings endpoint the app calls (houseFeatures), owner-checked by
- *    houseAuth.verifyOwner and inert unless cloud control is on;
+ *    houseAuth.verifyOwner (cloud control's pairing key) and inert unless
+ *    cloud control is on;
  *  - the per-house document houseFeatures/{deviceId} (server-only, see
  *    firestore.rules);
  *  - the LOOK PLANNER: one "override" slot per house. When a feature wants a
@@ -70,7 +71,8 @@ exports.housesFor = housesFor;
  *    flashes. Putting the old look back is always allowed.
  *  - By default lights that are off are never turned on. Game day has an
  *    option to allow it; weather never turns lights on.
- *  - Nothing at all is queued unless cloud control is on for the controller.
+ *  - Nothing at all is queued unless cloud control is on for the controller
+ *    and its firmware runs typed commands (cloudFw).
  *
  * Firestore houseFeatures/{deviceId}:
  *   gameDay  {enabled, teams[], scoreFlash, onlyWhenOn, status, lastFlashAt}
@@ -83,6 +85,7 @@ exports.housesFor = housesFor;
  */
 const admin = __importStar(require("firebase-admin"));
 const https_1 = require("firebase-functions/v2/https");
+const cloudCommands_1 = require("./cloudCommands");
 const houseAuth_1 = require("./houseAuth");
 const houseCommands_1 = require("./houseCommands");
 // ── Approved LED colours (app: kLedPalette in app/lib/data/device_api.dart) ──
@@ -234,7 +237,7 @@ function publicView(h) {
     const g = h.gameDay || {};
     const w = h.weather || {};
     const q = h.quiet || exports.DEFAULT_QUIET;
-    const o = h.override && !h.override.dismissed && h.override.phase !== "restoring" ? h.override : null;
+    const o = h.override && !h.override.dismissed ? h.override : null;
     return {
         gameDay: {
             enabled: g.enabled ?? false, teams: g.teams || [],
@@ -284,6 +287,7 @@ function deviceView(d, nowMs) {
         activeId: typeof st.activeId === "string" ? st.activeId : "",
         inline: parseField(snap.inline),
         lastSeenMs,
+        stateAtMs: d && typeof d.stateAtMs === "number" ? d.stateAtMs : null,
         fw: String((d && d.fw) || ""),
         localMinute,
     };
@@ -373,14 +377,33 @@ function wantFor(h, dev) {
 const OWN_LOOK = /^(gameday-|weather-)/;
 /** After this, a look of ours that the controller does not show was changed by the customer. */
 exports.CONFIRM_MS = 5 * 60 * 1000;
-/** Give up waiting for the restore to be collected (controller offline). */
-exports.RESTORE_WAIT_MS = 30 * 60 * 1000;
+/** The keys a typed preset command carries (deviceSupport.js typedBody). */
+const PRESET_KEYS = ["id", "name", "description", "category", "subcategory", "effect", "speed", "density",
+    "colors", "colorCounts", "perLed"];
+function validPreset(b) {
+    try {
+        (0, cloudCommands_1.checkTypedBody)("preset", b);
+        return true;
+    }
+    catch (_) {
+        return false;
+    }
+}
 function restoreBody(saved) {
     if (saved.activeId && !OWN_LOOK.test(saved.activeId)) {
-        if (saved.activeKind === "preset" || saved.activeKind === "pattern")
-            return { id: saved.activeId };
+        if (saved.activeKind === "preset" || saved.activeKind === "pattern") {
+            const b = { id: saved.activeId };
+            if (validPreset(b))
+                return b;
+        }
         if (saved.activeKind === "inline" && saved.inline && "effect" in saved.inline) {
-            return { ...saved.inline, id: saved.activeId };
+            const b = {};
+            for (const k of PRESET_KEYS)
+                if (k in saved.inline)
+                    b[k] = saved.inline[k];
+            b.id = saved.activeId;
+            if (validPreset(b))
+                return b;
         }
     }
     // An app look the controller has not reported in full (firmware before the
@@ -389,7 +412,8 @@ function restoreBody(saved) {
     return { id: "warm-white" };
 }
 function lookGone(o, dev) {
-    if (dev.lastSeenMs === null || dev.lastSeenMs < o.appliedAt + exports.CONFIRM_MS)
+    const seen = Math.max(dev.lastSeenMs ?? -1, dev.stateAtMs ?? -1);
+    if (seen < 0 || seen < o.appliedAt + exports.CONFIRM_MS)
         return false;
     return !(dev.activeKind === "inline" && dev.activeId === o.lookId);
 }
@@ -397,13 +421,6 @@ function lookGone(o, dev) {
 function planLook(p) {
     const { want, dev, nowMs } = p;
     let o = p.override;
-    if (o && o.phase === "restoring") {
-        if (p.restoreSent)
-            return { commands: [{ kind: "state", body: { power: false } }], override: null };
-        if (nowMs - (o.restoreAt || 0) > exports.RESTORE_WAIT_MS)
-            return { commands: [], override: null };
-        return { commands: [], override: o };
-    }
     if (o && !o.dismissed && lookGone(o, dev))
         o = { ...o, dismissed: true };
     if (want) {
@@ -419,7 +436,7 @@ function planLook(p) {
             power: dev.lightsOn, activeKind: dev.activeKind, activeId: dev.activeId, inline: dev.inline,
         };
         return {
-            commands: [{ kind: "look", body: want.pattern }],
+            commands: [{ type: "preset", body: want.pattern }],
             override: {
                 by: want.by, key: want.key, lookId: want.pattern.id, saved,
                 appliedAt: nowMs, turnedOn: keep ? o.turnedOn : !on,
@@ -430,13 +447,14 @@ function planLook(p) {
         return { commands: [], override: null };
     if (o.dismissed)
         return { commands: [], override: null };
-    const restore = { kind: "look", body: restoreBody(o.saved) };
+    const restore = { type: "preset", body: restoreBody(o.saved) };
     // presets/apply always switches the lights on, so lights that should end up
-    // off get a power off once the restore has been collected.
+    // off get a power off right after the restore. Both are typed commands with
+    // createdAtMs (queued as nowMs, nowMs+1), handed out oldest first and run
+    // in order, so the power off never lands before the restore.
     const powerOff = dev.lightsOn === false || (o.turnedOn && o.saved.power === false);
-    if (powerOff) {
-        return { commands: [restore], override: { ...o, phase: "restoring", restoreAt: nowMs }, trackRestore: true };
-    }
+    if (powerOff)
+        return { commands: [restore, { type: "state", body: { power: false } }], override: null };
     return { commands: [restore], override: null };
 }
 // ── Applying a plan to one house (transaction) ──────────────────────────────
@@ -483,18 +501,12 @@ async function settleHouse(args) {
             tx.set(ref, defined({ ...h, override: null, overrideActive: false }), { merge: false });
             return 0;
         }
-        let restoreSent = false;
         const o = h.override || null;
-        if (o && o.phase === "restoring" && o.restoreCommandId) {
-            const c = await tx.get(devRef.collection("commands").doc(o.restoreCommandId));
-            restoreSent = !c.exists || c.data().status !== "queued";
-        }
         const quiet = inQuietHours(houseMinute(h, dev, args.nowMs), h.quiet || exports.DEFAULT_QUIET);
         const want = wantFor(h, dev);
         const plan = planLook({
             override: o, want, dev, nowMs: args.nowMs, quiet,
             allowTurnOn: want?.by === "game" && h.gameDay?.onlyWhenOn === false,
-            restoreSent,
         });
         const commands = [...plan.commands];
         if (args.extra) {
@@ -503,10 +515,9 @@ async function settleHouse(args) {
             if (ex.patch)
                 h = merge(h, ex.patch);
         }
-        const ids = (0, houseCommands_1.queueInTx)(tx, args.deviceId, commands, args.source, args.nowMs);
-        let override = plan.override;
-        if (override && plan.trackRestore)
-            override = { ...override, restoreCommandId: ids[0] };
+        // All reads are done above: queueing only writes.
+        await (0, houseCommands_1.queueInTx)(tx, args.deviceId, commands, args.source, args.nowMs);
+        const override = plan.override;
         const next = { ...h, override, overrideActive: !!override };
         // Nothing changed (say, waiting for the lights to come on): no write.
         if (!commands.length && JSON.stringify(next) === JSON.stringify({ ...prev, override: prev.override ?? null,
@@ -531,7 +542,7 @@ async function housesFor(feature) {
 // ── Settings endpoint ───────────────────────────────────────────────────────
 // GET  ?deviceId=<12 hex>               -> publicView
 // POST {deviceId, gameDay?, weather?, quiet?, utcOffsetMinutes?} -> publicView
-// Header X-AG-Owner: the controller's pairing key (cloud control).
+// Header X-AG-Owner: <deviceId>.<pairing key>[,...], as cloud control sends it.
 exports.houseFeatures = (0, https_1.onRequest)({ region: "us-central1", memory: "256MiB", maxInstances: 5, timeoutSeconds: 20, cors: false }, async (req, res) => {
     try {
         if (req.method !== "GET" && req.method !== "POST") {
@@ -544,6 +555,12 @@ exports.houseFeatures = (0, https_1.onRequest)({ region: "us-central1", memory: 
         }
         const owner = await (0, houseAuth_1.verifyOwner)(req);
         if (!owner) {
+            // Bounded per IP like cloud control's own app routes.
+            const ip = String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+            if (!(await (0, cloudCommands_1.rateHit)("owner-fail:" + ip, 300, 3600000))) {
+                res.status(429).json({ error: "slow down" });
+                return;
+            }
             res.status(403).json({ error: "cloud control is off for this controller" });
             return;
         }

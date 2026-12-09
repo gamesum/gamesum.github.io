@@ -1,67 +1,50 @@
 /**
- * Commands that game day and weather queue for a controller, on the remote
- * support path (supportDevices/{deviceId}/commands, collected at check-in).
+ * Commands that game day and weather queue for a controller. They are cloud
+ * control's typed lighting commands, queued with its queueDeviceCommand
+ * (cloudCommands.ts / deviceSupport.js), so they ride the fast channel when
+ * the controller is on it and the check-in otherwise:
  *
- * TODO(cloud-control merge): cloud-control writes functions/src/cloudCommands.ts
- * with queueDeviceCommand(mac, cmd). The Firestore shapes below are the shared
- * ones, so switching over is a matter of calling that instead of tx.set here.
+ *  - a LOOK (team colours, snow, warning, putting the old look back):
+ *    {type:"preset", body:<presets/apply body: {id} or a full spec>}
+ *  - POWER OFF: {type:"state", body:{power:false}}
+ *  - the score FLASH: {type:"flash", body:{color, seconds}}
  *
- * Two envelopes are used, both already in the shared contract:
- *  - A LOOK (team colours, snow, warning, putting the old look back) uses the
- *    remote-support envelope {method:"POST", path:"/api/v1/presets/apply",
- *    body:"<json>"}. The local /api/v1/state body has no field for a look
- *    (power, brightness, speed, reverse, paused only), and presets/apply is
- *    already on the firmware's allowlist since 1.4.0, so this works on every
- *    controller that checks in today.
- *  - POWER OFF is {type:"state", body:{power:false}} and the score flash is
- *    {type:"flash", body:{color, seconds}}, exactly as in BRIEF_COMMON. Older
- *    firmware / check-in code does not know them and lets them expire.
+ * Typed commands run when cloud control is on even if remote support is off,
+ * and only on firmware that reports cloudFw; the planner sends nothing to a
+ * controller without both (houseAuth.cloudControlEnabled).
  *
- * The look and power commands carry different createdAt types, so a power off
- * is only ever queued after the look before it has been handed out (see the
- * "restoring" phase in houseFeatures.ts): their order never depends on sorting.
+ * Order: every typed command carries createdAtMs and is handed out oldest
+ * first, and the controller runs one reply's commands in order. Commands
+ * queued together get nowMs, nowMs+1, ... so "put the old look back, then
+ * power off" arrives in that order.
  */
 import * as admin from "firebase-admin";
 
+import { queueDeviceCommand } from "./cloudCommands";
+
 export type Source = "gameday" | "weather";
 
-export interface LookCommand {
-  kind: "look";
-  /** The inline pattern (or {id}) body for POST /api/v1/presets/apply. */
-  body: Record<string, unknown>;
-}
-export interface StateCommand { kind: "state"; body: { power?: boolean; brightness?: number } }
-export interface FlashCommand { kind: "flash"; body: { color: string; seconds: number } }
-export type HouseCommand = LookCommand | StateCommand | FlashCommand;
+export interface PresetCommand { type: "preset"; body: Record<string, unknown> }
+export interface StateCommand { type: "state"; body: { power?: boolean; brightness?: number } }
+export interface FlashCommand { type: "flash"; body: { color: string; seconds: number } }
+export type HouseCommand = PresetCommand | StateCommand | FlashCommand;
 
-/** The Firestore document for one command. Pure, for tests. */
-export function commandDoc(cmd: HouseCommand, source: Source, nowMs: number): Record<string, unknown> {
-  if (cmd.kind === "look") {
-    return {
-      method: "POST",
-      path: "/api/v1/presets/apply",
-      body: JSON.stringify(cmd.body),
-      status: "queued",
-      source,
-      note: source === "gameday" ? "Game day" : "Weather",
-      createdAt: admin.firestore.Timestamp.fromMillis(nowMs),
-      createdBy: `system:${source}`,
-    };
-  }
-  return { type: cmd.kind, body: cmd.body, source, createdAt: nowMs, status: "queued" };
+/** How long each command may wait for the controller before it is dropped. */
+export function ttlFor(cmd: HouseCommand): number {
+  // A score flash is pointless minutes later; looks and power off may wait
+  // out a short outage (the server's maximum is an hour).
+  return cmd.type === "flash" ? 2 * 60 * 1000 : 60 * 60 * 1000;
 }
 
-/** Queues [cmds] inside [tx]; returns the new command ids in order. */
-export function queueInTx(
+/** Queues [cmds] inside [tx] (all reads done), in order; returns their ids. */
+export async function queueInTx(
   tx: admin.firestore.Transaction, deviceId: string, cmds: HouseCommand[], source: Source, nowMs: number,
-): string[] {
-  const col = admin.firestore().collection("supportDevices").doc(deviceId).collection("commands");
+): Promise<string[]> {
   const ids: string[] = [];
-  cmds.forEach((c, i) => {
-    const ref = col.doc();
-    // +i keeps several commands from one tick in order.
-    tx.set(ref, commandDoc(c, source, nowMs + i));
-    ids.push(ref.id);
-  });
+  for (let i = 0; i < cmds.length; i++) {
+    const c = cmds[i];
+    ids.push(await queueDeviceCommand(deviceId,
+      { type: c.type, body: c.body, source, ttlMs: ttlFor(c) }, { tx, nowMs: nowMs + i }));
+  }
   return ids;
 }

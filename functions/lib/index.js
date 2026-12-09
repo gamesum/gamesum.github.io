@@ -110,8 +110,8 @@ Object.defineProperty(exports, "adminCommunityBan", { enumerable: true, get: fun
 Object.defineProperty(exports, "adminCommunityUnban", { enumerable: true, get: function () { return community_1.adminCommunityUnban; } });
 Object.defineProperty(exports, "adminCommunityStats", { enumerable: true, get: function () { return community_1.adminCommunityStats; } });
 Object.defineProperty(exports, "communityAiRank", { enumerable: true, get: function () { return community_1.communityAiRank; } });
-// Game day and weather looks for houses with cloud control (inert until the
-// cloud-control branch marks controllers) — see ./houseFeatures.ts.
+// Game day and weather looks for houses with cloud control on (typed commands
+// via cloudCommands.queueDeviceCommand; inert otherwise) — see ./houseFeatures.ts.
 var houseFeatures_1 = require("./houseFeatures");
 Object.defineProperty(exports, "houseFeatures", { enumerable: true, get: function () { return houseFeatures_1.houseFeatures; } });
 var gameDay_1 = require("./gameDay");
