@@ -274,7 +274,8 @@ function parseCloudBlock(v) {
 /** Hand out queued commands, oldest first, and mark them sent, all in one
  *  transaction so two requests can never deliver the same command. Expires
  *  stale ones. opts.supportOn: method/path (support) commands may go out.
- *  opts.typedOk: this controller understands typed commands. */
+ *  opts.typedOk: this controller understands typed commands.
+ *  opts.cloudOn: false = cloud control is switched off (typed commands expire). */
 async function takeCommands(ref, now, opts) {
     return db().runTransaction(async (tx) => {
         const snap = await tx.get(ref.collection("commands").where("status", "==", "queued").limit(50));
@@ -298,6 +299,11 @@ async function takeCommands(ref, now, opts) {
                 }
                 if (!why && !opts.typedOk)
                     why = "firmware too old";
+                // Typed commands exist only for cloud control: none run once the
+                // customer has switched it off (the firmware would still run them
+                // while remote support is on).
+                if (!why && opts.cloudOn === false)
+                    why = "cloud control off";
                 if (!why && now > (c.deadlineMs || created + TYPED_TTL_DEFAULT_MS))
                     why = "too late";
                 if (!why)
@@ -609,7 +615,7 @@ exports.deviceCheckin = onRequest({ region: "us-central1", memory: "256MiB", max
             await sb.commit();
         }
         // Hand out queued commands, oldest first; expire stale ones.
-        const { out, more } = await takeCommands(ref, now, { supportOn, typedOk: !!cloud });
+        const { out, more } = await takeCommands(ref, now, { supportOn, typedOk: !!cloud, cloudOn: !!cloud && cloud.enabled });
         const until = verdict.d.supportUntil?.toMillis?.() || 0;
         const poll = until > now || more || out.length ? POLL_SESSION_S : POLL_IDLE_S;
         const reply = { poll, commands: out };
