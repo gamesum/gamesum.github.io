@@ -8,7 +8,7 @@ const houseAuth = require("./lib/houseAuth.js");
 
 const DAY = 24 * 3600 * 1000;
 const now = Date.UTC(2026, 11, 9);
-const dev = (cloudPlan) => ({ cloudControl: true, cloudFw: true, ...(cloudPlan ? { cloudPlan } : {}) });
+const dev = (cloudPlan) => ({ cloudControl: true, cloudFw: true, owners: { "0123456789abcdef": "ab".repeat(32) }, ...(cloudPlan ? { cloudPlan } : {}) });
 
 // ── the flag: off by default, nothing changes for anyone ───────────────────────
 delete process.env.CLOUD_PLAN_ENFORCED;
