@@ -1,0 +1,464 @@
+"use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+exports._test = exports.queueDeviceCommand = exports.cloudControl = exports.HOLD_S = void 0;
+exports.rateHit = rateHit;
+exports.parseOwnerHeader = parseOwnerHeader;
+exports.matchOwner = matchOwner;
+exports.verifyOwners = verifyOwners;
+exports.fastLive = fastLive;
+exports.publicState = publicState;
+exports.waitForResult = waitForResult;
+exports.sendAndWait = sendAndWait;
+/**
+ * Cloud control: "Control from anywhere" in the AFTERGLO app, and the fast
+ * channel that Alexa and Google Home commands also ride on.
+ *
+ * ONE HTTPS function, `cloudControl`, with two kinds of caller:
+ *
+ *   /device/wait   the controller's long-poll (firmware with cloud control).
+ *                  Authenticated exactly like the check-in: X-AG-Mac +
+ *                  X-AG-Secret (the controller's own 256-bit secret; only its
+ *                  SHA-256 is stored). Held open up to ~25 s and answered the
+ *                  moment a command is queued (a Firestore listener), so a tap
+ *                  in the app lands in about a second.
+ *   /app/...       the customer's app, away from home. Authenticated by a
+ *                  pairing key in the X-AG-Owner header (NOT Authorization:
+ *                  Google's front end treats any Bearer value there as a
+ *                  Google identity token and refuses the request).
+ *
+ * One function on purpose: controllers hold it open all the time, so it is
+ * always warm, and the app's requests never wait for a cold start.
+ *
+ * PAIRING (no customer accounts, no passwords):
+ *   1. Only on the home network, the app asks the controller to pair
+ *      (POST /api/v1/cloud/pair, a local route no cloud command can reach;
+ *      refused over the setup hotspot, whose password is shared).
+ *   2. The controller makes a random 256-bit key, keeps only its SHA-256, and
+ *      hands the key to the app once.
+ *   3. At its next check-in (made at once) the controller reports the hashes
+ *      of every paired phone. The server stores exactly that list: the
+ *      controller is the source of truth. "Remove all phones" or switching
+ *      the feature off on the controller empties it, and every phone and
+ *      every Alexa / Google link for that controller stops working at the
+ *      next check-in (the pairing epoch changes too).
+ *   4. The app sends the key in X-AG-Owner; the server hashes it and compares
+ *      against that list in constant time.
+ *
+ * WHAT A PAIRED PHONE CAN DO: read the state the controller last reported,
+ * and queue typed lighting commands (state / preset). Nothing else: the
+ * controller maps each type to one fixed local route and refuses the rest,
+ * and it never sends WiFi credentials or its location anywhere.
+ *
+ * Header format: X-AG-Owner: <deviceId>.<key>[,<deviceId>.<key>...]
+ *   deviceId = the MAC as 12 lowercase hex, key = 64 lowercase hex. A house
+ *   with several controllers sends one pair per controller (at most 8).
+ */
+const admin = __importStar(require("firebase-admin"));
+const https_1 = require("firebase-functions/v2/https");
+const crypto = __importStar(require("crypto"));
+const links_1 = require("./smartHome/links");
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const ds = require("./deviceSupport");
+const { MAC, DEVICE_ID, SECRET, sha256Hex, sameHash, field, takeCommands, recordResults, typedBody, } = ds._internal;
+const db = () => admin.firestore();
+exports.HOLD_S = 25; // how long a device wait is held
+const HOLD_MAX_S = 50;
+const FAST_LIVE_MS = 75000; // a wait seen this recently = on the fast channel
+const APP_WAIT_MS = 9000; // the app waits this long for the result
+const KEY = /^[0-9a-f]{64}$/;
+const MAX_OWNER_PAIRS = 8;
+const MAX_BODY_BYTES = 16 * 1024;
+// ── Rate limits ───────────────────────────────────────────────────────────────
+function ipOf(req) {
+    return String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+}
+/** Count one hit against [key] in a fixed window; false once over [limit]. */
+async function rateHit(key, limit, windowMs) {
+    const win = Math.floor(Date.now() / windowMs);
+    const ref = db().collection("cloudRate").doc(`${sha256Hex("ag-rate:" + key).slice(0, 32)}_${win}`);
+    return db().runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        const n = snap.exists ? (snap.data()?.n || 0) : 0;
+        if (n >= limit)
+            return false;
+        tx.set(ref, {
+            n: n + 1,
+            // Firestore TTL policy on cloudRate.expireAt deletes old windows.
+            expireAt: admin.firestore.Timestamp.fromMillis((win + 2) * windowMs),
+        }, { merge: true });
+        return true;
+    });
+}
+function parseOwnerHeader(v) {
+    const raw = String(v || "");
+    if (!raw || raw.length > MAX_OWNER_PAIRS * 80)
+        return [];
+    const out = [];
+    for (const part of raw.split(",").slice(0, MAX_OWNER_PAIRS)) {
+        const [id, key] = part.trim().split(".");
+        if (DEVICE_ID.test(id || "") && KEY.test(key || "") && !out.some((o) => o.id === id)) {
+            out.push({ id, key });
+        }
+    }
+    return out;
+}
+/** The phone id whose key hash matches, or null. Constant-time per compare. */
+function matchOwner(owners, key) {
+    if (!owners || typeof owners !== "object")
+        return null;
+    const h = sha256Hex(key);
+    let found = null;
+    for (const [pid, hash] of Object.entries(owners)) {
+        if (typeof hash === "string" && SECRET.test(hash) && sameHash(hash, h))
+            found = pid;
+    }
+    return found;
+}
+/** Every controller in the header whose key is currently paired with it. */
+async function verifyOwners(pairs) {
+    const out = [];
+    for (const p of pairs) {
+        const ref = db().collection("supportDevices").doc(p.id);
+        const snap = await ref.get();
+        const d = snap.exists ? snap.data() : null;
+        if (!d || d.blocked === true || d.cloudControl !== true)
+            continue;
+        const phone = matchOwner(d.owners, p.key);
+        if (phone)
+            out.push({ id: p.id, phone, d, ref });
+    }
+    return out;
+}
+function fastLive(d, now = Date.now()) {
+    return typeof d.waitAtMs === "number" && now - d.waitAtMs < FAST_LIVE_MS;
+}
+function parseField(s) {
+    if (typeof s !== "string")
+        return null;
+    try {
+        return JSON.parse(s);
+    }
+    catch (_) {
+        return null;
+    }
+}
+/** What the app (and the smart-home handlers) may know about a controller. */
+function publicState(d, now = Date.now()) {
+    const snap = d.snapshot || {};
+    return {
+        name: typeof d.name === "string" ? d.name : "",
+        fw: typeof d.fw === "string" ? d.fw : "",
+        online: fastLive(d, now),
+        lastSeenMs: d.lastSeen?.toMillis?.() || null,
+        stateAtMs: typeof d.stateAtMs === "number" ? d.stateAtMs : null,
+        state: parseField(snap.state),
+        segments: parseField(snap.segments),
+        schedule: parseField(snap.schedule),
+    };
+}
+/** Wait until [cref] reaches a final status, or [ms] pass. Returns its data. */
+function waitForResult(cref, ms) {
+    return new Promise((resolve) => {
+        let done = false;
+        let unsub = () => undefined;
+        let last = null;
+        const finish = () => {
+            if (done)
+                return;
+            done = true;
+            clearTimeout(t);
+            unsub();
+            resolve(last);
+        };
+        const t = setTimeout(finish, ms);
+        unsub = cref.onSnapshot((s) => {
+            last = s.exists ? s.data() : null;
+            const st = last && last.status;
+            if (st && !["queued", "sent"].includes(st))
+                finish();
+        }, () => finish());
+    });
+}
+/** Queue a typed command for a controller on the fast channel and wait for
+ *  its result. Shared by the app endpoint and the smart-home handlers. */
+async function sendAndWait(id, type, body, source, by, waitMs = APP_WAIT_MS) {
+    const cid = await ds.queueDeviceCommand(id, { type, body, source, by, ttlMs: 60000 });
+    const cref = db().collection("supportDevices").doc(id).collection("commands").doc(cid);
+    const r = await waitForResult(cref, waitMs);
+    if (!r || r.status === "queued" || r.status === "sent") {
+        return { status: "timeout", httpStatus: 0, state: null };
+    }
+    const httpStatus = Number(r.result?.status) || 0;
+    let state = null;
+    try {
+        const parsed = JSON.parse(String(r.result?.body || ""));
+        if (parsed && typeof parsed === "object" && typeof parsed.power === "boolean")
+            state = parsed;
+    }
+    catch (_) { /* not JSON (truncated or an error text) */ }
+    return { status: r.status === "done" ? "done" : "failed", httpStatus, state };
+}
+// ── The controller's long-poll ────────────────────────────────────────────────
+function holdForCommands(ref, ms, res) {
+    return new Promise((resolve) => {
+        let done = false;
+        let unsub = () => undefined;
+        const finish = () => {
+            if (done)
+                return;
+            done = true;
+            clearTimeout(t);
+            unsub();
+            resolve();
+        };
+        const t = setTimeout(finish, ms);
+        // The controller went away: stop listening. (res, not req: on current
+        // Node a request's "close" fires as soon as its body has been read.)
+        res.on("close", finish);
+        unsub = ref.collection("commands").where("status", "==", "queued").limit(1)
+            .onSnapshot((s) => { if (!s.empty)
+            finish(); }, () => finish());
+    });
+}
+async function deviceWait(req, res) {
+    if (req.method !== "POST") {
+        res.status(405).json({ error: "method" });
+        return;
+    }
+    const mac = String(req.headers["x-ag-mac"] || "").toUpperCase();
+    const secret = String(req.headers["x-ag-secret"] || "");
+    if (!MAC.test(mac) || !SECRET.test(secret)) {
+        res.status(400).json({ error: "bad request" });
+        return;
+    }
+    if ((req.rawBody?.length || 0) > MAX_BODY_BYTES) {
+        res.status(413).json({ error: "too large" });
+        return;
+    }
+    const id = mac.replace(/:/g, "").toLowerCase();
+    const ref = db().collection("supportDevices").doc(id);
+    const snap = await ref.get();
+    const d = snap.exists ? snap.data() : null;
+    // No enrollment here: a controller enrolls through its check-in only.
+    if (!d || !d.secretHash || !sameHash(d.secretHash, sha256Hex(secret))) {
+        if (!(await rateHit("wait-fail:" + ipOf(req), 30, 3600000))) {
+            res.status(429).json({ error: "slow down" });
+            return;
+        }
+        res.status(401).json({ error: "refused" });
+        return;
+    }
+    if (d.blocked === true) {
+        res.status(410).json({ error: "refused" });
+        return;
+    }
+    const body = (req.body && typeof req.body === "object" ? req.body : {});
+    await recordResults(ref, body.results);
+    // Switched off (or the check-in that says it is on has not landed yet):
+    // tell the controller to come back later. It also re-checks its own switch.
+    if (d.cloudControl !== true) {
+        res.status(200).json({ commands: [], retry: 60 });
+        return;
+    }
+    const now = Date.now();
+    const waitId = crypto.randomBytes(8).toString("hex");
+    const upd = { waitAtMs: now, waitId };
+    // The controller sends its state only when it changed since the last wait.
+    const st = body.state;
+    if (st && typeof st === "object" && !Array.isArray(st) && typeof st.power === "boolean") {
+        upd["snapshot.state"] = field(st);
+        upd.stateAtMs = now;
+    }
+    await ref.update(upd);
+    const opts = { supportOn: d.supportOff !== true, typedOk: d.cloudFw === true };
+    let taken = await takeCommands(ref, now, opts);
+    if (!taken.out.length) {
+        const want = Number(body.hold);
+        const holdS = Number.isFinite(want) && want >= 0 ? Math.min(HOLD_MAX_S, want) : exports.HOLD_S;
+        if (holdS > 0) {
+            await holdForCommands(ref, holdS * 1000, res);
+            // A newer wait from the same controller (this one's connection died
+            // and it reconnected) owns delivery now; this one returns empty so a
+            // command is never handed to a socket nobody reads.
+            const cur = await ref.get();
+            if (cur.data()?.waitId === waitId)
+                taken = await takeCommands(ref, Date.now(), opts);
+        }
+    }
+    res.status(200).json({ commands: taken.out, hold: exports.HOLD_S });
+}
+// ── The app, away from home ──────────────────────────────────────────────────
+async function appRoute(sub, req, res) {
+    if (req.method !== "POST") {
+        res.status(405).json({ error: "method" });
+        return;
+    }
+    if ((req.rawBody?.length || 0) > MAX_BODY_BYTES) {
+        res.status(413).json({ error: "too large" });
+        return;
+    }
+    const pairs = parseOwnerHeader(req.headers["x-ag-owner"]);
+    if (!pairs.length) {
+        res.status(400).json({ error: "pairing key required" });
+        return;
+    }
+    const body = (req.body && typeof req.body === "object" ? req.body : {});
+    const verified = await verifyOwners(pairs);
+    if (!verified.length) {
+        // Bounded per IP, generous: phones on one mobile-carrier address share it.
+        if (!(await rateHit("owner-fail:" + ipOf(req), 300, 3600000))) {
+            res.status(429).json({ error: "slow down" });
+            return;
+        }
+        res.status(403).json({ error: "not paired", paired: false });
+        return;
+    }
+    const want = String(body.device || "").toLowerCase();
+    const one = verified.find((v) => v.id === want) || null;
+    switch (sub) {
+        case "status": {
+            if (!one) {
+                res.status(403).json({ error: "not paired", paired: false });
+                return;
+            }
+            res.status(200).json({ paired: true, online: fastLive(one.d), smartHome: (0, links_1.smartHomeEnabled)() });
+            return;
+        }
+        case "state": {
+            if (!one) {
+                res.status(403).json({ error: "not paired", paired: false });
+                return;
+            }
+            if (!(await rateHit("state:" + one.id + ":" + one.phone, 40, 60000))) {
+                res.status(429).json({ error: "slow down" });
+                return;
+            }
+            res.status(200).json({ paired: true, ...publicState(one.d) });
+            return;
+        }
+        case "command": {
+            if (!one) {
+                res.status(403).json({ error: "not paired", paired: false });
+                return;
+            }
+            const type = String(body.type || "");
+            if (type !== "state" && type !== "preset") {
+                res.status(400).json({ error: "type" });
+                return;
+            }
+            try {
+                typedBody(type, body.body);
+            }
+            catch (e) {
+                res.status(400).json({ error: String(e.message).slice(0, 80) });
+                return;
+            }
+            if (!(await rateHit("cmd:" + one.id, 60, 60000)) || !(await rateHit("cmd-day:" + one.id, 3000, 86400000))) {
+                res.status(429).json({ error: "slow down" });
+                return;
+            }
+            if (!fastLive(one.d)) {
+                res.status(409).json({ error: "offline", online: false });
+                return;
+            }
+            const r = await sendAndWait(one.id, type, body.body, "app", one.phone);
+            res.status(200).json(r);
+            return;
+        }
+        case "smart-home/code":
+        case "smart-home/links":
+        case "smart-home/revoke": {
+            if (!(0, links_1.smartHomeEnabled)()) {
+                res.status(404).json({ error: "not available" });
+                return;
+            }
+            if (sub === "smart-home/code") {
+                for (const v of verified) {
+                    if (!(await rateHit("linkcode:" + v.id, 12, 3600000))) {
+                        res.status(429).json({ error: "slow down" });
+                        return;
+                    }
+                }
+                res.status(200).json(await (0, links_1.createLinkCode)(verified.map((v) => ({ id: v.id, epoch: Number(v.d.pairEpoch) || 0 }))));
+            }
+            else if (sub === "smart-home/links") {
+                res.status(200).json({ links: await (0, links_1.listLinks)(verified.map((v) => v.id)) });
+            }
+            else {
+                const ok = await (0, links_1.revokeLink)(String(body.link || ""), verified.map((v) => v.id));
+                res.status(ok ? 200 : 404).json({ ok });
+            }
+            return;
+        }
+        default:
+            res.status(404).json({ error: "not found" });
+    }
+}
+exports.cloudControl = (0, https_1.onRequest)({
+    region: "us-central1",
+    // Controllers hold requests open; concurrency lets one instance carry many.
+    concurrency: 200,
+    cpu: 1,
+    memory: "512MiB",
+    timeoutSeconds: 70,
+    maxInstances: 10,
+    cors: false,
+}, async (req, res) => {
+    const r = req;
+    const s = res;
+    try {
+        const path = String(req.path || "/");
+        if (path === "/device/wait") {
+            await deviceWait(r, s);
+            return;
+        }
+        if (path.startsWith("/app/")) {
+            await appRoute(path.slice(5), r, s);
+            return;
+        }
+        s.status(404).json({ error: "not found" });
+    }
+    catch (e) {
+        console.error("cloudControl failed", String(e?.message).slice(0, 200));
+        if (!res.headersSent)
+            s.status(500).json({ error: "server" });
+    }
+});
+/** Re-exported so every server feature imports one helper (BRIEF_COMMON.md). */
+exports.queueDeviceCommand = ds.queueDeviceCommand;
+// Exposed for tests only.
+exports._test = { parseOwnerHeader, matchOwner, fastLive, publicState };
+//# sourceMappingURL=cloudCommands.js.map

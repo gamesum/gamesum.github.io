@@ -36,8 +36,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ensureSuperAdminOnCreate = exports.ensureSuperAdminClaim = exports.confirmUpload = exports.userDeleteUpload = exports.addToLibrary = exports.onUserDocChanged = exports.apiMe = exports.mintAppToken = exports.deleteOwnReview = exports.submitReview = exports.getDownloadUrl = exports.stripeWebhook = exports.createCheckout = exports.sequenceList = exports.getListings = exports.uploadSequence = exports.recordPurchase = exports.purchases = exports.communityAiRank = exports.adminCommunityStats = exports.adminCommunityUnban = exports.adminCommunityBan = exports.adminCommunitySetStatus = exports.adminCommunityList = exports.communityDelete = exports.communityApplied = exports.communityReport = exports.communityReview = exports.communitySubmit = exports.communityRename = exports.communityRegister = exports.communityGet = exports.communityList = exports.firmwareBin = exports.firmwareManifest = exports.onGiveawayEntryCreated = exports.onEmailSignupCreated = exports.emailSignup = exports.onContactSubmissionCreated = exports.supportOwners = exports.supportAssignSerial = exports.supportSetBlocked = exports.supportResetEnrollment = exports.supportSession = exports.supportQueueCommand = exports.deviceCheckin = exports.reportHours = exports.aiPattern = exports.aiAsk = exports.aiPreset = void 0;
-exports.adminSetCreatorVerification = exports.requestCreatorVerification = exports.adminPurgeSeedData = exports.adminReplyFeedback = exports.adminDeleteFeedback = exports.submitFeedback = exports.processPendingDeletions = exports.adminRequestUserDeletion = exports.userCancelDeletion = exports.userRequestDataDeletion = exports.exportMyData = exports.userRequestDataExport = exports.userAcceptCreatorAgreement = exports.adminDmcaAction = exports.submitDmcaNotice = exports.adminListCreatorsPayoutStatus = exports.checkConnectStatus = exports.createConnectOnboardingLink = exports.createConnectAccount = exports.adminRefundPurchase = exports.adminClaimBootstrap = exports.adminListUsers = exports.adminDeleteUpload = exports.adminSetUploadStatus = exports.adminDisableUser = exports.adminSetUserRole = void 0;
+exports.onUserDocChanged = exports.apiMe = exports.mintAppToken = exports.deleteOwnReview = exports.submitReview = exports.getDownloadUrl = exports.stripeWebhook = exports.createCheckout = exports.sequenceList = exports.getListings = exports.uploadSequence = exports.recordPurchase = exports.purchases = exports.weatherTick = exports.gameDayTick = exports.houseFeatures = exports.communityAiRank = exports.adminCommunityStats = exports.adminCommunityUnban = exports.adminCommunityBan = exports.adminCommunitySetStatus = exports.adminCommunityList = exports.communityDelete = exports.communityApplied = exports.communityReport = exports.communityReview = exports.communitySubmit = exports.communityRename = exports.communityRegister = exports.communityGet = exports.communityList = exports.firmwareBin = exports.firmwareManifest = exports.submitLead = exports.onGiveawayEntryCreated = exports.onEmailSignupCreated = exports.emailSignup = exports.onContactSubmissionCreated = exports.cloudControl = exports.supportOwners = exports.supportAssignSerial = exports.supportSetBlocked = exports.supportResetEnrollment = exports.supportSession = exports.supportQueueCommand = exports.deviceCheckin = exports.reportHours = exports.aiPattern = exports.aiAsk = exports.aiPreset = void 0;
+exports.adminSetCreatorVerification = exports.requestCreatorVerification = exports.adminPurgeSeedData = exports.adminReplyFeedback = exports.adminDeleteFeedback = exports.submitFeedback = exports.processPendingDeletions = exports.adminRequestUserDeletion = exports.userCancelDeletion = exports.userRequestDataDeletion = exports.exportMyData = exports.userRequestDataExport = exports.userAcceptCreatorAgreement = exports.adminDmcaAction = exports.submitDmcaNotice = exports.adminListCreatorsPayoutStatus = exports.checkConnectStatus = exports.createConnectOnboardingLink = exports.createConnectAccount = exports.adminRefundPurchase = exports.adminClaimBootstrap = exports.adminListUsers = exports.adminDeleteUpload = exports.adminSetUploadStatus = exports.adminDisableUser = exports.adminSetUserRole = exports.ensureSuperAdminOnCreate = exports.ensureSuperAdminClaim = exports.confirmUpload = exports.userDeleteUpload = exports.addToLibrary = void 0;
 const admin = __importStar(require("firebase-admin"));
 const functions = __importStar(require("firebase-functions"));
 const params_1 = require("firebase-functions/params");
@@ -70,6 +70,11 @@ Object.defineProperty(exports, "supportAssignSerial", { enumerable: true, get: f
 // Who owns a controller serial, asked live from Porchlight (needs AG_SUPPORT_LINK_KEY).
 var supportOwners_1 = require("./supportOwners");
 Object.defineProperty(exports, "supportOwners", { enumerable: true, get: function () { return supportOwners_1.supportOwners; } });
+// Control from anywhere: the controller's fast channel + the paired app's
+// endpoints (no secrets) — see ./cloudCommands.ts. Alexa / Google Home live in
+// ./smartHome and are NOT exported yet (tools/smart-home/SETUP.md).
+var cloudCommands_1 = require("./cloudCommands");
+Object.defineProperty(exports, "cloudControl", { enumerable: true, get: function () { return cloudCommands_1.cloudControl; } });
 // Emails afterglolights@gmail.com whenever a website lead arrives: quote forms
 // (contact_submissions), homepage email signups (/api/signup -> email_signups),
 // and giveaway entries that want a quote — see ./contactNotify.ts.
@@ -78,6 +83,10 @@ Object.defineProperty(exports, "onContactSubmissionCreated", { enumerable: true,
 Object.defineProperty(exports, "emailSignup", { enumerable: true, get: function () { return contactNotify_1.emailSignup; } });
 Object.defineProperty(exports, "onEmailSignupCreated", { enumerable: true, get: function () { return contactNotify_1.onEmailSignupCreated; } });
 Object.defineProperty(exports, "onGiveawayEntryCreated", { enumerable: true, get: function () { return contactNotify_1.onGiveawayEntryCreated; } });
+// POST /api/lead: quote forms behind Cloudflare Turnstile, and the log of bots
+// the forms caught (contact_spam) — see ./submitLead.ts.
+var submitLead_1 = require("./submitLead");
+Object.defineProperty(exports, "submitLead", { enumerable: true, get: function () { return submitLead_1.submitLead; } });
 // Serves controller firmware to docs/firmware.html same-origin, because GitHub
 // release assets can't be fetched cross-origin — see ./firmwareProxy.ts.
 var firmwareProxy_1 = require("./firmwareProxy");
@@ -101,6 +110,14 @@ Object.defineProperty(exports, "adminCommunityBan", { enumerable: true, get: fun
 Object.defineProperty(exports, "adminCommunityUnban", { enumerable: true, get: function () { return community_1.adminCommunityUnban; } });
 Object.defineProperty(exports, "adminCommunityStats", { enumerable: true, get: function () { return community_1.adminCommunityStats; } });
 Object.defineProperty(exports, "communityAiRank", { enumerable: true, get: function () { return community_1.communityAiRank; } });
+// Game day and weather looks for houses with cloud control (inert until the
+// cloud-control branch marks controllers) — see ./houseFeatures.ts.
+var houseFeatures_1 = require("./houseFeatures");
+Object.defineProperty(exports, "houseFeatures", { enumerable: true, get: function () { return houseFeatures_1.houseFeatures; } });
+var gameDay_1 = require("./gameDay");
+Object.defineProperty(exports, "gameDayTick", { enumerable: true, get: function () { return gameDay_1.gameDayTick; } });
+var weather_1 = require("./weather");
+Object.defineProperty(exports, "weatherTick", { enumerable: true, get: function () { return weather_1.weatherTick; } });
 admin.initializeApp({
     storageBucket: "afterglo-website-fbb89.firebasestorage.app",
 });
