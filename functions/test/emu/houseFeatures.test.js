@@ -200,3 +200,50 @@ test("weather: snow look when it snows and no warning", async () => {
   assert.strictEqual(sent[0].body.id, "weather-snow");
   assert.strictEqual(sent[0].body.effect, 18, "fw 1.9.1 draws snow");
 });
+
+test("handoff: Remove all phones deletes the house settings; nothing runs until the new owner saves", async () => {
+  const x = await house({ gameDay: { enabled: true, teams: [SEATTLE] }, weather: { enabled: true, lat: 47.66, lon: -117.43 } });
+  const ref = h.db().collection("houseFeatures").doc(x.c.id);
+  assert.ok((await ref.get()).exists);
+  // Remove all phones (cloud control stays on), then the new owner pairs.
+  x.c.phones = [];
+  x.c.epoch += 1;
+  await h.checkin(x.c);
+  assert.strictEqual((await ref.get()).exists, false, "settings deleted at the handoff");
+  const np = h.newPhone();
+  await h.pair(x.c, np);
+  const newOwn = h.ownerHeader([x.c, np]);
+  await resetGameDay();
+  fakeEspn(fx("espn_nhl_scoreboard.json"));
+  await gd.runGameDay(Date.now());
+  const alerts = fx("nws_alerts_active.json");
+  alerts.features[2].properties.event = "Winter Storm Warning";
+  weatherFakes(alerts);
+  await wx.runWeather(NOW_W);
+  assert.strictEqual((await commands(x.c)).length, 0, "nothing from the old owner's settings");
+  const v = await settings(newOwn, { deviceId: x.c.id }, "GET");
+  assert.strictEqual(v.json.gameDay.enabled, false);
+  assert.strictEqual(v.json.weather.enabled, false);
+  assert.strictEqual(v.json.weather.hasLocation, false);
+  // The new owner turns game day on: it works for them.
+  assert.strictEqual((await settings(newOwn, { deviceId: x.c.id, quiet: NO_QUIET, gameDay: { enabled: true, teams: [SEATTLE] } })).status, 200);
+  h.clearFakes();
+  fakeEspn(fx("espn_nhl_scoreboard.json"));
+  await resetGameDay();
+  await gd.runGameDay(Date.now());
+  assert.strictEqual((await commands(x.c, "gameday")).length, 1);
+});
+
+test("cloud control off and on again keeps the house settings", async () => {
+  const x = await house({ gameDay: { enabled: true, teams: [SEATTLE] } });
+  const ref = h.db().collection("houseFeatures").doc(x.c.id);
+  x.c.cloud = false;
+  x.c.epoch += 1;
+  await h.checkin(x.c);
+  assert.ok((await ref.get()).exists, "kept while off");
+  x.c.cloud = true;
+  x.c.epoch += 1;
+  await h.checkin(x.c);
+  assert.ok((await ref.get()).exists, "kept after on again");
+  assert.strictEqual((await settings(x.own, { deviceId: x.c.id }, "GET")).json.gameDay.enabled, true);
+});

@@ -182,7 +182,19 @@ exports.smartHomeGoogle = functionsV1
             return;
         }
         const auth = String(req.headers.authorization || "");
-        const grant = await (0, core_1.verifyAccess)(auth.startsWith("Bearer ") ? auth.slice(7) : "");
+        const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+        const grant = await (0, core_1.verifyAccess)(token);
+        // The person unlinked in Google Home: honour it even with an expired
+        // access token ("expired" means the token itself matched its grant).
+        const body = (req.body || {});
+        const intent = Array.isArray(body.inputs) ? String((body.inputs[0] || {}).intent || "") : "";
+        if (grant === "expired" && intent === "action.devices.DISCONNECT") {
+            const gid = (0, core_1.grantIdOf)(token);
+            if (gid)
+                await (0, core_1.revokeGrant)(gid, "google");
+            res.status(200).json({});
+            return;
+        }
         // 401 makes Google refresh the token (expired) or ask to relink.
         if (!grant || grant === "expired") {
             res.status(401).json({ error: "invalid_token" });

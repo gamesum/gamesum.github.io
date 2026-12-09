@@ -559,6 +559,14 @@ exports.deviceCheckin = onRequest({ region: "us-central1", memory: "256MiB", max
             // Online for the app / Alexa / Google: the stream was up when the
             // controller closed it for this check-in (it also proves it on a take).
             upd.streamAtMs = cloud.enabled && cloud.live ? now : FieldValue.delete();
+            // Every phone removed with cloud control on ("Remove all phones": the
+            // house changing hands): the house feature settings (game day,
+            // weather) go too, once, so a new owner starts clean. Switching cloud
+            // control off and on keeps them.
+            if (cloud.enabled && !Object.keys(cloud.owners).length)
+                upd.houseCleared = true;
+            else if (Object.keys(cloud.owners).length)
+                upd.houseCleared = FieldValue.delete();
         }
         // The fast channel's stream id: issued, kept, rotated or dropped.
         const chan = await rtdbChannel.channelForCheckin(verdict.d, cloud, now, () => FieldValue.delete());
@@ -567,6 +575,9 @@ exports.deviceCheckin = onRequest({ region: "us-central1", memory: "256MiB", max
         // phone removed on the controller is gone here too. The enrollment
         // transaction above guarantees the document exists.
         await ref.update(upd);
+        if (upd.houseCleared === true && !(verdict.d && verdict.d.houseCleared === true)) {
+            await db().collection("houseFeatures").doc(id).delete();
+        }
         // LED type watch: an update must never change what strip the controller
         // drives (a customer's RGB came back as RGBW after one). The last setup
         // seen is kept with the firmware it ran; a change ACROSS a firmware

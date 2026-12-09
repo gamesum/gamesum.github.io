@@ -344,3 +344,24 @@ test("link code covers every controller the phone holds a key for, and is rate l
   await h.db().collection("cloudRate").doc(h.rateDocId("linkcode:" + a.id, 3600_000)).set({ n: 12 });
   assert.strictEqual((await app("smart-home/code", both, {})).status, 429);
 });
+
+test("Google DISCONNECT with an expired access token still revokes the link", async () => {
+  const { tok } = await linked("google");
+  const grantId = tok.access_token.split(".")[0];
+  await h.db().collection("smartHomeGrants").doc(grantId).update({ accessExpMs: Date.now() - 1 });
+  // Any other intent with an expired token: 401 (Google refreshes).
+  assert.strictEqual((await google(tok.access_token, { requestId: "e", inputs: [{ intent: "action.devices.SYNC" }] })).status, 401);
+  const dis = await google(tok.access_token, { requestId: "d", inputs: [{ intent: "action.devices.DISCONNECT" }] });
+  assert.strictEqual(dis.status, 200);
+  assert.strictEqual((await h.db().collection("smartHomeGrants").doc(grantId).get()).data().revoked, true);
+  const rf = await h.call("smartHomeToken", "", { form: { grant_type: "refresh_token", refresh_token: tok.refresh_token,
+    client_id: "afterglo-google", client_secret: process.env.AG_GOOGLE_CLIENT_SECRET } });
+  assert.strictEqual(rf.json.error, "invalid_grant");
+  // A forged token for that grant id (wrong secret) cannot revoke anything.
+  const other = await linked("google");
+  const oid = other.tok.access_token.split(".")[0];
+  await h.db().collection("smartHomeGrants").doc(oid).update({ accessExpMs: Date.now() - 1 });
+  const forged = `${oid}.${"A".repeat(43)}`;
+  assert.strictEqual((await google(forged, { requestId: "f", inputs: [{ intent: "action.devices.DISCONNECT" }] })).status, 401);
+  assert.strictEqual((await h.db().collection("smartHomeGrants").doc(oid).get()).data().revoked, false);
+});
