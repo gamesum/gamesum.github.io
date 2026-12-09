@@ -1,0 +1,11 @@
+{
+ "properties": {
+  "gridId": "OTX",
+  "gridX": 25,
+  "gridY": 115,
+  "forecastHourly": "https://api.weather.gov/gridpoints/OTX/25,115/forecast/hourly",
+  "forecastZone": "https://api.weather.gov/zones/forecast/WAZ048",
+  "county": "https://api.weather.gov/zones/county/WAC007",
+  "timeZone": "America/Los_Angeles"
+ }
+}

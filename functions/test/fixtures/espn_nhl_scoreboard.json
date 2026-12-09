@@ -1,0 +1,142 @@
+{
+ "events": [
+  {
+   "id": "401892881",
+   "date": "2026-12-09T00:00Z",
+   "name": "Vegas Golden Knights at Montreal Canadiens",
+   "shortName": "VGK @ MTL",
+   "status": {
+    "period": 3,
+    "displayClock": "0:00",
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401892881",
+     "competitors": [
+      {
+       "id": "10",
+       "homeAway": "home",
+       "score": "3",
+       "team": {
+        "id": "10",
+        "abbreviation": "MTL",
+        "displayName": "Montreal Canadiens"
+       }
+      },
+      {
+       "id": "37",
+       "homeAway": "away",
+       "score": "5",
+       "team": {
+        "id": "37",
+        "abbreviation": "VGK",
+        "displayName": "Vegas Golden Knights"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401892882",
+   "date": "2026-12-09T00:00Z",
+   "name": "Anaheim Ducks at Ottawa Senators",
+   "shortName": "ANA @ OTT",
+   "status": {
+    "period": 3,
+    "displayClock": "0:00",
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401892882",
+     "competitors": [
+      {
+       "id": "14",
+       "homeAway": "home",
+       "score": "6",
+       "team": {
+        "id": "14",
+        "abbreviation": "OTT",
+        "displayName": "Ottawa Senators"
+       }
+      },
+      {
+       "id": "25",
+       "homeAway": "away",
+       "score": "1",
+       "team": {
+        "id": "25",
+        "abbreviation": "ANA",
+        "displayName": "Anaheim Ducks"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401892890",
+   "date": "2026-12-09T03:00Z",
+   "name": "Seattle Kraken at San Jose Sharks",
+   "shortName": "SEA @ SJ",
+   "status": {
+    "period": 2,
+    "displayClock": "15:25",
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in",
+     "completed": false,
+     "description": "In Progress",
+     "detail": "15:25 - 2nd Period",
+     "shortDetail": "15:25 - 2nd"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401892890",
+     "competitors": [
+      {
+       "id": "18",
+       "homeAway": "home",
+       "score": "1",
+       "team": {
+        "id": "18",
+        "abbreviation": "SJ",
+        "displayName": "San Jose Sharks"
+       }
+      },
+      {
+       "id": "124292",
+       "homeAway": "away",
+       "score": "3",
+       "team": {
+        "id": "124292",
+        "abbreviation": "SEA",
+        "displayName": "Seattle Kraken"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

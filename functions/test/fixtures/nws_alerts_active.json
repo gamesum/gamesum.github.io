@@ -1,0 +1,134 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1963c0323c333c154d9b80e34b89782fd7f5e518.001.1",
+   "type": "Feature",
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.1963c0323c333c154d9b80e34b89782fd7f5e518.001.1",
+    "areaDesc": "Municipality of Skagway; Haines Borough and Klukwan",
+    "geocode": {
+     "SAME": [
+      "002230",
+      "002100"
+     ],
+     "UGC": [
+      "AKZ318",
+      "AKZ319"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/AKZ318",
+     "https://api.weather.gov/zones/forecast/AKZ319"
+    ],
+    "sent": "2026-12-08T15:49:00-09:00",
+    "effective": "2026-12-08T15:49:00-09:00",
+    "onset": "2026-12-09T03:00:00-09:00",
+    "expires": "2026-12-09T00:00:00-09:00",
+    "ends": "2026-12-10T03:00:00-09:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Weather Advisory",
+    "headline": "Winter Weather Advisory issued December 8 at 3:49PM AKST until December 10 at 3:00AM AKST by NWS Juneau AK"
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b5197c1025dea2a46e08f517434eb7831af30b1a.001.1",
+   "type": "Feature",
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.b5197c1025dea2a46e08f517434eb7831af30b1a.001.1",
+    "areaDesc": "Upper Slopes of the Eastern Washington Cascades Crest",
+    "geocode": {
+     "SAME": [
+      "053037",
+      "053077"
+     ],
+     "UGC": [
+      "WAZ522"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/WAZ522"
+    ],
+    "sent": "2026-12-08T14:35:00-08:00",
+    "effective": "2026-12-08T14:35:00-08:00",
+    "onset": "2026-12-10T13:00:00-08:00",
+    "expires": "2026-12-08T23:15:00-08:00",
+    "ends": "2026-12-11T22:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Weather Advisory",
+    "headline": "Winter Weather Advisory issued December 8 at 2:35PM PST until December 11 at 10:00PM PST by NWS Pendleton OR"
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9692bf21f2274048babe107ff85105b0f76cbb54.001.2",
+   "type": "Feature",
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.9692bf21f2274048babe107ff85105b0f76cbb54.001.2",
+    "areaDesc": "Western Chelan County",
+    "geocode": {
+     "SAME": [
+      "053007"
+     ],
+     "UGC": [
+      "WAZ048"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/WAZ048"
+    ],
+    "sent": "2026-12-08T11:14:00-08:00",
+    "effective": "2026-12-08T11:14:00-08:00",
+    "onset": "2026-12-08T16:00:00-08:00",
+    "expires": "2026-12-09T09:00:00-08:00",
+    "ends": "2026-12-09T10:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Weather Advisory",
+    "headline": "Winter Weather Advisory issued December 8 at 11:14AM PST until December 9 at 10:00AM PST by NWS Spokane WA"
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.f8e7d7f36c98866168da6d03a6d2dcd9b6f1bc3d.001.2",
+   "type": "Feature",
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.f8e7d7f36c98866168da6d03a6d2dcd9b6f1bc3d.001.2",
+    "areaDesc": "Cascades of Whatcom and Skagit Counties",
+    "geocode": {
+     "SAME": [
+      "053073",
+      "053057"
+     ],
+     "UGC": [
+      "WAZ301"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/WAZ301"
+    ],
+    "sent": "2026-12-08T11:08:00-08:00",
+    "effective": "2026-12-08T11:08:00-08:00",
+    "onset": "2026-12-08T11:08:00-08:00",
+    "expires": "2026-12-08T21:00:00-08:00",
+    "ends": "2026-12-09T04:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Weather Advisory",
+    "headline": "Winter Weather Advisory issued December 8 at 11:08AM PST until December 9 at 4:00AM PST by NWS Seattle WA"
+   }
+  }
+ ]
+}

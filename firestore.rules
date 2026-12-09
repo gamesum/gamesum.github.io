@@ -235,6 +235,21 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ── BEGIN server-features (game day + weather) ──────────────────────────
+    // Server-only: the houseFeatures endpoint (owner-checked) and the
+    // gameDayTick / weatherTick schedules write these with the Admin SDK.
+    // houseFeatures holds a coarse house location, so no client reads it.
+    match /houseFeatures/{deviceId} {
+      allow read, write: if false;
+    }
+    match /gameDayMeta/{docId} {
+      allow read, write: if false;
+    }
+    match /nwsCache/{gridKey} {
+      allow read, write: if false;
+    }
+    // ── END server-features ─────────────────────────────────────────────────
+
     // Default deny
     match /{document=**} {
       allow read, write: if false;

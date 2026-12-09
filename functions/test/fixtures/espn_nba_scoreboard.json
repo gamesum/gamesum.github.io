@@ -1,0 +1,96 @@
+{
+ "events": [
+  {
+   "id": "401937079",
+   "date": "2026-12-09T00:00Z",
+   "name": "Boston Celtics at Atlanta Hawks",
+   "shortName": "BOS @ ATL",
+   "status": {
+    "period": 4,
+    "displayClock": "0.0",
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401937079",
+     "competitors": [
+      {
+       "id": "1",
+       "homeAway": "home",
+       "score": "97",
+       "team": {
+        "id": "1",
+        "abbreviation": "ATL",
+        "displayName": "Atlanta Hawks"
+       }
+      },
+      {
+       "id": "2",
+       "homeAway": "away",
+       "score": "111",
+       "team": {
+        "id": "2",
+        "abbreviation": "BOS",
+        "displayName": "Boston Celtics"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401937080",
+   "date": "2026-12-09T02:30Z",
+   "name": "San Antonio Spurs at Memphis Grizzlies",
+   "shortName": "SA @ MEM",
+   "status": {
+    "period": 2,
+    "displayClock": "0.1",
+    "type": {
+     "id": "23",
+     "name": "STATUS_HALFTIME",
+     "state": "in",
+     "completed": false,
+     "description": "Halftime",
+     "detail": "Halftime",
+     "shortDetail": "Halftime"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401937080",
+     "competitors": [
+      {
+       "id": "29",
+       "homeAway": "home",
+       "score": "49",
+       "team": {
+        "id": "29",
+        "abbreviation": "MEM",
+        "displayName": "Memphis Grizzlies"
+       }
+      },
+      {
+       "id": "24",
+       "homeAway": "away",
+       "score": "62",
+       "team": {
+        "id": "24",
+        "abbreviation": "SA",
+        "displayName": "San Antonio Spurs"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

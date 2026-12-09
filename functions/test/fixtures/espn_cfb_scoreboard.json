@@ -1,0 +1,50 @@
+{
+ "events": [
+  {
+   "id": "401862844",
+   "date": "2026-12-12T20:00Z",
+   "name": "Navy Midshipmen at Army Black Knights",
+   "shortName": "NAVY VS ARMY",
+   "status": {
+    "period": 0,
+    "displayClock": "0:00",
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Sat, December 12th at 3:00 PM EST",
+     "shortDetail": "12/12 - 3:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401862844",
+     "competitors": [
+      {
+       "id": "349",
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "349",
+        "abbreviation": "ARMY",
+        "displayName": "Army Black Knights"
+       }
+      },
+      {
+       "id": "2426",
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "2426",
+        "abbreviation": "NAVY",
+        "displayName": "Navy Midshipmen"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

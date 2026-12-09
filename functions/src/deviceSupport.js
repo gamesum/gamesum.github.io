@@ -244,6 +244,9 @@ exports.deviceCheckin = onRequest(
           segments: field(body.segments),
           schedule: field(body.schedule),
           diag: field(body.diag),
+          // The app look on screen, from firmware that sends it, so game day
+          // and weather can put it back afterwards (houseFeatures.ts).
+          inline: field(body.inline),
         },
       }, { merge: true });
 
