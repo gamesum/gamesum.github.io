@@ -8,3 +8,4 @@ export {
   adminCommunityList, adminCommunitySetStatus, adminCommunityBan, adminCommunityUnban, adminCommunityStats,
 } from "./admin";
 export { communityAiRank } from "./aiRank";
+export { communityPurgeRemoved } from "./purge";

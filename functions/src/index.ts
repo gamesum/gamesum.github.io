@@ -49,7 +49,7 @@ export {
   communityList, communityGet, communityRegister, communityRename, communitySubmit,
   communityReview, communityReport, communityApplied, communityDelete,
   adminCommunityList, adminCommunitySetStatus, adminCommunityBan, adminCommunityUnban, adminCommunityStats,
-  communityAiRank,
+  communityAiRank, communityPurgeRemoved,
 } from "./community";
 
 // Game day and weather looks for houses with cloud control on (typed commands

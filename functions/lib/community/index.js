@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.communityAiRank = exports.adminCommunityStats = exports.adminCommunityUnban = exports.adminCommunityBan = exports.adminCommunitySetStatus = exports.adminCommunityList = exports.communityDelete = exports.communityApplied = exports.communityReport = exports.communityReview = exports.communitySubmit = exports.communityRename = exports.communityRegister = exports.communityGet = exports.communityList = void 0;
+exports.communityPurgeRemoved = exports.communityAiRank = exports.adminCommunityStats = exports.adminCommunityUnban = exports.adminCommunityBan = exports.adminCommunitySetStatus = exports.adminCommunityList = exports.communityDelete = exports.communityApplied = exports.communityReport = exports.communityReview = exports.communitySubmit = exports.communityRename = exports.communityRegister = exports.communityGet = exports.communityList = void 0;
 // Community library of looks and sequences — see api.ts (public HTTP),
 // admin.ts (moderation callables) and aiRank.ts (nightly Claude pass).
 var api_1 = require("./api");
@@ -21,4 +21,6 @@ Object.defineProperty(exports, "adminCommunityUnban", { enumerable: true, get: f
 Object.defineProperty(exports, "adminCommunityStats", { enumerable: true, get: function () { return admin_1.adminCommunityStats; } });
 var aiRank_1 = require("./aiRank");
 Object.defineProperty(exports, "communityAiRank", { enumerable: true, get: function () { return aiRank_1.communityAiRank; } });
+var purge_1 = require("./purge");
+Object.defineProperty(exports, "communityPurgeRemoved", { enumerable: true, get: function () { return purge_1.communityPurgeRemoved; } });
 //# sourceMappingURL=index.js.map
