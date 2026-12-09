@@ -20,6 +20,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
   <script src="js/firebase-auth.js"></script>
   <script src="js/avatar.js"></script>
+  <script src="js/led-preview.js"></script>
+  <script src="js/admin-community.js" defer></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -512,6 +514,7 @@
         <div class="side-label">Support</div>
         <button class="nav-item active" data-tab="controllers">Controllers <span class="nav-count" id="countControllers"></span></button>
         <button class="nav-item" data-tab="feedback">App feedback <span class="nav-count" id="countFeedback"></span></button>
+        <button class="nav-item" data-tab="community">Community <span class="nav-count" id="countCommunity"></span></button>
       </div>
       <div class="side-group">
         <div class="side-label">Records</div>
@@ -519,7 +522,7 @@
         <button class="nav-item" data-tab="audit">Audit log</button>
       </div>
       <details class="side-group retired" id="retiredGroup">
-        <summary>Community (retired)</summary>
+        <summary>Marketplace (retired)</summary>
         <button class="nav-item" data-tab="stats">Overview</button>
         <button class="nav-item" data-tab="users">Users</button>
         <button class="nav-item" data-tab="creators-verify">Creator verification</button>
@@ -893,6 +896,42 @@
       </div>
     </section>
 
+    <!-- COMMUNITY LIBRARY (looks + sequences shared from the app) — js/admin-community.js -->
+    <section class="section" id="section-community">
+      <div class="stats-grid" id="cmStats"></div>
+      <div class="panel" style="margin-top:18px;">
+        <div class="panel-head">
+          <div class="panel-title" id="cmTitle">Reports queue</div>
+          <div class="panel-tools">
+            <div class="search">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="cmSearch" placeholder="Filter this list" autocomplete="off" />
+            </div>
+            <button class="btn btn-sm btn-icon" id="cmRefresh" title="Refresh" aria-label="Refresh">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+          </div>
+        </div>
+        <div style="padding: 12px 20px; border-bottom: 1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap;" role="group" aria-label="Community view">
+          <button class="tab-chip active" data-cm="reports">Reports</button>
+          <button class="tab-chip" data-cm="items:live">Live posts</button>
+          <button class="tab-chip" data-cm="items:hidden">Hidden posts</button>
+          <button class="tab-chip" data-cm="items:removed">Removed posts</button>
+          <button class="tab-chip" data-cm="reviews:live">Reviews</button>
+          <button class="tab-chip" data-cm="reviews:hidden">Hidden reviews</button>
+          <button class="tab-chip" data-cm="installs:banned">Bans</button>
+          <button class="tab-chip" data-cm="installs">People</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="cmHead"></thead>
+            <tbody id="cmBody"><tr><td class="empty-row">Loading.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="cell-sub" style="margin-top:12px;">Hide takes a post or review out of the app and website but keeps it; Remove is final. Three reports from different people hide a post automatically until you decide. Ban stops posting, reviewing and reporting; the lights and the rest of the app keep working. Rules: <a href="community-guidelines.html" target="_blank" rel="noopener">community guidelines</a>.</div>
+    </section>
+
     <!-- CONTROLLERS (remote support) -->
     <section class="section active" id="section-controllers">
       <div class="fleet" id="ctlFleet"></div>
@@ -1241,6 +1280,7 @@
   const SECTION_META = {
     'controllers':     ['Controllers', 'Remote support for controllers on firmware 1.4.0 or newer. Click a row to open it.'],
     'feedback':        ['App feedback', 'Sent from the AFTERGLO app.'],
+    'community':       ['Community', 'Looks and sequences shared from the app. Reports, moderation and bans.'],
     'data-requests':   ['Data requests', 'Account export and deletion requests.'],
     'audit':           ['Audit log', 'Every admin action, newest first.'],
     'stats':           ['Community overview', ''],
@@ -1255,6 +1295,7 @@
   const RETIRED = new Set(['stats', 'users', 'creators-verify', 'uploads', 'purchases', 'disputes', 'dmca', 'giveaway']);
   // Retired sections load on first visit instead of on every page load.
   const LOADERS = {
+    'community':       () => (window.loadCommunityAdmin ? window.loadCommunityAdmin() : Promise.resolve()),
     'stats':           () => Promise.all([loadUsers(), loadUploads(), loadPurchases()]).then(renderStats),
     'users':           () => loadUsers(),
     'creators-verify': () => loadUsers(),
@@ -1303,6 +1344,7 @@
   async function initDashboard() {
     dashboardReady = true;
     showSection((window.location.hash || '').slice(1).toLowerCase() || 'controllers', false);
+    if (window.communityBadge) window.communityBadge();
     await Promise.all([loadControllers(), loadFeedback(), loadDataRequests(), loadAudit()]);
     setCount('countFeedback', feedbackCache.filter(f => (f.status || 'new') === 'new').length);
     setCount('countDataReq', dataReqCache.filter(r => r.status === 'pending').length);

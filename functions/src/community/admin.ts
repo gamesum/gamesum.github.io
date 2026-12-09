@@ -1,0 +1,224 @@
+/**
+ * Community moderation callables for docs/admin.html (Firebase Auth admin
+ * claim; same requireAdmin as the remote-support callables). Every change is
+ * written to admin_audit.
+ *
+ *   adminCommunityList      {type: items|reviews|reports|installs, status?, installId?, itemId?, limit?}
+ *   adminCommunitySetStatus {type: item|review, id, status: live|hidden|removed, note?}
+ *   adminCommunityBan       {installId, reason, days? (0 = permanent), hideContent?}
+ *   adminCommunityUnban     {installId}
+ *   adminCommunityStats     {}
+ */
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+import { FieldValue } from "firebase-admin/firestore";
+import { INSTALLS, ITEMS, REPORTS, REVIEWS, db, invalidateCache, recomputeItem } from "./store";
+import { cleanText } from "./filter";
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { _internal } = require("../deviceSupport");
+const requireAdmin: (request: any) => Promise<string> = _internal.requireAdmin;
+const callOpts = { region: "us-central1", memory: "256MiB" as const, maxInstances: 5 };
+
+const STATUSES = new Set(["live", "hidden", "removed"]);
+const SAFE_ID = /^[A-Za-z0-9_]{6,64}$/;
+
+async function audit(request: any, action: string, target: string, extra: any) {
+  try {
+    await db().collection("admin_audit").add({
+      actor: request.auth?.uid || null, actorEmail: request.auth?.token?.email || null,
+      action, target, targetCollection: "community", extra: extra || null,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+  } catch (e: any) {
+    console.error("audit failed", String(e && e.message).slice(0, 200));
+  }
+}
+
+function safeId(raw: unknown, what: string): string {
+  const id = String(raw || "");
+  if (!SAFE_ID.test(id)) throw new HttpsError("invalid-argument", `Bad ${what}.`);
+  return id;
+}
+
+const rowOf = (s: FirebaseFirestore.DocumentSnapshot) => {
+  const d: any = { id: s.id, ...s.data() };
+  delete d.tokenHash;
+  delete d.words;
+  return d;
+};
+
+export const adminCommunityList = onCall(callOpts, async (request) => {
+  await requireAdmin(request);
+  const data = request.data || {};
+  const type = String(data.type || "items");
+  const limit = Math.min(500, Math.max(1, parseInt(String(data.limit || "200"), 10) || 200));
+  const status = STATUSES.has(String(data.status)) ? String(data.status) : "";
+
+  if (type === "items" || type === "reviews") {
+    let q: FirebaseFirestore.Query = db().collection(type === "items" ? ITEMS : REVIEWS);
+    if (data.installId) q = q.where(type === "items" ? "authorId" : "installId", "==", safeId(data.installId, "install"));
+    else if (type === "reviews" && data.itemId) q = q.where("itemId", "==", safeId(data.itemId, "item"));
+    else if (status) q = q.where("status", "==", status);
+    const snap = await q.orderBy("createdAt", "desc").limit(limit).get();
+    let rows = snap.docs.map(rowOf);
+    if (status && (data.installId || data.itemId)) rows = rows.filter((r: any) => r.status === status);
+    if (type === "reviews") {
+      // Attach the item title so the admin can see what a review is about.
+      const ids = [...new Set(rows.map((r: any) => r.itemId).filter(Boolean))].slice(0, 300);
+      const titles: Record<string, string> = {};
+      for (let i = 0; i < ids.length; i += 100) {
+        const refs = ids.slice(i, i + 100).map((id) => db().collection(ITEMS).doc(id as string));
+        const snaps = refs.length ? await db().getAll(...refs) : [];
+        snaps.forEach((s) => { if (s.exists) titles[s.id] = s.get("title"); });
+      }
+      rows = rows.map((r: any) => ({ ...r, itemTitle: titles[r.itemId] || "" }));
+    }
+    return { rows };
+  }
+
+  if (type === "reports") {
+    const open = data.open === false ? false : true;
+    const snap = await db().collection(REPORTS).where("open", "==", open)
+      .orderBy("createdAt", "desc").limit(limit).get();
+    const rows = snap.docs.map(rowOf);
+    // Group by target and attach a short summary of it.
+    const targets = new Map<string, any>();
+    for (const r of rows as any[]) {
+      const key = r.reviewId ? `r:${r.reviewId}` : `i:${r.itemId}`;
+      if (!targets.has(key)) {
+        targets.set(key, { key, type: r.reviewId ? "review" : "item", itemId: r.itemId, reviewId: r.reviewId || null, reports: [] });
+      }
+      targets.get(key).reports.push({ id: r.id, reason: r.reason, via: r.via, reporter: r.reporter, createdAt: r.createdAt });
+    }
+    const list = [...targets.values()].slice(0, 200);
+    await Promise.all(list.map(async (t) => {
+      const s = await db().collection(t.type === "review" ? REVIEWS : ITEMS).doc(t.reviewId || t.itemId).get();
+      if (!s.exists) { t.missing = true; return; }
+      const d: any = s.data();
+      t.status = d.status;
+      t.reportCount = d.reportCount || 0;
+      t.authorName = d.authorName || "";
+      t.authorId = d.authorId || d.installId || "";
+      t.title = d.title || "";
+      t.text = d.text || d.description || "";
+      t.stars = d.stars || null;
+      if (t.type === "review") {
+        const it = await db().collection(ITEMS).doc(t.itemId).get();
+        t.itemTitle = it.exists ? it.get("title") : "";
+      }
+    }));
+    return { rows: list };
+  }
+
+  if (type === "installs") {
+    let q: FirebaseFirestore.Query = db().collection(INSTALLS);
+    if (data.installId) {
+      const s = await db().collection(INSTALLS).doc(safeId(data.installId, "install")).get();
+      return { rows: s.exists ? [rowOf(s)] : [] };
+    }
+    if (data.banned) q = q.where("banned", "==", true);
+    else q = q.orderBy("createdAt", "desc");
+    const snap = await q.limit(limit).get();
+    return { rows: snap.docs.map(rowOf) };
+  }
+
+  throw new HttpsError("invalid-argument", "Unknown list type.");
+});
+
+/** Close the open reports about one target. */
+async function closeReports(itemId: string, reviewId: string | null, resolution: string) {
+  const q = db().collection(REPORTS).where("itemId", "==", itemId).where("open", "==", true);
+  const snap = await q.get();
+  const batch = db().batch();
+  let n = 0;
+  snap.forEach((s) => {
+    if ((s.get("reviewId") || null) !== reviewId) return;
+    batch.update(s.ref, { open: false, resolution, resolvedAt: Date.now() });
+    n++;
+  });
+  if (n) await batch.commit();
+}
+
+export const adminCommunitySetStatus = onCall(callOpts, async (request) => {
+  const uid = await requireAdmin(request);
+  const data = request.data || {};
+  const type = data.type === "review" ? "review" : "item";
+  const id = safeId(data.id, type);
+  const status = String(data.status || "");
+  if (!STATUSES.has(status)) throw new HttpsError("invalid-argument", "Status must be live, hidden or removed.");
+  const ref = db().collection(type === "review" ? REVIEWS : ITEMS).doc(id);
+  const snap = await ref.get();
+  if (!snap.exists) throw new HttpsError("not-found", "Not found.");
+  const upd: any = { status, moderatedAt: Date.now(), moderatedBy: uid, moderationNote: cleanText(data.note, 300) };
+  // Restoring clears the report count so the next stray report can't re-hide it.
+  if (status === "live") { upd.reportCount = 0; upd.hiddenReason = FieldValue.delete(); }
+  else upd.hiddenReason = "moderator";
+  await ref.update(upd);
+  const itemId = type === "review" ? String(snap.get("itemId")) : id;
+  if (type === "review") await recomputeItem(itemId);
+  await closeReports(itemId, type === "review" ? id : null, status === "live" ? "kept" : status);
+  invalidateCache();
+  await audit(request, "community_set_status", `${type}:${id}`, { status, note: upd.moderationNote });
+  return { ok: true };
+});
+
+export const adminCommunityBan = onCall(callOpts, async (request) => {
+  await requireAdmin(request);
+  const data = request.data || {};
+  const installId = safeId(data.installId, "install");
+  const reason = cleanText(data.reason, 300);
+  const days = Math.max(0, Math.min(3650, Number(data.days) || 0));
+  const ref = db().collection(INSTALLS).doc(installId);
+  const snap = await ref.get();
+  if (!snap.exists) throw new HttpsError("not-found", "Unknown install.");
+  const bannedUntil = days > 0 ? Date.now() + days * 86400000 : null;
+  await ref.update({ banned: true, bannedReason: reason, bannedUntil, bannedAt: Date.now() });
+
+  let hidden = 0;
+  if (data.hideContent === true) {
+    const [items, reviews] = await Promise.all([
+      db().collection(ITEMS).where("authorId", "==", installId).where("status", "==", "live").limit(500).get(),
+      db().collection(REVIEWS).where("installId", "==", installId).where("status", "==", "live").limit(500).get(),
+    ]);
+    const batch = db().batch();
+    const touched = new Set<string>();
+    items.forEach((s) => { batch.update(s.ref, { status: "hidden", hiddenReason: "ban", moderatedAt: Date.now() }); hidden++; });
+    reviews.forEach((s) => {
+      batch.update(s.ref, { status: "hidden", hiddenReason: "ban", moderatedAt: Date.now() });
+      touched.add(String(s.get("itemId")));
+      hidden++;
+    });
+    if (hidden) await batch.commit();
+    for (const itemId of touched) await recomputeItem(itemId);
+    invalidateCache();
+  }
+  await audit(request, "community_ban", `install:${installId}`, { reason, days, hidden });
+  return { ok: true, bannedUntil, hidden };
+});
+
+export const adminCommunityUnban = onCall(callOpts, async (request) => {
+  await requireAdmin(request);
+  const installId = safeId((request.data || {}).installId, "install");
+  const ref = db().collection(INSTALLS).doc(installId);
+  if (!(await ref.get()).exists) throw new HttpsError("not-found", "Unknown install.");
+  await ref.update({ banned: false, bannedUntil: null, unbannedAt: Date.now() });
+  await audit(request, "community_unban", `install:${installId}`, null);
+  return { ok: true };
+});
+
+export const adminCommunityStats = onCall(callOpts, async (request) => {
+  await requireAdmin(request);
+  const count = async (q: FirebaseFirestore.Query) => (await q.count().get()).data().count;
+  const weekAgo = Date.now() - 7 * 86400000;
+  const [live, hidden, removed, reviews, reports, installs, banned, newItems] = await Promise.all([
+    count(db().collection(ITEMS).where("status", "==", "live")),
+    count(db().collection(ITEMS).where("status", "==", "hidden")),
+    count(db().collection(ITEMS).where("status", "==", "removed")),
+    count(db().collection(REVIEWS)),
+    count(db().collection(REPORTS).where("open", "==", true)),
+    count(db().collection(INSTALLS)),
+    count(db().collection(INSTALLS).where("banned", "==", true)),
+    count(db().collection(ITEMS).where("createdAt", ">=", weekAgo)),
+  ]);
+  return { items: { live, hidden, removed }, reviews, openReports: reports, installs, banned, newItemsWeek: newItems };
+});
