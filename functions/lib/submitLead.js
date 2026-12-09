@@ -62,7 +62,7 @@ const functions = __importStar(require("firebase-functions"));
  * declared secret that does not exist makes every functions deploy fail.
  * Without it the token is not checked (process.env.TURNSTILE_SECRET is empty).
  */
-const TURNSTILE_SECRET_SET = false;
+const TURNSTILE_SECRET_SET = true;
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const MIN_FILL_MS = 3000;
 const SPAM_LOG_DAYS = 90;
