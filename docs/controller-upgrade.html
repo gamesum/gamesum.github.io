@@ -370,8 +370,8 @@
       </div>
 
       <div class="quote-card fade-in fade-delay-1">
-        <form id="quoteForm">
-          <input type="text" id="lpHoneypot" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this field empty" />
+        <form data-lead-form id="quoteForm">
+          <input type="text" id="lpHoneypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this field empty" />
           <div class="form-row">
             <div class="form-field">
               <label for="lpFirstName">First Name *</label>
@@ -473,6 +473,7 @@
   <!-- Firebase SDK (compat build) for direct Firestore contact-form writes -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/lead-guard.js"></script>
   <script>
     const fadeEls = document.querySelectorAll('.fade-in');
     const observer = new IntersectionObserver((entries) => {
@@ -522,6 +523,11 @@
       const submitBtn = document.getElementById('lpSubmitBtn');
       const successEl = document.getElementById('quoteSuccess');
 
+      function addLead(doc) {
+        // Spam protection (js/lead-guard.js); the plain write if that script is missing.
+        return window.AGLeadGuard ? window.AGLeadGuard.add(db, doc) : db.collection('contact_submissions').add(doc);
+      }
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         statusEl.textContent = '';
@@ -529,6 +535,7 @@
 
         // Honeypot: if filled, silently drop (bot)
         if (document.getElementById('lpHoneypot').value) {
+          window.AGLeadGuard && window.AGLeadGuard.caught(document.getElementById('lpHoneypot'), 'controller upgrade page');
           successEl.classList.add('show');
           form.style.display = 'none';
           return;
@@ -563,11 +570,18 @@
           return;
         }
 
+        // Sent under 3 seconds after the page opened: a bot. Same fake success.
+        if (window.AGLeadGuard && window.AGLeadGuard.caught(null, 'controller upgrade page')) {
+          successEl.classList.add('show');
+          form.style.display = 'none';
+          return;
+        }
+
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending…';
 
         try {
-          const ref = await db.collection('contact_submissions').add({
+          const ref = await addLead({
             name, phone, address, interest,
             email: emailOk ? email : '',
             message: (emailOk ? message : ['Email as typed: ' + email.slice(0, 160), message].filter(Boolean).join('\n')).slice(0, 4999),

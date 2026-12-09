@@ -357,8 +357,8 @@
 
       <div class="quote-card" id="quoteCard">
         <div class="promo-banner" id="promoBanner"></div>
-        <form id="quoteForm" novalidate>
-          <input type="text" id="lpHoneypot" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <form data-lead-form id="quoteForm" novalidate>
+          <input type="text" id="lpHoneypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="form-field">
             <label for="lpFirstName">First name</label>
             <input type="text" id="lpFirstName" name="given-name" required maxlength="99" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Jane" />
@@ -490,6 +490,7 @@
   <!-- Firebase SDK (compat build) for direct Firestore contact-form writes -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/lead-guard.js"></script>
 
   <!-- Every "Get My Free Quote" link below the fold goes back up to the form
        and puts the cursor in the first empty field. The sticky bar only shows
@@ -628,6 +629,11 @@
         });
       })();
 
+      function addLead(doc) {
+        // Spam protection (js/lead-guard.js); the plain write if that script is missing.
+        return window.AGLeadGuard ? window.AGLeadGuard.add(db, doc) : db.collection('contact_submissions').add(doc);
+      }
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         statusEl.textContent = '';
@@ -635,6 +641,7 @@
 
         // Honeypot: if filled, silently drop (bot)
         if (document.getElementById('lpHoneypot').value) {
+          window.AGLeadGuard && window.AGLeadGuard.caught(document.getElementById('lpHoneypot'), 'landing page');
           successEl.classList.add('show');
           form.style.display = 'none';
           return;
@@ -674,6 +681,13 @@
           return;
         }
 
+        // Sent under 3 seconds after the page opened: a bot. Same fake success.
+        if (window.AGLeadGuard && window.AGLeadGuard.caught(null, 'landing page')) {
+          successEl.classList.add('show');
+          form.style.display = 'none';
+          return;
+        }
+
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending…';
 
@@ -685,7 +699,7 @@
           const timeout = new Promise((_, reject) => {
             timer = setTimeout(() => reject(new Error('Lead write timed out')), 15000);
           });
-          const write = db.collection('contact_submissions').add({
+          const write = addLead({
             name: name.slice(0, 199),
             email: emailOk ? email.slice(0, 160) : '',
             phone,

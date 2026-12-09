@@ -171,6 +171,8 @@
     background: var(--bg2); border: 1px solid var(--border);
     border-radius: 20px; padding: 28px 22px 24px;
   }
+  /* Honeypot: off screen rather than display:none, which some bots detect. */
+  #mockupHoneypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
   label, .legend { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
   .opt { font-weight: 400; }
@@ -284,7 +286,8 @@
     <p class="lede">Send us your address and we'll text you a picture of your own house lit up. No obligation, no sales visit unless you ask for one.</p>
     <p class="price">Installs start at <strong>$1,500</strong>, priced by the foot.</p>
 
-    <form id="mockupForm" novalidate>
+    <form data-lead-form id="mockupForm" novalidate>
+      <input type="text" id="mockupHoneypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this field empty">
       <div class="field">
         <label for="firstName">First name</label>
         <input id="firstName" name="firstName" autocomplete="given-name" maxlength="99" required>
@@ -353,6 +356,7 @@
 <!-- Firebase SDK (compat build), same as landing.html -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/lead-guard.js"></script>
 <script>
   (function () {
     const root = document.documentElement;
@@ -383,6 +387,11 @@
     }
   })();
 
+  function addLead(doc) {
+    // Spam protection (js/lead-guard.js); the plain write if that script is missing.
+    return window.AGLeadGuard ? window.AGLeadGuard.add(db, doc) : db.collection('contact_submissions').add(doc);
+  }
+
   /* Writes to the same contact_submissions collection as landing.html, so the
      lead lands in the same inbox email (functions/src/contactNotify.ts).
      firestore.rules only accepts that collection's existing field names, so
@@ -400,7 +409,7 @@
     const timeout = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error('Lead write timed out')), 15000);
     });
-    const write = db.collection('contact_submissions').add({
+    const write = addLead({
       name: data.firstName.slice(0, 199),
       email: '',
       phone: data.phone.slice(0, 39),
@@ -449,6 +458,13 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     formErr.style.display = 'none';
+    // Honeypot: a real person never fills a field they cannot see.
+    if (document.getElementById('mockupHoneypot').value) {
+      window.AGLeadGuard && window.AGLeadGuard.caught(document.getElementById('mockupHoneypot'), 'mockup-offer');
+      form.hidden = true;
+      done.style.display = 'block';
+      return;
+    }
     if (!validate()) return;
 
     const data = {
@@ -459,6 +475,13 @@
       source: 'mockup-offer',
       submittedAt: new Date().toISOString()
     };
+
+    // Sent under 3 seconds after the page opened: a bot. Same fake success.
+    if (window.AGLeadGuard && window.AGLeadGuard.caught(null, 'mockup-offer')) {
+      form.hidden = true;
+      done.style.display = 'block';
+      return;
+    }
 
     btn.disabled = true;
     btn.textContent = 'Sending...';

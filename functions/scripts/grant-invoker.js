@@ -19,6 +19,7 @@ const REGION = "us-central1";
 const PUBLIC_FUNCTIONS = [
   "createCheckout",
   "emailSignup",
+  "submitLead",
   "recordPurchase",
   "stripeWebhook",
   "purchases",

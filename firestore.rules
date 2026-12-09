@@ -235,6 +235,18 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---- Spam protection (feat/spam-protection) ----
+    // Bots the quote forms caught (honeypot / too fast), logged by the
+    // submitLead function (functions/src/submitLead.ts). Server-only writes.
+    // contact_submissions above stays open to direct creates on purpose:
+    // cached pages still write that way. Spam there is marked spam: true by
+    // the server (clients cannot set that field: hasOnly above).
+    match /contact_spam/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    // ---- end spam protection ----
+
     // Default deny
     match /{document=**} {
       allow read, write: if false;

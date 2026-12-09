@@ -32,6 +32,9 @@ export { supportOwners } from "./supportOwners";
 export {
   onContactSubmissionCreated, emailSignup, onEmailSignupCreated, onGiveawayEntryCreated,
 } from "./contactNotify";
+// POST /api/lead: quote forms behind Cloudflare Turnstile, and the log of bots
+// the forms caught (contact_spam) — see ./submitLead.ts.
+export { submitLead } from "./submitLead";
 
 // Serves controller firmware to docs/firmware.html same-origin, because GitHub
 // release assets can't be fetched cross-origin — see ./firmwareProxy.ts.

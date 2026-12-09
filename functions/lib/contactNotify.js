@@ -39,6 +39,7 @@ const firestore_1 = require("firebase-admin/firestore");
 const functions = __importStar(require("firebase-functions"));
 const params_1 = require("firebase-functions/params");
 const nodemailer = __importStar(require("nodemailer"));
+const spamFilter_1 = require("./spamFilter");
 // Website leads are emailed straight to the inbox from here. This replaced a
 // relay to a Zapier webhook, whose only job was to send this same email.
 //
@@ -147,6 +148,23 @@ exports.onContactSubmissionCreated = functions
     .firestore.document("contact_submissions/{submissionId}")
     .onCreate(async (snap, context) => {
     const d = snap.data() || {};
+    // Spam stays saved for review, but gets no email, no text and no
+    // Porchlight forward. spam: true may already be set by submitLead (failed
+    // Turnstile check); clients cannot set it (firestore.rules hasOnly).
+    const verdict = (0, spamFilter_1.checkLeadSpam)(d);
+    if (d.spam === true || verdict.spam) {
+        const reasons = [...(Array.isArray(d.spamReasons) ? d.spamReasons.map(String) : []), ...verdict.reasons];
+        if (verdict.spam) {
+            try {
+                await snap.ref.update({ spam: true, spamReasons: reasons });
+            }
+            catch (err) {
+                functions.logger.error("could not mark lead as spam", err);
+            }
+        }
+        functions.logger.info(`lead ${context.params.submissionId} marked spam; not sent`, { reasons });
+        return null;
+    }
     const name = str(d.name, 200);
     const email = str(d.email, 320);
     const phone = str(d.phone, 40);

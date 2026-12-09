@@ -611,8 +611,8 @@
         </div>
 
         <div class="form-card fade-in fade-delay-1">
-          <form id="modelHomeForm" novalidate>
-            <input type="text" id="mhHoneypot" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <form data-lead-form id="modelHomeForm" novalidate>
+            <input type="text" id="mhHoneypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
             <div class="form-field">
               <label for="mhName">Name *</label>
@@ -685,6 +685,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/lead-guard.js"></script>
   <script>
     const navbar = document.getElementById('navbar');
     window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 20); }, { passive: true });
@@ -727,13 +728,21 @@
       const statusEl = document.getElementById('mhStatus');
       const submitBtn = document.getElementById('mhSubmitBtn');
 
+      function addLead(doc) {
+        // Spam protection (js/lead-guard.js); the plain write if that script is missing.
+        return window.AGLeadGuard ? window.AGLeadGuard.add(db, doc) : db.collection('contact_submissions').add(doc);
+      }
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         statusEl.textContent = '';
         statusEl.className = 'form-status';
 
         // Honeypot: a real person never fills a field they cannot see.
-        if (document.getElementById('mhHoneypot').value) return;
+        if (document.getElementById('mhHoneypot').value) {
+          window.AGLeadGuard && window.AGLeadGuard.caught(document.getElementById('mhHoneypot'), 'model home');
+          return;
+        }
 
         const name = document.getElementById('mhName').value.trim();
         const phone = document.getElementById('mhPhone').value.trim();
@@ -756,6 +765,11 @@
           return;
         }
 
+        // Sent under 3 seconds after the page opened: a bot. Same fake success.
+        if (window.AGLeadGuard && window.AGLeadGuard.caught(null, 'model home')) {
+          return;
+        }
+
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending…';
 
@@ -763,7 +777,7 @@
           // Same collection as the other lead forms, so the existing Zapier
           // notification (functions/src/contactNotify.ts) picks it up. The
           // source value is what separates Marketplace leads in reporting.
-          const ref = await db.collection('contact_submissions').add({
+          const ref = await addLead({
             name,
             email: '',
             phone: phone.slice(0, 39),
