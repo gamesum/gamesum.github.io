@@ -247,6 +247,18 @@ service cloud.firestore {
     }
     // ---- end spam protection ----
 
+    // ── BEGIN community library (feat/community-web) ────────────────────
+    // Looks, sequences, reviews, reports, installs and counters are read and
+    // written only by the community* Cloud Functions (Admin SDK) and admins
+    // through the adminCommunity* callables. No direct client access.
+    match /communityItems/{id}    { allow read, write: if false; }
+    match /communityReviews/{id}  { allow read, write: if false; }
+    match /communityReports/{id}  { allow read, write: if false; }
+    match /communityInstalls/{id} { allow read, write: if false; }
+    match /communityApplies/{id}  { allow read, write: if false; }
+    match /communityLimits/{id}   { allow read, write: if false; }
+    // ── END community library ───────────────────────────────────────────
+
     // Default deny
     match /{document=**} {
       allow read, write: if false;

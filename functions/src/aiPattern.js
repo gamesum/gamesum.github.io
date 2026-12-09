@@ -32,6 +32,8 @@ const admin = require("firebase-admin");
 const crypto = require("crypto");
 
 const db = () => admin.firestore();
+// Top-rated community looks as optional few-shot inspiration ("" when none).
+const { inspirationFor } = require("./community/inspiration");
 
 const ANTHROPIC_API_KEY = defineSecret("ANTHROPIC_API_KEY");
 // Overridable without a code change: firebase functions:config isn't used in
@@ -153,7 +155,7 @@ async function checkAndCount(installId, ip) {
 }
 
 // ── Model call ──────────────────────────────────────────────────────────────
-async function callClaude(prompt, ledCount, apiKey, model) {
+async function callClaude(prompt, ledCount, apiKey, model, extra = "") {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20000);
   try {
@@ -169,7 +171,7 @@ async function callClaude(prompt, ledCount, apiKey, model) {
         model,
         max_tokens: 700,
         // No temperature: Claude 5.x models reject it as deprecated (400).
-        system: SYSTEM_PROMPT + `\nThe strip has ${ledCount} LEDs.`,
+        system: SYSTEM_PROMPT + `\nThe strip has ${ledCount} LEDs.` + extra,
         messages: [{
           role: "user",
           content: `<request>${prompt.replace(/<\/?request>/gi, "")}</request>`,
@@ -236,13 +238,14 @@ exports.aiPattern = onRequest(
 
     try {
       let pattern;
+      const inspiration = await inspirationFor(prompt);
       try {
-        pattern = validatePattern(await callClaude(prompt, ledCount, ANTHROPIC_API_KEY.value(), AI_MODEL.value()));
+        pattern = validatePattern(await callClaude(prompt, ledCount, ANTHROPIC_API_KEY.value(), AI_MODEL.value(), inspiration));
       } catch (e) {
         if (e.upstream) throw e;   // auth/rate/billing — a retry won't help
         pattern = validatePattern(await callClaude(
           prompt + "\n(Reply with the JSON object only.)", ledCount,
-          ANTHROPIC_API_KEY.value(), AI_MODEL.value()));
+          ANTHROPIC_API_KEY.value(), AI_MODEL.value(), inspiration));
       }
       db().collection("aiPatternCache").doc(key)
         .set({ pattern, createdAt: admin.firestore.FieldValue.serverTimestamp() })

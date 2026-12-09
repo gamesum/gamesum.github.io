@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community Looks | AFTERGLO</title>
+  <meta name="description" content="Lighting looks and sequences shared by AFTERGLO owners. Browse by holiday, see each one animate, read reviews, and use them in the AFTERGLO app." />
+  <link rel="canonical" href="https://afterglolighting.org/community.html" />
+  <meta property="og:title" content="Community Looks | AFTERGLO" />
+  <meta property="og:description" content="Lighting looks and sequences shared by AFTERGLO owners." />
+  <meta property="og:image" content="https://afterglolighting.org/og-image.jpg" />
+  <meta property="og:url" content="https://afterglolighting.org/community.html" />
+  <meta name="theme-color" content="#0F0F11" />
+  <link rel="icon" type="image/png" href="afterglo-favicon.png" />
+  <link rel="preconnect" href="https://us-central1-afterglo-website-fbb89.cloudfunctions.net" crossorigin />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="/css/a11y.css" />
+  <link rel="stylesheet" href="/css/community.css" />
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<nav class="cnav" aria-label="Main">
+  <div class="wrap">
+    <a href="index.html" class="logo" aria-label="AFTERGLO home">AFTER<span>GLO</span></a>
+    <ul>
+      <li class="hide-sm"><a href="permanent-lights.html">Permanent Lights</a></li>
+      <li class="hide-sm"><a href="seasonal-lights.html">Seasonal Lights</a></li>
+      <li><a href="community.html" aria-current="page">Community</a></li>
+      <li><a href="support.html">Support</a></li>
+      <li><a href="contact.html" class="quote">Get a Quote</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main-content" tabindex="-1">
+  <section class="hero wrap">
+    <p class="eyebrow">Community library</p>
+    <h1>Looks shared by AFTERGLO owners</h1>
+    <p>Browse lighting looks and sequences made by other homeowners. Tap one to see it move and read what people say. To use a look on your lights, share your own, or leave a review, open the Community tab in the AFTERGLO app.</p>
+    <div class="apps">
+      <a class="btn btn-gold" href="https://apps.apple.com/us/app/afterglo-lighting/id6760042676" rel="noopener">Get the app for iPhone</a>
+      <a class="btn" href="https://play.google.com/store/apps/details?id=com.ridgelinelighting.wled" rel="noopener">Get the app for Android</a>
+      <a class="btn btn-quiet" href="community-guidelines.html">Community guidelines</a>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Sort and filter">
+    <div class="wrap">
+      <div class="row">
+        <div class="seg" role="group" aria-label="Sort">
+          <button type="button" data-sort="top" aria-pressed="true">Top</button>
+          <button type="button" data-sort="trending" aria-pressed="false">Trending</button>
+          <button type="button" data-sort="new" aria-pressed="false">New</button>
+        </div>
+        <div class="seg" role="group" aria-label="Type">
+          <button type="button" data-kind="" aria-pressed="true">All</button>
+          <button type="button" data-kind="look" aria-pressed="false">Looks</button>
+          <button type="button" data-kind="sequence" aria-pressed="false">Sequences</button>
+        </div>
+        <form class="search" role="search" id="searchForm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <label for="q" class="sr-only">Search looks</label>
+          <input id="q" type="search" placeholder="Search looks" autocomplete="off" maxlength="60" enterkeyhint="search" />
+        </form>
+      </div>
+      <div class="row">
+        <div class="chips" role="group" aria-label="Category" id="chips">
+          <button type="button" class="chip" data-cat="" aria-pressed="true">Everything</button>
+          <button type="button" class="chip" data-cat="christmas" aria-pressed="false">Christmas</button>
+          <button type="button" class="chip" data-cat="halloween" aria-pressed="false">Halloween</button>
+          <button type="button" class="chip" data-cat="holidays" aria-pressed="false">Holidays</button>
+          <button type="button" class="chip" data-cat="patriotic" aria-pressed="false">Patriotic</button>
+          <button type="button" class="chip" data-cat="sports" aria-pressed="false">Sports</button>
+          <button type="button" class="chip" data-cat="everyday" aria-pressed="false">Everyday</button>
+          <button type="button" class="chip" data-cat="party" aria-pressed="false">Party</button>
+          <button type="button" class="chip" data-cat="other" aria-pressed="false">Other</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-label="Looks">
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <div class="more"><button type="button" class="btn" id="moreBtn" hidden>Show more</button></div>
+  </section>
+</main>
+
+<dialog class="detail" id="detail" aria-labelledby="dTitle">
+  <canvas class="strip" id="dStrip" aria-hidden="true"></canvas>
+  <div class="inner">
+    <header>
+      <div>
+        <div class="meta" id="dMeta"></div>
+        <h2 id="dTitle"></h2>
+      </div>
+      <button type="button" class="close" id="dClose" aria-label="Close">&times;</button>
+    </header>
+    <p class="sr-only" id="dDesc"></p>
+    <p class="lead" id="dLead"></p>
+    <div class="facts" id="dFacts"></div>
+    <ol class="steps" id="dSteps" hidden></ol>
+    <p class="say" id="dSay" hidden></p>
+    <div class="cta">
+      <p>To put this look on your lights, find it in the Community tab of the AFTERGLO app.</p>
+      <a class="btn btn-gold" href="https://apps.apple.com/us/app/afterglo-lighting/id6760042676" rel="noopener">iPhone</a>
+      <a class="btn" href="https://play.google.com/store/apps/details?id=com.ridgelinelighting.wled" rel="noopener">Android</a>
+    </div>
+    <h3 id="dRevHead">Reviews</h3>
+    <ul class="reviews" id="dReviews"></ul>
+    <p class="note" id="dNoReviews" hidden>No reviews yet. Reviews are written in the app.</p>
+    <button type="button" class="report-link" id="dReport">Report this look</button>
+    <div id="dReportBox"></div>
+  </div>
+</dialog>
+
+<footer class="cfoot">
+  <div class="wrap">
+    <span>&copy; 2026 Ward Legacy Group LLC. Afterglo is a division of Ward Legacy Group LLC.</span>
+    <nav aria-label="Footer">
+      <a href="community-guidelines.html">Community Guidelines</a>
+      <a href="terms.html#user-content">Terms of Service</a>
+      <a href="privacy.html#community">Privacy</a>
+      <a href="dmca.html">DMCA</a>
+      <a href="support.html">Support</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/led-preview.js"></script>
+<script src="js/community.js"></script>
+</body>
+</html>

@@ -39,6 +39,14 @@ export { submitLead } from "./submitLead";
 // Serves controller firmware to docs/firmware.html same-origin, because GitHub
 // release assets can't be fetched cross-origin — see ./firmwareProxy.ts.
 export { firmwareManifest, firmwareBin } from "./firmwareProxy";
+// Community library (looks + sequences shared from the app, browsed on
+// docs/community.html; moderation in admin.html) — see ./community/.
+export {
+  communityList, communityGet, communityRegister, communityRename, communitySubmit,
+  communityReview, communityReport, communityApplied, communityDelete,
+  adminCommunityList, adminCommunitySetStatus, adminCommunityBan, adminCommunityUnban, adminCommunityStats,
+  communityAiRank,
+} from "./community";
 
 admin.initializeApp({
   storageBucket: "afterglo-website-fbb89.firebasestorage.app",
