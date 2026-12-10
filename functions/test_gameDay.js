@@ -224,11 +224,13 @@ assert.deepStrictEqual(restoreBody({ power: true, activeKind: "preset", activeId
   assert.strictEqual(auth.pickPair(hdr(`${id}.${key}`, { query: { deviceId: "112233445566" } })), null, "named controller not in the header");
   assert.strictEqual(auth.pickPair(hdr("Bearer x")), null);
   assert.strictEqual(auth.pickPair(hdr(`${id}.short`)), null);
-  const on = { cloudControl: true, cloudFw: true };
+  const on = { cloudControl: true, cloudFw: true, owners: { "0123456789abcdef": "ab".repeat(32) } };
   assert.ok(auth.cloudControlEnabled(on));
   assert.ok(auth.cloudControlEnabled({ ...on, supportOff: true }), "remote support off does not matter");
   assert.ok(!auth.cloudControlEnabled({ ...on, cloudFw: false }), "firmware without typed commands");
   assert.ok(!auth.cloudControlEnabled({ cloudControl: true }));
+  assert.ok(!auth.cloudControlEnabled({ ...on, owners: {} }), "every phone removed");
+  assert.ok(!auth.cloudControlEnabled({ ...on, owners: undefined }));
   assert.ok(!auth.cloudControlEnabled({ ...on, cloudControl: false }));
   assert.ok(!auth.cloudControlEnabled({ ...on, blocked: true }));
   assert.ok(!auth.cloudControlEnabled(null));

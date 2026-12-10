@@ -24,7 +24,7 @@ import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import { rateHit } from "../cloudCommands";
 import { consumeLinkCode, normalizeLinkCode } from "./links";
-import { CLIENTS, exchangeAuthCode, issueAuthCode, redirectAllowed, refreshAccess, verifyAccess } from "./core";
+import { CLIENTS, exchangeAuthCode, grantIdOf, issueAuthCode, redirectAllowed, refreshAccess, revokeGrant, verifyAccess } from "./core";
 import { handleGoogle } from "./google";
 import { handleAlexa } from "./alexa";
 
@@ -134,7 +134,18 @@ export const smartHomeGoogle = functionsV1
     try {
       if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
       const auth = String(req.headers.authorization || "");
-      const grant = await verifyAccess(auth.startsWith("Bearer ") ? auth.slice(7) : "");
+      const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+      const grant = await verifyAccess(token);
+      // The person unlinked in Google Home: honour it even with an expired
+      // access token ("expired" means the token itself matched its grant).
+      const body = (req.body || {}) as Record<string, unknown>;
+      const intent = Array.isArray(body.inputs) ? String((body.inputs[0] || {}).intent || "") : "";
+      if (grant === "expired" && intent === "action.devices.DISCONNECT") {
+        const gid = grantIdOf(token);
+        if (gid) await revokeGrant(gid, "google");
+        res.status(200).json({});
+        return;
+      }
       // 401 makes Google refresh the token (expired) or ask to relink.
       if (!grant || grant === "expired") { res.status(401).json({ error: "invalid_token" }); return; }
       res.status(200).json(await handleGoogle((req.body || {}) as Record<string, unknown>, grant));

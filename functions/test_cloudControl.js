@@ -35,7 +35,9 @@ throws(() => ds.typedBody("flash", { pattern: "rave" }), "flash pattern");
 const h = "ab".repeat(32);
 const blk = ds.parseCloudBlock({ enabled: true, support: false, epoch: 3,
   phones: [{ id: "0123456789abcdef", h }, { id: "short", h }, { id: "fedcba9876543210", h: "zz" }] });
-assert.deepStrictEqual(blk, { enabled: true, support: false, epoch: 3, owners: { "0123456789abcdef": h } });
+assert.deepStrictEqual(blk, { enabled: true, support: false, epoch: 3, owners: { "0123456789abcdef": h }, live: false });
+assert.strictEqual(ds.parseCloudBlock({ enabled: true, live: true }).live, true);
+assert.strictEqual(ds.parseCloudBlock({ enabled: true, live: "yes" }).live, false);
 assert.strictEqual(ds.parseCloudBlock(null), null);
 assert.strictEqual(ds.parseCloudBlock({}).support, true);
 
@@ -51,6 +53,10 @@ assert.strictEqual(cc.matchOwner(null, key), null);
 assert.ok(cc.fastLive({ waitAtMs: Date.now() - 1000 }));
 assert.ok(!cc.fastLive({ waitAtMs: Date.now() - 120000 }));
 assert.ok(!cc.fastLive({}));
+// The stream (fw 1.9.1+): reported at check-in / proved by a take.
+assert.ok(cc.fastLive({ streamAtMs: Date.now() - 200000 }));
+assert.ok(!cc.fastLive({ streamAtMs: Date.now() - cc.STREAM_LIVE_MS - 1000 }));
+assert.ok(cc.fastLive({ streamAtMs: Date.now() - 900000, waitAtMs: Date.now() - 1000 }));
 const pub = cc.publicState({ name: "Home", snapshot: { state: '{"power":true}', diag: '{"rssi":-50}' } });
 assert.deepStrictEqual(pub.state, { power: true });
 assert.ok(!("diag" in pub), "health readings never go to the app");

@@ -15,6 +15,8 @@
 import * as admin from "firebase-admin";
 
 import { OwnerPair, parseOwnerHeader, verifyOwners } from "./cloudCommands";
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { planAllows } = require("./cloudPlanCheck");
 
 export const DEVICE_ID = /^[0-9a-f]{12}$/;
 
@@ -40,7 +42,13 @@ export interface OwnerRequest {
 export function cloudControlEnabled(device: admin.firestore.DocumentData | undefined | null): boolean {
   if (!device) return false;
   if (device.blocked === true || device.optedOut === true) return false;
-  return device.cloudControl === true && device.cloudFw === true;
+  // At least one phone still paired (as smartHome/core.verifyAccess requires):
+  // after "Remove all phones" the old settings must not keep driving the lights.
+  const owners = device.owners;
+  if (!owners || typeof owners !== "object" || !Object.keys(owners).length) return false;
+  // Control from anywhere plan: game day and weather are cloud features
+  // (inert until CLOUD_PLAN_ENFORCED=true; see cloudPlanCheck.js).
+  return device.cloudControl === true && device.cloudFw === true && planAllows(device);
 }
 
 /** The deviceId (12 lowercase hex, the MAC without colons) the request names. */

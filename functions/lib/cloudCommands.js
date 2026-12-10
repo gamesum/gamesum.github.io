@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports._test = exports.checkTypedBody = exports.queueDeviceCommand = exports.cloudControl = exports.HOLD_S = void 0;
+exports._test = exports.checkTypedBody = exports.queueDeviceCommand = exports.cloudControl = void 0;
 exports.rateHit = rateHit;
 exports.parseOwnerHeader = parseOwnerHeader;
 exports.matchOwner = matchOwner;
@@ -48,19 +48,21 @@ exports.sendAndWait = sendAndWait;
  *
  * ONE HTTPS function, `cloudControl`, with two kinds of caller:
  *
- *   /device/wait   the controller's long-poll (firmware with cloud control).
+ *   /device/take   the controller fetching its commands (firmware 1.9.1+),
+ *                  right after a Realtime Database poke (rtdbChannel.js).
  *                  Authenticated exactly like the check-in: X-AG-Mac +
  *                  X-AG-Secret (the controller's own 256-bit secret; only its
- *                  SHA-256 is stored). Held open up to ~25 s and answered the
- *                  moment a command is queued (a Firestore listener), so a tap
- *                  in the app lands in about a second.
+ *                  SHA-256 is stored). Answers at once; results of the
+ *                  commands come back on the next take.
+ *   /device/wait   the old 25 s long-poll (1.9.1 test builds only). Answers
+ *                  410, which makes those builds back off for an hour.
  *   /app/...       the customer's app, away from home. Authenticated by a
  *                  pairing key in the X-AG-Owner header (NOT Authorization:
  *                  Google's front end treats any Bearer value there as a
  *                  Google identity token and refuses the request).
  *
- * One function on purpose: controllers hold it open all the time, so it is
- * always warm, and the app's requests never wait for a cold start.
+ * One function on purpose: the app's command request warms the instance the
+ * controller's take lands on a second later.
  *
  * PAIRING (no customer accounts, no passwords):
  *   1. Only on the home network, the app asks the controller to pair
@@ -88,15 +90,18 @@ exports.sendAndWait = sendAndWait;
  */
 const admin = __importStar(require("firebase-admin"));
 const https_1 = require("firebase-functions/v2/https");
-const crypto = __importStar(require("crypto"));
 const links_1 = require("./smartHome/links");
+// Control from anywhere plan (off until CLOUD_PLAN_ENFORCED=true; see cloudPlanCheck.js).
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const plan = require("./cloudPlanCheck");
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const ds = require("./deviceSupport");
 const { MAC, DEVICE_ID, SECRET, sha256Hex, sameHash, field, takeCommands, recordResults, typedBody, } = ds._internal;
 const db = () => admin.firestore();
-exports.HOLD_S = 25; // how long a device wait is held
-const HOLD_MAX_S = 50;
-const FAST_LIVE_MS = 75000; // a wait seen this recently = on the fast channel
+const FAST_LIVE_MS = 75000; // an old long-poll seen this recently = online
+// The stream is reported at every check-in (every 2 min) and proved on every
+// take: two missed check-ins and a little slack = offline.
+const STREAM_LIVE_MS = 330000;
 const APP_WAIT_MS = 9000; // the app waits this long for the result
 const KEY = /^[0-9a-f]{64}$/;
 const MAX_OWNER_PAIRS = 8;
@@ -163,7 +168,8 @@ async function verifyOwners(pairs) {
     return out;
 }
 function fastLive(d, now = Date.now()) {
-    return typeof d.waitAtMs === "number" && now - d.waitAtMs < FAST_LIVE_MS;
+    return (typeof d.streamAtMs === "number" && now - d.streamAtMs < STREAM_LIVE_MS) ||
+        (typeof d.waitAtMs === "number" && now - d.waitAtMs < FAST_LIVE_MS);
 }
 function parseField(s) {
     if (typeof s !== "string")
@@ -219,6 +225,12 @@ async function sendAndWait(id, type, body, source, by, waitMs = APP_WAIT_MS) {
     const cref = db().collection("supportDevices").doc(id).collection("commands").doc(cid);
     const r = await waitForResult(cref, waitMs);
     if (!r || r.status === "queued" || r.status === "sent") {
+        // Never even fetched: the stream is gone, whatever the last check-in
+        // said. Show the lights offline until the controller proves otherwise.
+        if (r && r.status === "queued") {
+            await db().collection("supportDevices").doc(id)
+                .update({ streamAtMs: admin.firestore.FieldValue.delete() }).catch(() => undefined);
+        }
         return { status: "timeout", httpStatus: 0, state: null };
     }
     const httpStatus = Number(r.result?.status) || 0;
@@ -231,29 +243,8 @@ async function sendAndWait(id, type, body, source, by, waitMs = APP_WAIT_MS) {
     catch (_) { /* not JSON (truncated or an error text) */ }
     return { status: r.status === "done" ? "done" : "failed", httpStatus, state };
 }
-// ── The controller's long-poll ────────────────────────────────────────────────
-function holdForCommands(ref, ms, res) {
-    return new Promise((resolve) => {
-        let done = false;
-        let unsub = () => undefined;
-        const finish = () => {
-            if (done)
-                return;
-            done = true;
-            clearTimeout(t);
-            unsub();
-            resolve();
-        };
-        const t = setTimeout(finish, ms);
-        // The controller went away: stop listening. (res, not req: on current
-        // Node a request's "close" fires as soon as its body has been read.)
-        res.on("close", finish);
-        unsub = ref.collection("commands").where("status", "==", "queued").limit(1)
-            .onSnapshot((s) => { if (!s.empty)
-            finish(); }, () => finish());
-    });
-}
-async function deviceWait(req, res) {
+// ── The controller's take (after a poke) ──────────────────────────────────────
+async function deviceTake(req, res) {
     if (req.method !== "POST") {
         res.status(405).json({ error: "method" });
         return;
@@ -294,31 +285,18 @@ async function deviceWait(req, res) {
         return;
     }
     const now = Date.now();
-    const waitId = crypto.randomBytes(8).toString("hex");
-    const upd = { waitAtMs: now, waitId };
-    // The controller sends its state only when it changed since the last wait.
+    // A take proves the stream is up (the controller takes once after every
+    // reconnect the server does not know about yet).
+    const upd = { streamAtMs: now };
+    // The controller sends its state only when it changed since the last take.
     const st = body.state;
     if (st && typeof st === "object" && !Array.isArray(st) && typeof st.power === "boolean") {
         upd["snapshot.state"] = field(st);
         upd.stateAtMs = now;
     }
     await ref.update(upd);
-    const opts = { supportOn: d.supportOff !== true, typedOk: d.cloudFw === true };
-    let taken = await takeCommands(ref, now, opts);
-    if (!taken.out.length) {
-        const want = Number(body.hold);
-        const holdS = Number.isFinite(want) && want >= 0 ? Math.min(HOLD_MAX_S, want) : exports.HOLD_S;
-        if (holdS > 0) {
-            await holdForCommands(ref, holdS * 1000, res);
-            // A newer wait from the same controller (this one's connection died
-            // and it reconnected) owns delivery now; this one returns empty so a
-            // command is never handed to a socket nobody reads.
-            const cur = await ref.get();
-            if (cur.data()?.waitId === waitId)
-                taken = await takeCommands(ref, Date.now(), opts);
-        }
-    }
-    res.status(200).json({ commands: taken.out, hold: exports.HOLD_S });
+    const taken = await takeCommands(ref, now, { supportOn: d.supportOff !== true, typedOk: d.cloudFw === true });
+    res.status(200).json({ commands: taken.out });
 }
 // ── The app, away from home ──────────────────────────────────────────────────
 async function appRoute(sub, req, res) {
@@ -354,12 +332,17 @@ async function appRoute(sub, req, res) {
                 res.status(403).json({ error: "not paired", paired: false });
                 return;
             }
-            res.status(200).json({ paired: true, online: fastLive(one.d), smartHome: (0, links_1.smartHomeEnabled)() });
+            res.status(200).json({ paired: true, online: fastLive(one.d), smartHome: (0, links_1.smartHomeEnabled)(),
+                plan: plan.planView(one.d), planEnforced: plan.planEnforced() });
             return;
         }
         case "state": {
             if (!one) {
                 res.status(403).json({ error: "not paired", paired: false });
+                return;
+            }
+            if (!plan.planAllows(one.d)) {
+                res.status(402).json({ error: "plan", plan: plan.planView(one.d) });
                 return;
             }
             if (!(await rateHit("state:" + one.id + ":" + one.phone, 40, 60000))) {
@@ -372,6 +355,10 @@ async function appRoute(sub, req, res) {
         case "command": {
             if (!one) {
                 res.status(403).json({ error: "not paired", paired: false });
+                return;
+            }
+            if (!plan.planAllows(one.d)) {
+                res.status(402).json({ error: "plan", plan: plan.planView(one.d) });
                 return;
             }
             const type = String(body.type || "");
@@ -406,6 +393,10 @@ async function appRoute(sub, req, res) {
                 return;
             }
             if (sub === "smart-home/code") {
+                if (!verified.every((v) => plan.planAllows(v.d))) {
+                    res.status(402).json({ error: "plan" });
+                    return;
+                }
                 for (const v of verified) {
                     if (!(await rateHit("linkcode:" + v.id, 12, 3600000))) {
                         res.status(429).json({ error: "slow down" });
@@ -429,11 +420,12 @@ async function appRoute(sub, req, res) {
 }
 exports.cloudControl = (0, https_1.onRequest)({
     region: "us-central1",
-    // Controllers hold requests open; concurrency lets one instance carry many.
-    concurrency: 200,
+    // Short requests now (takes and the app); concurrency lets one warm
+    // instance carry a burst. The app's command waits up to 9 s.
+    concurrency: 80,
     cpu: 1,
     memory: "512MiB",
-    timeoutSeconds: 70,
+    timeoutSeconds: 30,
     maxInstances: 10,
     cors: false,
 }, async (req, res) => {
@@ -441,8 +433,13 @@ exports.cloudControl = (0, https_1.onRequest)({
     const s = res;
     try {
         const path = String(req.path || "/");
+        if (path === "/device/take") {
+            await deviceTake(r, s);
+            return;
+        }
+        // The 25 s long-poll is gone: 1.9.1 test builds back off an hour on 410.
         if (path === "/device/wait") {
-            await deviceWait(r, s);
+            s.status(410).json({ error: "gone", commands: [] });
             return;
         }
         if (path.startsWith("/app/")) {
@@ -462,5 +459,5 @@ exports.queueDeviceCommand = ds.queueDeviceCommand;
 /** Throws Error(reason) unless [body] is valid for typed command [type]. */
 exports.checkTypedBody = typedBody;
 // Exposed for tests only.
-exports._test = { parseOwnerHeader, matchOwner, fastLive, publicState };
+exports._test = { parseOwnerHeader, matchOwner, fastLive, publicState, STREAM_LIVE_MS };
 //# sourceMappingURL=cloudCommands.js.map

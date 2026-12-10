@@ -29,6 +29,9 @@ export { supportOwners } from "./supportOwners";
 // endpoints (no secrets) — see ./cloudCommands.ts. Alexa / Google Home live in
 // ./smartHome and are NOT exported yet (tools/smart-home/SETUP.md).
 export { cloudControl } from "./cloudCommands";
+// Control from anywhere plan: entitlement sync from Porchlight, the sign-up
+// page (docs/cloud.html), admin comp. Uses AG_SUPPORT_LINK_KEY (already set).
+export { cloudPlan, cloudPlanMatch, supportSetCloudPlan } from "./cloudPlan";
 
 // Emails afterglolights@gmail.com whenever a website lead arrives: quote forms
 // (contact_submissions), homepage email signups (/api/signup -> email_signups),

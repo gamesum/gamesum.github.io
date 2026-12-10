@@ -1,0 +1,12 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "cc": {
+      "$ch": {
+        ".read": "$ch.matches(/^[0-9a-f]{32}$/)",
+        ".write": false
+      }
+    }
+  }
+}
