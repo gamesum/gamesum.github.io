@@ -60,6 +60,11 @@ const COMMANDS_PER_REPLY = 8;
 const COMMAND_TTL_MS = 24 * 3600 * 1000;
 const POLL_IDLE_S = 120;  // 2 min: queued commands are picked up quickly without a session
 const POLL_SESSION_S = 15;
+// Cloud control on firmware 1.9.7+ ("poll": no always-open stream, commands
+// ride the check-in like support commands do). Idle: under the app's 48 s
+// patience and the 60 s life of an app command. While a phone is using the
+// lights away from home (appUntilMs, set by cloudCommands) it is a session.
+const POLL_CLOUD_IDLE_S = 45;
 const SESSION_DEFAULT_MIN = 30;
 const SESSION_MAX_MIN = 120;
 // Applies only to traffic that is NOT an already-enrolled controller with its
@@ -227,7 +232,9 @@ function parseCloudBlock(v) {
   }
   const epoch = Number.isInteger(v.epoch) && v.epoch >= 0 ? v.epoch : 0;
   // live (fw 1.9.1+): the controller's fast-channel stream is up.
-  return { enabled: v.enabled === true, support: v.support !== false, epoch, owners, live: v.live === true };
+  // poll (fw 1.9.7+): no stream; commands are fetched at each check-in.
+  return { enabled: v.enabled === true, support: v.support !== false, epoch, owners, live: v.live === true,
+    poll: v.poll === true };
 }
 
 /** Hand out queued commands, oldest first, and mark them sent, all in one
@@ -435,6 +442,9 @@ exports.deviceCheckin = onRequest(
           cloudControl: false,
           owners: FieldValue.delete(),
           streamAtMs: FieldValue.delete(),
+          pollMode: FieldValue.delete(),
+          checkinAtMs: FieldValue.delete(),
+          appUntilMs: FieldValue.delete(),
           rtdbCh: FieldValue.delete(),
           rtdbChAtMs: FieldValue.delete(),
           rtdbChEpoch: FieldValue.delete(),
@@ -493,6 +503,9 @@ exports.deviceCheckin = onRequest(
         // Online for the app / Alexa / Google: the stream was up when the
         // controller closed it for this check-in (it also proves it on a take).
         upd.streamAtMs = cloud.enabled && cloud.live ? now : FieldValue.delete();
+        // Poll mode: online = a check-in this recently (cloudCommands.fastLive).
+        if (cloud.enabled && cloud.poll) { upd.pollMode = true; upd.checkinAtMs = now; }
+        else { upd.pollMode = FieldValue.delete(); upd.checkinAtMs = FieldValue.delete(); }
         // Every phone removed with cloud control on ("Remove all phones": the
         // house changing hands): the house feature settings (game day,
         // weather) go too, once, so a new owner starts clean. Switching cloud
@@ -565,7 +578,10 @@ exports.deviceCheckin = onRequest(
       const { out, more } = await takeCommands(ref, now, { supportOn, typedOk: !!cloud, cloudOn: !!cloud && cloud.enabled });
 
       const until = verdict.d.supportUntil?.toMillis?.() || 0;
-      const poll = until > now || more || out.length ? POLL_SESSION_S : POLL_IDLE_S;
+      const pollMode = !!cloud && cloud.enabled && cloud.poll;
+      const appUntil = pollMode ? Number(verdict.d.appUntilMs) || 0 : 0;
+      const poll = until > now || appUntil > now || more || out.length ? POLL_SESSION_S
+        : pollMode ? POLL_CLOUD_IDLE_S : POLL_IDLE_S;
       const reply = { poll, commands: out };
       if (hours.meter) reply.meter = hours.meter;  // firmware 1.6.0+ adds it back
       if (chan.ch) reply.ch = chan.ch;  // firmware 1.9.1+; older firmware ignores it

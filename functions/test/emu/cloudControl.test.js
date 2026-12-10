@@ -416,3 +416,72 @@ test("wait: true queues while offline, a newer tap replaces it, /app/result foll
   assert.strictEqual((await app("result", h.ownerHeader([c, q]), { device: c.id, id: a.json.id })).status, 404);
   assert.strictEqual((await app("result", own, { device: c.id, id: "../x" })).status, 400);
 });
+
+// Firmware 1.9.7+: no stream. Commands ride the check-in, which the server
+// paces: 45 s idle, 15 s while a phone is using the lights away from home.
+test("poll mode: online by check-in, command delivered and answered at check-ins, session pacing", async () => {
+  const c = h.newController();
+  const p = h.newPhone();
+  c.live = false;
+  c.poll = true;
+  const first = await h.pair(c, p);
+  assert.strictEqual(first.json.poll, 45, "idle pace for a cloud-control controller");
+  const own = h.ownerHeader([c, p]);
+  const d0 = await h.devDoc(c);
+  assert.strictEqual(d0.pollMode, true);
+  assert.strictEqual(d0.streamAtMs, undefined);
+  assert.strictEqual((await app("status", own, { device: c.id })).json.online, true);
+  assert.strictEqual((await app("state", own, { device: c.id })).json.online, true);
+  assert.ok((await h.devDoc(c)).appUntilMs > Date.now(), "the app opened a session");
+  assert.strictEqual((await h.checkin(c)).json.poll, 15, "session pace while the app is in use");
+
+  // Nothing fetched within the 9 s wait: a timeout with an id to keep watching.
+  const t = await app("command", own, { device: c.id, type: "state", body: { power: false }, wait: true });
+  assert.strictEqual(t.status, 200);
+  assert.strictEqual(t.json.status, "timeout");
+  assert.strictEqual((await app("status", own, { device: c.id })).json.online, true, "a wait is not offline");
+
+  // The next check-in carries it; the one after carries the answer.
+  const got = await h.checkin(c);
+  assert.strictEqual(got.json.commands.length, 1);
+  assert.strictEqual(got.json.commands[0].type, "state");
+  assert.strictEqual(got.json.poll, 15);
+  c.power = false;
+  await h.checkin(c, { results: [{ id: got.json.commands[0].id, status: 200,
+    body: JSON.stringify({ power: false, brightness: 60 }) }] });
+  const r = await app("result", own, { device: c.id, id: t.json.id });
+  assert.strictEqual(r.json.status, "done");
+  assert.strictEqual(r.json.state.power, false);
+
+  // No app for a while: back to the idle pace. No check-ins: offline, old apps get 409.
+  await h.db().collection("supportDevices").doc(c.id).update({ appUntilMs: Date.now() - 1000 });
+  assert.strictEqual((await h.checkin(c)).json.poll, 45);
+  await h.db().collection("supportDevices").doc(c.id).update({ checkinAtMs: Date.now() - 200000, appUntilMs: 0 });
+  assert.strictEqual((await app("status", own, { device: c.id })).json.online, false);
+  assert.strictEqual((await app("command", own, { device: c.id, type: "state", body: { power: true } })).status, 409);
+
+  // Switched off on the controller: poll mode ends with it.
+  c.cloud = false;
+  const off = await h.checkin(c);
+  assert.strictEqual(off.json.poll, 120);
+  assert.strictEqual((await h.devDoc(c)).pollMode, undefined);
+});
+
+test("poll mode: an older app (no wait) is served while check-ins are fresh", async () => {
+  const c = h.newController();
+  const p = h.newPhone();
+  c.live = false;
+  c.poll = true;
+  await h.pair(c, p);
+  const own = h.ownerHeader([c, p]);
+  const sent = app("command", own, { device: c.id, type: "state", body: { brightness: 40 } });
+  await new Promise((res) => setTimeout(res, 1500));
+  const got = await h.checkin(c);
+  assert.strictEqual(got.json.commands.length, 1);
+  await h.checkin(c, { results: [{ id: got.json.commands[0].id, status: 200,
+    body: JSON.stringify({ power: true, brightness: 40 }) }] });
+  const r = await sent;
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(r.json.status, "done");
+  assert.strictEqual(r.json.state.brightness, 40);
+});

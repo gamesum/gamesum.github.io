@@ -63,6 +63,12 @@ const FAST_LIVE_MS = 75_000;           // an old long-poll seen this recently = 
 // The stream is reported at every check-in (every 2 min) and proved on every
 // take: two missed check-ins and a little slack = offline.
 const STREAM_LIVE_MS = 330_000;
+// Poll mode (fw 1.9.7+, no stream): the controller checks in every 45 s idle,
+// 15 s in a session. Three missed idle check-ins and a little slack = offline.
+const POLL_LIVE_MS = 150_000;
+// A phone using the lights away from home keeps the controller on 15 s
+// check-ins for this long after its last call (like an admin support session).
+const APP_SESSION_MS = 5 * 60_000;
 const APP_WAIT_MS = 9_000;             // the app waits this long for the result
 const KEY = /^[0-9a-f]{64}$/;
 const MAX_OWNER_PAIRS = 8;
@@ -140,13 +146,23 @@ export async function verifyOwners(pairs: OwnerPair[]): Promise<VerifiedDevice[]
 }
 
 export function fastLive(d: Doc, now = Date.now()): boolean {
-  return (typeof d.streamAtMs === "number" && now - d.streamAtMs < STREAM_LIVE_MS) ||
+  return (d.pollMode === true && typeof d.checkinAtMs === "number" && now - d.checkinAtMs < POLL_LIVE_MS) ||
+    (typeof d.streamAtMs === "number" && now - d.streamAtMs < STREAM_LIVE_MS) ||
     (typeof d.waitAtMs === "number" && now - d.waitAtMs < FAST_LIVE_MS);
 }
 
 function parseField(s: unknown): unknown {
   if (typeof s !== "string") return null;
   try { return JSON.parse(s); } catch (_) { return null; }
+}
+
+/** Poll mode: note that a phone is using the lights away from home, so the
+ *  next check-in answers "come back in 15 s". At most one write a minute. */
+async function touchAppSession(v: { d: Doc; ref: FirebaseFirestore.DocumentReference }): Promise<void> {
+  if (v.d.pollMode !== true) return;
+  const now = Date.now();
+  if ((Number(v.d.appUntilMs) || 0) > now + APP_SESSION_MS - 60_000) return;
+  await v.ref.update({ appUntilMs: now + APP_SESSION_MS }).catch(() => undefined);
 }
 
 /** What the app (and the smart-home handlers) may know about a controller. */
@@ -327,6 +343,7 @@ async function appRoute(sub: string, req: Req, res: Res): Promise<void> {
         res.status(429).json({ error: "slow down" });
         return;
       }
+      await touchAppSession(one);
       res.status(200).json({ paired: true, ...publicState(one.d) });
       return;
     }
@@ -347,6 +364,7 @@ async function appRoute(sub: string, req: Req, res: Res): Promise<void> {
       // watching through /app/result: the controller takes it as soon as it
       // reconnects (commands live 60 s). Older apps get 409 as before.
       const wait = body.wait === true;
+      await touchAppSession(one);
       if (!wait && !fastLive(one.d)) { res.status(409).json({ error: "offline", online: false }); return; }
       const r = await sendAndWait(one.id, type, body.body, "app", one.phone, APP_WAIT_MS, { replace: wait });
       if (!wait) delete r.id;
@@ -362,6 +380,7 @@ async function appRoute(sub: string, req: Req, res: Res): Promise<void> {
         res.status(429).json({ error: "slow down" });
         return;
       }
+      await touchAppSession(one);
       const r = await waitAgain(one.id, cid, one.phone);
       if (!r) { res.status(404).json({ error: "not found" }); return; }
       res.status(200).json(r);

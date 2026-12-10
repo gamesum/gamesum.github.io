@@ -181,6 +181,7 @@ async function checkin(c, extra = {}) {
   if (c.cloud !== null && !("cloud" in extra)) {
     body.cloud = {
       enabled: c.cloud, support: c.support, epoch: c.epoch, live: c.live,
+      ...(c.poll ? { poll: true } : {}),
       phones: c.phones.map((p) => ({ id: p.pid, h: p.h })),
     };
   }
