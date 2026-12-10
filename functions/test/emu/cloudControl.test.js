@@ -386,3 +386,33 @@ test("cloud control switched off: queued typed commands are not handed out at ch
   assert.notStrictEqual(d.status, "sent");
   assert.notStrictEqual(d.status, "queued");
 });
+
+test("wait: true queues while offline, a newer tap replaces it, /app/result follows it", async () => {
+  const c = h.newController();
+  const p = h.newPhone();
+  c.live = false;
+  await h.pair(c, p);
+  const own = h.ownerHeader([c, p]);
+  // Offline: an old app still gets 409; wait: true queues and times out with an id.
+  assert.strictEqual((await app("command", own, { device: c.id, type: "preset", body: { id: "a" } })).status, 409);
+  const a = await app("command", own, { device: c.id, type: "preset", body: { id: "candy-cane" }, wait: true });
+  assert.strictEqual(a.json.status, "timeout");
+  assert.ok(/^[A-Za-z0-9]+$/.test(a.json.id), "id to keep watching");
+  // A newer preset replaces it; the controller comes back and runs only that one.
+  const bP = app("command", own, { device: c.id, type: "preset", body: { id: "peppermint" }, wait: true });
+  await h.sleep(1500);
+  const ctl = h.runController(c);
+  let b;
+  try { b = await bP; } finally { await ctl.stop(); }
+  assert.strictEqual(b.json.status, "done", b.text);
+  assert.deepStrictEqual(ctl.seen.map((x) => JSON.parse(x.body).id), ["peppermint"]);
+  const ar = await app("result", own, { device: c.id, id: a.json.id });
+  assert.strictEqual(ar.json.status, "replaced");
+  const br = await app("result", own, { device: c.id, id: b.json.id });
+  assert.strictEqual(br.json.status, "done");
+  // Someone else's phone, or junk ids, get nothing.
+  const q = h.newPhone();
+  await h.pair(c, q);
+  assert.strictEqual((await app("result", h.ownerHeader([c, q]), { device: c.id, id: a.json.id })).status, 404);
+  assert.strictEqual((await app("result", own, { device: c.id, id: "../x" })).status, 400);
+});

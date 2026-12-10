@@ -186,13 +186,16 @@ export function waitForResult(cref: FirebaseFirestore.DocumentReference, ms: num
   });
 }
 
-/** Queue a typed command for a controller on the fast channel and wait for
- *  its result. Shared by the app endpoint and the smart-home handlers. */
-export async function sendAndWait(id: string, type: string, body: unknown, source: string, by: string,
-  waitMs = APP_WAIT_MS): Promise<{ status: "done" | "failed" | "timeout"; httpStatus: number; state: unknown }> {
-  const cid: string = await ds.queueDeviceCommand(id, { type, body, source, by, ttlMs: 60_000 });
-  const cref = db().collection("supportDevices").doc(id).collection("commands").doc(cid);
-  const r = await waitForResult(cref, waitMs);
+type CmdResult = { status: "done" | "failed" | "timeout" | "replaced"; httpStatus: number; state: unknown; id?: string };
+
+const cmdRef = (id: string, cid: string) =>
+  db().collection("supportDevices").doc(id).collection("commands").doc(cid);
+
+/** What the app sees for a command record after a wait. */
+async function resultOf(id: string, cid: string, r: Doc | null): Promise<CmdResult> {
+  if (r && r.status === "cancelled" && r.result?.body === "replaced") {
+    return { status: "replaced", httpStatus: 0, state: null, id: cid };
+  }
   if (!r || r.status === "queued" || r.status === "sent") {
     // Never even fetched: the stream is gone, whatever the last check-in
     // said. Show the lights offline until the controller proves otherwise.
@@ -200,7 +203,9 @@ export async function sendAndWait(id: string, type: string, body: unknown, sourc
       await db().collection("supportDevices").doc(id)
         .update({ streamAtMs: admin.firestore.FieldValue.delete() }).catch(() => undefined);
     }
-    return { status: "timeout", httpStatus: 0, state: null };
+    // The command stays queued until its deadline: the app (wait: true)
+    // keeps watching it by id through /app/result.
+    return { status: "timeout", httpStatus: 0, state: null, id: cid };
   }
   const httpStatus = Number(r.result?.status) || 0;
   let state: unknown = null;
@@ -208,7 +213,42 @@ export async function sendAndWait(id: string, type: string, body: unknown, sourc
     const parsed = JSON.parse(String(r.result?.body || ""));
     if (parsed && typeof parsed === "object" && typeof parsed.power === "boolean") state = parsed;
   } catch (_) { /* not JSON (truncated or an error text) */ }
-  return { status: r.status === "done" ? "done" : "failed", httpStatus, state };
+  return { status: r.status === "done" ? "done" : "failed", httpStatus, state, id: cid };
+}
+
+/** A newer tap replaces what this phone is still waiting on: its queued
+ *  commands of the same type are cancelled, so an old preset can never land
+ *  after a newer choice once the controller reconnects. */
+async function replaceQueued(id: string, type: string, by: string): Promise<void> {
+  const q = await db().collection("supportDevices").doc(id).collection("commands")
+    .where("status", "==", "queued").limit(50).get();
+  await Promise.all(q.docs
+    .filter((c) => { const d = c.data(); return d.source === "app" && d.by === by && d.type === type; })
+    .map((c) => db().runTransaction(async (tx) => {
+      const f = await tx.get(c.ref);
+      if (!f.exists || f.data()?.status !== "queued") return;
+      tx.update(c.ref, { status: "cancelled", doneAt: admin.firestore.FieldValue.serverTimestamp(),
+        result: { status: 0, body: "replaced" } });
+    })));
+}
+
+/** Queue a typed command for a controller on the fast channel and wait for
+ *  its result. Shared by the app endpoint and the smart-home handlers. */
+export async function sendAndWait(id: string, type: string, body: unknown, source: string, by: string,
+  waitMs = APP_WAIT_MS, opts: { replace?: boolean } = {}): Promise<CmdResult> {
+  if (opts.replace) await replaceQueued(id, type, by);
+  const cid: string = await ds.queueDeviceCommand(id, { type, body, source, by, ttlMs: 60_000 });
+  return resultOf(id, cid, await waitForResult(cmdRef(id, cid), waitMs));
+}
+
+/** Keep waiting on a command this phone sent earlier (it timed out once). */
+export async function waitAgain(id: string, cid: string, by: string, waitMs = APP_WAIT_MS): Promise<CmdResult | null> {
+  const ref = cmdRef(id, cid);
+  const snap = await ref.get();
+  const d = snap.exists ? (snap.data() as Doc) : null;
+  if (!d || d.source !== "app" || d.by !== by) return null;
+  if (!["queued", "sent"].includes(d.status)) return resultOf(id, cid, d);
+  return resultOf(id, cid, await waitForResult(ref, waitMs));
 }
 
 // ── The controller's take (after a poke) ──────────────────────────────────────
@@ -303,8 +343,27 @@ async function appRoute(sub: string, req: Req, res: Res): Promise<void> {
         res.status(429).json({ error: "slow down" });
         return;
       }
-      if (!fastLive(one.d)) { res.status(409).json({ error: "offline", online: false }); return; }
-      const r = await sendAndWait(one.id, type, body.body, "app", one.phone);
+      // wait: true (app 5.5.1+) queues even while the stream is down and keeps
+      // watching through /app/result: the controller takes it as soon as it
+      // reconnects (commands live 60 s). Older apps get 409 as before.
+      const wait = body.wait === true;
+      if (!wait && !fastLive(one.d)) { res.status(409).json({ error: "offline", online: false }); return; }
+      const r = await sendAndWait(one.id, type, body.body, "app", one.phone, APP_WAIT_MS, { replace: wait });
+      if (!wait) delete r.id;
+      res.status(200).json(r);
+      return;
+    }
+    case "result": {
+      if (!one) { res.status(403).json({ error: "not paired", paired: false }); return; }
+      if (!plan.planAllows(one.d)) { res.status(402).json({ error: "plan", plan: plan.planView(one.d) }); return; }
+      const cid = String(body.id || "");
+      if (!/^[A-Za-z0-9]{1,40}$/.test(cid)) { res.status(400).json({ error: "id" }); return; }
+      if (!(await rateHit("result:" + one.id + ":" + one.phone, 60, 60_000))) {
+        res.status(429).json({ error: "slow down" });
+        return;
+      }
+      const r = await waitAgain(one.id, cid, one.phone);
+      if (!r) { res.status(404).json({ error: "not found" }); return; }
       res.status(200).json(r);
       return;
     }
