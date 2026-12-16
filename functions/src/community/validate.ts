@@ -89,12 +89,28 @@ export function validateSteps(raw: any, itemId: string, title: string, category:
   });
 }
 
+/**
+ * Names that pass for the company or its staff: fold look-alike digits and
+ * symbols, drop every separator, then match the reserved word at the start
+ * (so "A.d.m.i.n", "Admin_Team" and "4dm1n" are all caught), and "afterglo"
+ * anywhere.
+ */
+export function looksLikeStaff(name: string): boolean {
+  const map: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i", "|": "l" };
+  const folded = name.normalize("NFKD").toLowerCase()
+    .replace(/[013457@$!|]/g, (c) => map[c] || c)
+    .replace(/[^a-z]/g, "");
+  if (folded.includes("afterglo") || folded.includes("aftergl0")) return true;
+  return /^(?:admin|moderator|mod|support|staff|official)/.test(folded) &&
+    !/^(?:modern|mode[ls]?|support(?:er|ive))/.test(folded);
+}
+
 /** Display name: 2-24 chars, filtered. Returns the cleaned name or throws. */
 export function validateName(raw: unknown): string {
   const name = cleanText(raw, 40);
   if (name.length < NAME_MIN || name.length > NAME_MAX) throw new InputError(`Names are ${NAME_MIN} to ${NAME_MAX} characters.`);
   if (!/[\p{L}\p{N}]/u.test(name)) throw new InputError("Names need at least one letter or number.");
-  if (/^(?:afterglo|admin|moderator|support|staff)\b/i.test(name.replace(/[^a-z ]/gi, ""))) {
+  if (looksLikeStaff(name)) {
     throw new InputError("Please pick a different name.");
   }
   const f = checkText(name);

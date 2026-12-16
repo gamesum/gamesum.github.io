@@ -15,7 +15,8 @@ test.before(async () => {
 test.after(async () => { await h.stop(); });
 
 let ipN = 0;
-const freshIp = () => `100.64.${Math.floor(ipN / 250)}.${(ipN++ % 250) + 1}`;
+// Public addresses: clientIp.ts skips private and internal ranges (100.64/10 too).
+const freshIp = () => `203.0.${Math.floor(ipN / 250)}.${(ipN++ % 250) + 1}`;
 // Sharing and reviews need a controller the server knows (store.ts,
 // requireController): each test identity gets its own checked-in controller.
 const meHeaders = (me) => (me ? { "x-ag-install": `${me.installId}.${me.token}`, "x-ag-controller": me.installId.slice(0, 12) } : {});
@@ -158,9 +159,20 @@ test("reports: three people hide a post; one person counts once; the website rep
   assert.strictEqual((await post("communityReport", null, { id, reason: "hate" }, ip)).status, 200);
   const r3 = await register();
   await post("communityReport", r3, { id, reason: "other" });
-  const d = (await h.db().collection("communityItems").doc(id).get()).data();
+  // Website reports reach moderators but do not count toward auto-hide.
+  let d = (await h.db().collection("communityItems").doc(id).get()).data();
+  assert.strictEqual(d.status, "live", "two app votes plus a web report does not hide");
+  assert.strictEqual(d.hideVotes, 2);
+  // A second install on the same controller is the same household: no extra vote.
+  const twin = (await post("communityRegister", null, { name: "Same House" }, freshIp())).json;
+  assert.strictEqual((await h.call("communityReport", "", { headers: {
+    "x-ag-install": `${twin.installId}.${twin.token}`, "x-ag-controller": r3.installId.slice(0, 12) },
+    body: { id, reason: "spam" } })).status, 200);
+  assert.strictEqual((await h.db().collection("communityItems").doc(id).get()).data().hideVotes, 2);
+  const r4 = await register();
+  await post("communityReport", r4, { id, reason: "other" });
+  d = (await h.db().collection("communityItems").doc(id).get()).data();
   assert.strictEqual(d.status, "hidden");
-  assert.strictEqual(d.reportCount, 3);
   assert.strictEqual((await get("communityGet", { id })).status, 404, "hidden from others");
   assert.strictEqual((await get("communityGet", { id }, author)).status, 200, "the author still sees it");
   assert.ok(!(await get("communityList", { sort: "new", limit: "50" })).json.items.some((x) => x.id === id));

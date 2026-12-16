@@ -204,7 +204,7 @@ assert.deepStrictEqual(restoreBody({ power: true, activeKind: "inline", activeId
 assert.deepStrictEqual(restoreBody({ power: true, activeKind: "preset", activeId: "../bad", inline: null }), { id: "warm-white" });
 // Every look the planner can send passes the server's typed-command check.
 {
-  const { _test: dsT } = require("./src/deviceSupport.js");
+  const { _test: dsT } = require("./lib/deviceSupport.js");
   for (const p of [want.pattern, hf.warningPattern(), hf.snowPattern("1.9.0"), hf.snowPattern("1.8.6"),
     hf.gamePattern({ ...status, colors: ["#000000", "#ffffff"] })]) assert.ok(dsT.typedBody("preset", p), p.id);
   assert.ok(dsT.typedBody("flash", { color: "#000096", seconds: 15 }), "score flash body");

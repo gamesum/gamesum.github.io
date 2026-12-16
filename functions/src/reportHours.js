@@ -29,6 +29,7 @@
  */
 
 const { onRequest } = require("firebase-functions/v2/https");
+const { trustedClientIp } = require("./clientIp");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
 
@@ -39,6 +40,10 @@ const GROWTH_SLACK_S = 3600;
 const FIRST_REPORT_MAX_S = 20 * 365 * 24 * 3600;   // 20 years
 const PER_IP_HOURLY = 30;
 const LOW_REPORT_TOLERANCE_S = 600;   // one firmware save interval
+
+// Records first seen before this moment predate the app/controller split and
+// are trusted as they stand on their next check-in.
+const VERIFY_CUTOFF_MS = Date.parse("2026-12-17T00:00:00Z");
 
 const MAC = /^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/;
 
@@ -115,13 +120,51 @@ function mergeReport(old, rep, nowMs) {
 }
 
 /**
+ * Pure: merge an app (unauthenticated) report. Once the controller has
+ * checked in itself (verifiedAtMs), its record is the controller's alone: the
+ * app's figure is only noted (lastAppReport), never merged into the totals,
+ * so nobody can inflate or alter another house's warranty hours. Controllers
+ * that have never checked in (fw before 1.4.0) keep the old app-fed record,
+ * marked unverified.
+ */
+function mergeAppReport(old, rep, nowMs) {
+  if (old && old.verifiedAtMs) {
+    const last = old.lastAppReport;
+    if (last && nowMs - (last.atMs || 0) < MIN_REPORT_GAP_MS) return { doc: null, outcome: "throttled" };
+    return {
+      outcome: "noted",
+      doc: { ...old, lastAppReport: { poweredSeconds: rep.poweredSeconds, litSeconds: rep.litSeconds, atMs: nowMs } },
+    };
+  }
+  const r = mergeReport(old, rep, nowMs);
+  if (r.doc) r.doc.lastSource = "app";
+  return r;
+}
+
+/**
  * Pure: merge a controller's own check-in report, and decide whether to send
  * it the hours kept from before its flash was wiped. Returns
  * { doc (to write, or null), outcome, meter (for the reply, or null) }.
  */
 function mergeCheckin(old, rep, wantsRestore, nowMs) {
+  // App reports are unauthenticated: until the controller itself has checked
+  // in, whatever is stored came from the app and can't be trusted. The first
+  // authenticated check-in starts the record over from the controller's own
+  // odometer (the app's figures are kept aside as evidence) and nothing
+  // app-sourced is ever sent back to a controller as a restore.
+  // Records that existed before this rule (2026-12-16) keep their history.
+  if (old && !old.verifiedAtMs && (old.firstSeenMs || 0) >= VERIFY_CUTOFF_MS) {
+    const appOnly = { poweredSeconds: old.poweredSeconds, litSeconds: old.litSeconds, atMs: old.updatedAtMs || null };
+    const fresh = mergeReport(null, rep, nowMs);
+    if (!fresh.doc) return { doc: null, outcome: fresh.outcome, meter: null };
+    fresh.doc.verifiedAtMs = nowMs;
+    fresh.doc.appOnlyBefore = appOnly;
+    fresh.doc.lastSource = rep.source || "controller";
+    return { doc: fresh.doc, outcome: "created", meter: null };
+  }
   const r = mergeReport(old, rep, nowMs);
   let doc = r.doc;
+  if (doc) doc.verifiedAtMs = doc.verifiedAtMs || nowMs;
   let meter = null;
   if (wantsRestore && old &&
       old.poweredSeconds > rep.poweredSeconds + LOW_REPORT_TOLERANCE_S) {
@@ -220,14 +263,13 @@ exports.reportHours = onRequest(
       source: "app",
     };
 
-    const ip = String(req.headers["x-forwarded-for"] || req.ip || "unknown").split(",")[0].trim();
+    const ip = (trustedClientIp(req) || "unknown");
     try {
       if (!(await ipAllowed(ip))) { res.status(429).json({ error: "Too many reports" }); return; }
       const ref = db().collection("controllerHours").doc(mac.replace(/:/g, ""));
       const outcome = await db().runTransaction(async (tx) => {
         const snap = await tx.get(ref);
-        const r = mergeReport(snap.exists ? snap.data() : null, rep, Date.now());
-        if (r.doc) r.doc.lastSource = "app";
+        const r = mergeAppReport(snap.exists ? snap.data() : null, rep, Date.now());
         if (r.doc) tx.set(ref, r.doc);
         return r.outcome;
       });
@@ -241,4 +283,4 @@ exports.reportHours = onRequest(
 
 // Exported for unit tests.
 exports.recordControllerHours = recordControllerHours;
-exports._test = { mergeReport, mergeCheckin, seconds };
+exports._test = { mergeReport, mergeCheckin, mergeAppReport, seconds };

@@ -526,7 +526,6 @@
         <li><a href="arches.html">Light Shows</a></li>
         <li><a href="index.html#gallery">Gallery</a></li>
         <li><a href="index.html#testimonials">Reviews</a></li>
-        <li><a href="platform.html">Light Show Store</a></li>
         <li><a href="afterglo-visualizer.html" style="color:var(--accent);" title="Preview what a light show looks like on a house before you download it">✦ Visualizer</a></li>
       </ul>
 
@@ -542,7 +541,6 @@
     <a href="arches.html" onclick="closeMenu()">Light Shows</a>
     <a href="index.html#gallery" onclick="closeMenu()">Gallery</a>
     <a href="index.html#testimonials" onclick="closeMenu()">Reviews</a>
-    <a href="platform.html" onclick="closeMenu()">Light Show Store</a>
     <a href="afterglo-visualizer.html" onclick="closeMenu()">✦ Visualizer</a>
     <a id="mobileAccountBtn" href="signin.html" onclick="closeMenu()">Account</a>
     <a href="index.html#cta" class="btn btn-primary" onclick="closeMenu()">Get a Quote</a>
@@ -679,38 +677,13 @@
 <script>
   /* ─── SAFE REDIRECT HELPER ───────────────────────────────────── */
   function safeRedirect(url) {
-    const allowed = ['platform.html', 'my-library.html', 'index.html', '/'];
+    const allowed = ['account.html', 'admin.html', 'index.html', '/'];
     const isRelative = !url.startsWith('http') && !url.startsWith('//');
     const isSafe = allowed.some(a => url === a || url.startsWith(a + '?'));
     if (isRelative && isSafe) {
       window.location.replace(url);
     } else {
-      window.location.replace('platform.html');
-    }
-  }
-
-  /* ─── DESKTOP / NATIVE APP HANDOFF ─────────────────────────────
-     If signin.html arrived with ?return=afterglo://... we mint a Firebase
-     custom token and redirect to that URL with the token on the query
-     string. The desktop app exchanges it for an ID token via
-     signInWithCustomToken on its side. We only allow afterglo:// schemes
-     to prevent open-redirect abuse. */
-  async function maybeHandleAppReturn(fbUser) {
-    if (!fbUser) return false;
-    const ret = new URLSearchParams(window.location.search).get('return') || '';
-    if (!/^afterglo:\/\//i.test(ret)) return false;
-    try {
-      const fn = firebase.functions().httpsCallable('mintAppToken');
-      const res = await fn({});
-      const token = res && res.data && res.data.token;
-      if (!token) throw new Error('no token returned');
-      const sep = ret.indexOf('?') === -1 ? '?' : '&';
-      window.location.replace(ret + sep + 'token=' + encodeURIComponent(token));
-      return true;
-    } catch (err) {
-      console.error('App handoff failed', err);
-      showErr('siGlobalErr', 'Could not complete app sign-in. Please try again.');
-      return false;
+      window.location.replace('account.html');
     }
   }
 
@@ -720,8 +693,7 @@
   let _signingIn = false;
 
   // True when this sign-in session arrived with #google in the URL: we stay
-  // on this page after auth and show a "return to Suite" success card rather
-  // than redirecting to my-library.html.
+  // signs in with Google straight away.
   const _isSuiteGoogleHandoff = (window.location.hash || '').toLowerCase() === '#google';
   // Also handle #create to preselect the create-account tab.
   const _isCreateHash = (window.location.hash || '').toLowerCase() === '#create';
@@ -740,13 +712,11 @@
       firebase.auth().onAuthStateChanged(async function(fbUser) {
         if (_signingIn) return; // active sign-in in progress; let its own handler redirect
         if (fbUser) {
-          // Native app handoff trumps every other redirect path.
-          if (await maybeHandleAppReturn(fbUser)) return;
           if (_isSuiteGoogleHandoff) {
             showSuiteSuccess(fbUser);
             return;
           }
-          const redir = new URLSearchParams(window.location.search).get('redirect') || 'platform.html';
+          const redir = new URLSearchParams(window.location.search).get('redirect') || 'account.html';
           safeRedirect(redir);
         }
       });
@@ -757,22 +727,10 @@
   // When signin.html loads with #google, auto-trigger the Google popup so the
   // user sees the provider picker immediately. On success we stay on this
   // page and render a "return to AFTERGLO Suite" confirmation card.
+  // The desktop Suite's library sync is retired with the store: a #google
+  // sign-in just lands on the account page.
   function showSuiteSuccess(fbUser) {
-    const email = (fbUser && fbUser.email) || '';
-    const name  = (fbUser && (fbUser.displayName || fbUser.email)) || 'there';
-    const card = document.querySelector('.auth-card');
-    if (!card) return;
-    card.innerHTML = `
-      <div style="text-align:center;padding:16px 8px 8px;">
-        <div style="width:64px;height:64px;margin:0 auto 20px;border-radius:50%;background:linear-gradient(135deg,rgba(212,164,58,0.2),rgba(212,164,58,0.05));border:1px solid rgba(212,164,58,0.35);display:flex;align-items:center;justify-content:center;">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#D4A43A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-        <h2 style="font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:10px;">Signed in</h2>
-        <p style="color:var(--muted);font-size:0.95rem;line-height:1.55;margin-bottom:8px;">Welcome, ${name.split(' ')[0]}.</p>
-        <p style="color:var(--muted);font-size:0.9rem;line-height:1.55;margin-bottom:24px;">You can return to AFTERGLO Suite and enter this email to sync your library:</p>
-        <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;font-family:'Inter',sans-serif;font-size:0.95rem;color:var(--accent);font-weight:600;margin-bottom:24px;word-break:break-all;">${email}</div>
-        <a href="my-library.html" class="btn btn-primary btn-full" style="width:100%;justify-content:center;padding:14px;font-size:0.95rem;text-decoration:none;">Open My Library</a>
-      </div>`;
+    safeRedirect('account.html');
   }
 
   // If arriving with #google, fire the Google popup automatically once the
@@ -799,11 +757,11 @@
   // getUser / saveUser come from js/firebase-auth.js
   function getRedirectUrl() {
     const params = new URLSearchParams(window.location.search);
-    const url = params.get('redirect') || 'platform.html';
-    const allowed = ['platform.html', 'my-library.html', 'index.html', '/'];
+    const url = params.get('redirect') || 'account.html';
+    const allowed = ['account.html', 'admin.html', 'index.html', '/'];
     const isRelative = !url.startsWith('http') && !url.startsWith('//');
     const isSafe = allowed.some(a => url === a || url.startsWith(a + '?'));
-    return (isRelative && isSafe) ? url : 'platform.html';
+    return (isRelative && isSafe) ? url : 'account.html';
   }
 
   /* ─── TAB SWITCHING ──────────────────────────────────────────── */

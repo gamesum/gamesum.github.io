@@ -1,6 +1,6 @@
 // node functions/test_deviceSupport.js — pure checks for deviceSupport.js.
 const assert = require("assert");
-const { _test } = require("./src/deviceSupport.js");
+const { _test } = require("./lib/deviceSupport.js");
 const { commandAllowed, scrub, field, sameHash } = _test;
 
 for (const [m, p] of [["GET", "/api/v1/leds"], ["PUT", "/api/v1/leds"], ["PATCH", "/api/v1/state"],

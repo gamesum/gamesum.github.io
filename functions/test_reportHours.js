@@ -1,6 +1,6 @@
 // node functions/test_reportHours.js — pure checks for the warranty hours record.
 const assert = require("assert");
-const { mergeReport, mergeCheckin } = require("./src/reportHours.js")._test;
+const { mergeReport, mergeCheckin, mergeAppReport } = require("./lib/reportHours.js")._test;
 
 const H = 3600, T0 = 1_800_000_000_000;
 const rep = (p, l, source = "controller") => ({ mac: "AA:BB:CC:DD:EE:FF", poweredSeconds: p, litSeconds: l, fw: "1.6.0", name: "x", source });
@@ -49,5 +49,27 @@ assert.strictEqual(r.meter, null);
 // Impossible growth is still rejected.
 r = mergeReport({ ...doc, restoreCreditS: undefined, updatedAtMs: T0 }, rep(500 * H, 1), T0 + 20 * 60 * 1000);
 assert.strictEqual(r.outcome, "rejected");
+
+// App reports can't touch a controller-verified record.
+const T1 = Date.parse("2027-01-01T00:00:00Z");
+let v = mergeCheckin(null, rep(10 * H, 5 * H), false, T1).doc;
+assert.ok(v.verifiedAtMs);
+r = mergeAppReport(v, rep(10 * H + 600, 5 * H, "app"), T1 + 3 * H * 1000);
+assert.strictEqual(r.outcome, "noted");
+assert.strictEqual(r.doc.poweredSeconds, 10 * H, "app report not merged");
+assert.strictEqual(r.doc.lastAppReport.poweredSeconds, 10 * H + 600);
+
+// A fake app-created record is replaced by the controller's first check-in,
+// and its numbers are never sent back as a restore.
+let fake = mergeAppReport(null, rep(5000 * H, 5000 * H, "app"), T1).doc;
+r = mergeCheckin(fake, rep(300, 200), true, T1 + H * 1000);
+assert.strictEqual(r.meter, null, "no restore from app numbers");
+assert.strictEqual(r.doc.poweredSeconds, 300);
+assert.strictEqual(r.doc.appOnlyBefore.poweredSeconds, 5000 * H);
+
+// A pre-cutoff record keeps its history on its next check-in.
+let legacy = { ...doc, verifiedAtMs: undefined, firstSeenMs: Date.parse("2026-06-01"), updatedAtMs: T0 };
+r = mergeCheckin(legacy, rep(300, 200), true, T0 + 5 * H * 1000);
+assert.ok(r.meter, "legacy restore still works");
 
 console.log("reportHours: all checks passed");

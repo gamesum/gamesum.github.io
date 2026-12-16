@@ -21,6 +21,7 @@
 import * as crypto from "crypto";
 import * as functionsV1 from "firebase-functions/v1";
 import { onRequest } from "firebase-functions/v2/https";
+import { trustedClientIp } from "../clientIp";
 import { defineSecret } from "firebase-functions/params";
 import { rateHit } from "../cloudCommands";
 import { consumeLinkCode, normalizeLinkCode } from "./links";
@@ -35,7 +36,7 @@ const AG_ALEXA_LAMBDA_SECRET = defineSecret("AG_ALEXA_LAMBDA_SECRET");
 const SITE_ORIGIN = "https://afterglolighting.org";
 
 function ipOf(req: { headers: Record<string, unknown>; ip?: string }): string {
-  return String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+  return trustedClientIp(req);
 }
 
 function sameSecret(given: string, want: string): boolean {

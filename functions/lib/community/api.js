@@ -393,7 +393,13 @@ exports.communityReport = endpoint("POST", async (req, res) => {
     const code = reasonRaw.toLowerCase().split(/[^a-z]/)[0];
     const reason = REASONS.has(code) ? reasonRaw : (reasonRaw || "other");
     const targetRef = reviewId ? (0, store_1.db)().collection(store_1.REVIEWS).doc(reviewId) : (0, store_1.db)().collection(store_1.ITEMS).doc(id);
-    const reportRef = (0, store_1.db)().collection(store_1.REPORTS).doc((0, store_1.sha256)(`report|${id}|${reviewId || ""}|${reporter}`).slice(0, 32));
+    // Only reports from an app install that has proven a controller count
+    // toward automatic hiding, once per household (controller). Web and
+    // controller-less reports still reach the moderators' queue.
+    const ctl = me ? await (0, store_1.countingController)(req, me) : "";
+    const counts = !!ctl;
+    const voter = ctl ? `ctl_${ctl}` : reporter;
+    const reportRef = (0, store_1.db)().collection(store_1.REPORTS).doc((0, store_1.sha256)(`report|${id}|${reviewId || ""}|${voter}`).slice(0, 32));
     const now = Date.now();
     let hidden = false;
     await (0, store_1.db)().runTransaction(async (tx) => {
@@ -404,12 +410,13 @@ exports.communityReport = endpoint("POST", async (req, res) => {
         if (r.exists)
             return; // one report per person per target
         const count = (Number(td.reportCount) || 0) + 1;
+        const hideVotes = (Number(td.hideVotes) || 0) + (counts ? 1 : 0);
         tx.set(reportRef, {
             itemId: id, reviewId, reason, reporter, via, createdAt: now, open: true,
-            targetType: reviewId ? "review" : "item",
+            targetType: reviewId ? "review" : "item", countsToHide: counts,
         });
-        const upd = { reportCount: count, lastReportAt: now };
-        if (count >= store_1.REPORT_HIDE_AT && td.status === "live") {
+        const upd = { reportCount: count, hideVotes, lastReportAt: now };
+        if (counts && hideVotes >= store_1.REPORT_HIDE_AT && td.status === "live") {
             upd.status = "hidden";
             upd.hiddenReason = "reports";
             upd.hiddenAt = now;
@@ -427,7 +434,10 @@ exports.communityReport = endpoint("POST", async (req, res) => {
 // ── Uses ────────────────────────────────────────────────────────────────────
 exports.communityApplied = endpoint("POST", async (req, res) => {
     const me = await (0, store_1.requireInstall)(req);
+    (0, store_1.assertNotBanned)(me);
     const id = idOf(req.body.id);
+    await (0, limits_1.takeQuota)("apply", me.id);
+    const ctl = await (0, store_1.countingController)(req, me);
     const now = Date.now();
     const markRef = (0, store_1.db)().collection(store_1.APPLIES).doc(`${id}_${me.id}_${(0, limits_1.dayKey)(now)}`);
     const itemRef = (0, store_1.db)().collection(store_1.ITEMS).doc(id);
@@ -437,7 +447,9 @@ exports.communityApplied = endpoint("POST", async (req, res) => {
         if (mark.exists || !item.exists || !d || d.status !== "live")
             return;
         tx.set(markRef, { expiresAt: firestore_1.Timestamp.fromMillis(now + 2 * 86400000) });
-        const applyCount = (Number(d.applyCount) || 0) + (d.authorId === me.id ? 0 : 1);
+        // Uses feed ranking: only installs that have shown a controller count.
+        const counts = d.authorId !== me.id && !!ctl;
+        const applyCount = (Number(d.applyCount) || 0) + (counts ? 1 : 0);
         tx.update(itemRef, { applyCount, ...(0, store_1.derived)({ ...d, applyCount }, now) });
     });
     res.json({ ok: true });

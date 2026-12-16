@@ -48,8 +48,9 @@ test("old firmware (no cloud block) gets no channel and keeps working", async ()
   assert.strictEqual(r.status, 200);
   assert.ok(!("ch" in r.json));
   const d = await h.devDoc(c);
-  assert.strictEqual(d.cloudControl, undefined);
-  assert.strictEqual(d.cloudFw, undefined);
+  // A check-in without a cloud block turns cloud control off explicitly.
+  assert.strictEqual(d.cloudControl, false);
+  assert.strictEqual(d.cloudFw, false);
 });
 
 test("channel: kept, rotated daily and on epoch change, dropped when off", async () => {

@@ -1,8 +1,7 @@
 import * as admin from "firebase-admin";
 import * as functions from "firebase-functions";
-import { defineSecret } from "firebase-functions/params";
-import Stripe from "stripe";
 import * as crypto from "crypto";
+import { trustedClientIp } from "./clientIp";
 
 // AI preset generator — see ./aiPreset.js. Re-exported here so the function
 // becomes part of the deployed bundle (Firebase loads from lib/index.js).
@@ -65,9 +64,6 @@ admin.initializeApp({
   storageBucket: "afterglo-website-fbb89.firebasestorage.app",
 });
 const db = admin.firestore();
-
-const STRIPE_SECRET = defineSecret("STRIPE_SECRET");
-const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
 
 const SITE_URL = "https://afterglolighting.org";
 
@@ -149,6 +145,8 @@ async function checkRateLimit(
   }
 }
 
+/* RETIRED SHOP (taken down 2026-12-16): not exported, not deployed.
+   Store, creator uploads, checkout, Stripe webhook, payouts, reviews, library.
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface PurchaseRecord {
@@ -501,7 +499,8 @@ export const uploadSequence = functions.https.onRequest(async (req, res) => {
     try {
       const u = await admin.auth().getUser(uid);
       creatorPhotoURL = u.photoURL || "";
-    } catch { /* non-fatal */ }
+    } catch { // non-fatal
+    }
 
     // Record metadata in Firestore (pending until file is uploaded)
     await db.collection("sequences").doc(sequenceId).set({
@@ -1256,7 +1255,8 @@ export const submitReview = functions.https.onCall(async (data, context) => {
       authorName     = u.displayName || u.name || authorName;
       authorPhotoURL = u.photoURL || authorPhotoURL;
     }
-  } catch { /* non-fatal */ }
+  } catch { // non-fatal
+  }
 
   const reviewRef = seqRef.collection("reviews").doc(uid);
   const existing = await reviewRef.get();
@@ -1621,6 +1621,7 @@ export const confirmUpload = functions.https.onRequest(async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 });
+END RETIRED */
 
 // ─── ADMIN DASHBOARD CALLABLES ────────────────────────────────────────────────
 // Gen 1 HTTPS callables. All require the caller to have a custom claim
@@ -1667,27 +1668,9 @@ async function requireAdmin(context: functions.https.CallableContext): Promise<s
         throw new functions.https.HttpsError("permission-denied", "Session revoked. Sign in again.");
       }
       if (err instanceof functions.https.HttpsError) throw err;
-      // fall through to legacy check if decoding failed for another reason
-    }
-  }
-  if (context.auth.token.admin === true) {
-    return context.auth.uid;
-  }
-  // Super-admin fallback on the legacy path as well.
-  const emailFromToken = (context.auth.token.email as string | undefined) || "";
-  if (isSuperAdminEmail(emailFromToken)) {
-    const u = await admin.auth().getUser(context.auth.uid);
-    if (u.email && isSuperAdminEmail(u.email) && u.emailVerified) {
-      const existing = (u.customClaims || {}) as { [k: string]: any };
-      if (existing.admin !== true) {
-        await admin.auth().setCustomUserClaims(context.auth.uid, {
-          ...existing,
-          admin:   true,
-          creator: true,
-        });
-        functions.logger.info(`requireAdmin: promoted super-admin ${u.email} (${context.auth.uid})`);
-      }
-      return context.auth.uid;
+      // Any other verify failure: deny. Falling back to the unrevoked context
+      // token let demoted or disabled admins keep access until it expired.
+      throw new functions.https.HttpsError("permission-denied", "Could not verify your session. Sign in again.");
     }
   }
   throw new functions.https.HttpsError("permission-denied", "Admin access required.");
@@ -1775,6 +1758,9 @@ export const adminSetUserRole = functions.https.onCall(async (data, context) => 
   };
 
   await admin.auth().setCustomUserClaims(uid, claims);
+  // A demoted admin's existing ID tokens still carry admin:true; revoking makes
+  // requireAdmin (checkRevoked) and Firestore rules stop honouring them.
+  if (role !== "admin") await admin.auth().revokeRefreshTokens(uid);
   await db.collection("users").doc(uid).set(
     {
       role,
@@ -1801,6 +1787,7 @@ export const adminDisableUser = functions.https.onCall(async (data, context) => 
   }
 
   await admin.auth().updateUser(uid, { disabled });
+  if (disabled) await admin.auth().revokeRefreshTokens(uid);
   await db.collection("users").doc(uid).set(
     { disabled, updatedAt: admin.firestore.Timestamp.now() },
     { merge: true }
@@ -1810,6 +1797,7 @@ export const adminDisableUser = functions.https.onCall(async (data, context) => 
   return { ok: true, uid, disabled };
 });
 
+/* RETIRED SHOP (taken down 2026-12-16): not exported, not deployed.
 // adminSetUploadStatus(uploadId, status). Status is one of: pending, approved, rejected, published, pending_upload.
 export const adminSetUploadStatus = functions.https.onCall(async (data, context) => {
   await requireAdmin(context);
@@ -1855,6 +1843,7 @@ export const adminDeleteUpload = functions.https.onCall(async (data, context) =>
   functions.logger.info(`adminDeleteUpload: ${uploadId}`);
   return { ok: true, uploadId };
 });
+END RETIRED */
 
 // adminListUsers(pageToken?). Joins Firebase Auth user records with /users/{uid} mirror docs.
 export const adminListUsers = functions.https.onCall(async (data, context) => {
@@ -1946,6 +1935,7 @@ export const adminClaimBootstrap = functions.https.onCall(async (data, context) 
   return { ok: true, uid, note: "Admin claim granted. Rotate ADMIN_BOOTSTRAP_SECRET now." };
 });
 
+/* RETIRED SHOP (taken down 2026-12-16): not exported, not deployed.
 // ─── callable: adminRefundPurchase ────────────────────────────────────────────
 // Issues a Stripe refund against the PaymentIntent behind a purchase, revokes
 // the user's entitlement, claws back the creator's 70% share of the refunded
@@ -2092,12 +2082,6 @@ export const adminRefundPurchase = functions
     return { status: refund.status, stripeRefundId: refund.id };
   });
 
-
-// ─── STRIPE CONNECT (Express) ─────────────────────────────────────────────────
-// Creator payouts via Stripe Connect Express accounts. Stripe hosts the W-9,
-// bank, and tax-info flow on their side; we just persist the account id and
-// mirror the capability flags so the creator dashboard knows onboarding state.
-
 function requireAuth(context: functions.https.CallableContext): { uid: string; email?: string } {
   if (!context.auth) {
     throw new functions.https.HttpsError("unauthenticated", "Sign-in required.");
@@ -2118,6 +2102,7 @@ async function writeAdminAudit(action: string, actorUid: string, payload: Record
   }
 }
 
+/* RETIRED SHOP (taken down 2026-12-16): not exported, not deployed.
 function mirrorAccountFlags(account: Stripe.Account) {
   const detailsSubmitted = !!account.details_submitted;
   const chargesEnabled   = !!account.charges_enabled;
@@ -2259,11 +2244,11 @@ export const adminListCreatorsPayoutStatus = functions.https.onCall(async (_data
   await writeAdminAudit("listCreatorsPayoutStatus", actor, { count: rows.length });
   return { creators: rows };
 });
+END RETIRED */
 
 // ─── DMCA / GDPR / CCPA / AUDIT ───────────────────────────────────────────────
 // Constants
 const DMCA_AGENT_EMAIL = "afterglolights@gmail.com";
-const CREATOR_AGREEMENT_VERSION = "2026-04-21";
 const DATA_DELETION_GRACE_DAYS = 30;
 
 // Writes a canonical audit record. `before`/`after` are optional snapshots.
@@ -2299,9 +2284,7 @@ async function writeAudit(entry: {
 }
 
 function clientIp(req: functions.https.Request): string | null {
-  const fwd = (req.headers["x-forwarded-for"] as string) || "";
-  if (fwd) return fwd.split(",")[0].trim();
-  return (req.ip as any) || (req.socket && (req.socket as any).remoteAddress) || null;
+  return trustedClientIp(req) || null;
 }
 
 // ─── submitDmcaNotice (public HTTP) ───────────────────────────────────────────
@@ -2438,19 +2421,21 @@ export const adminDmcaAction = functions.https.onCall(async (data, context) => {
     if (!sequenceId || !isValidId(sequenceId)) {
       throw new functions.https.HttpsError("failed-precondition", "Could not resolve sequenceId. Pass sequenceId explicitly.");
     }
-    const seqRef = db.collection("sequences").doc(sequenceId);
-    const seqSnap = await seqRef.get();
-    if (!seqSnap.exists) {
-      throw new functions.https.HttpsError("not-found", "Sequence not found.");
+    // The store is gone; the only user content left is the in-app community
+    // library, so a takedown removes a communityItems doc.
+    const itemRef = db.collection("communityItems").doc(sequenceId);
+    const itemSnap = await itemRef.get();
+    if (!itemSnap.exists) {
+      throw new functions.https.HttpsError("not-found", "Community item not found.");
     }
-    const seqBefore = seqSnap.data() as any;
+    const itemBefore = itemSnap.data() as any;
 
     await db.runTransaction(async (tx) => {
-      tx.update(seqRef, {
-        status:             "taken_down",
+      tx.update(itemRef, {
+        status:             "removed",
+        removedAt:          Date.now(),
         takedownReason:     reason || "DMCA takedown",
         takedownNoticeId:   noticeId,
-        takedownAt:         admin.firestore.Timestamp.now(),
         takedownActor:      adminUid,
       });
       tx.update(noticeRef, {
@@ -2463,56 +2448,19 @@ export const adminDmcaAction = functions.https.onCall(async (data, context) => {
       });
     });
 
-    // Revoke buyer entitlements: mark purchases as revoked (keep record for accounting).
-    const purchaseSnap = await db.collection("purchases")
-      .where("sequenceId", "==", sequenceId).get();
-    const batch = db.batch();
-    purchaseSnap.docs.forEach((p) => {
-      batch.update(p.ref, {
-        status:     "revoked",
-        revokedAt:  admin.firestore.Timestamp.now(),
-        revokedBy:  adminUid,
-        revokedReason: "DMCA takedown",
-      });
-    });
-    await batch.commit();
-
-    // Reverse creator earnings on affected sales.
-    const creatorUid = seqBefore?.creatorUid;
-    if (creatorUid) {
-      let reversal = 0;
-      purchaseSnap.docs.forEach((p) => {
-        const price = parseFloat(String(p.data()?.price ?? "0")) || 0;
-        reversal += Math.round(price * 0.7 * 100) / 100;
-      });
-      if (reversal > 0) {
-        await db.collection("creator_earnings").doc(creatorUid).set({
-          totalEarnings: admin.firestore.FieldValue.increment(-reversal),
-          updatedAt:     admin.firestore.Timestamp.now(),
-        }, { merge: true });
-        await db.collection("creator_earnings").doc(creatorUid).collection("ledger").add({
-          type:       "dmca_reversal",
-          amount:     -reversal,
-          noticeId,
-          sequenceId,
-          createdAt:  admin.firestore.Timestamp.now(),
-        });
-      }
-    }
-
     await writeAudit({
       actor: adminUid,
       action: "dmca.takedown",
       target: sequenceId,
-      targetCollection: "sequences",
+      targetCollection: "communityItems",
       reason: reason || "DMCA takedown",
       tosClause: tosClause || null,
-      before: { sequence: seqBefore, notice: before },
-      after:  { sequenceStatus: "taken_down", noticeStatus: "valid" },
-      extra:  { noticeId, purchasesRevoked: purchaseSnap.size },
+      before: { item: { status: itemBefore?.status, name: itemBefore?.name, authorId: itemBefore?.authorId }, notice: before },
+      after:  { itemStatus: "removed", noticeStatus: "valid" },
+      extra:  { noticeId },
     });
 
-    return { ok: true, sequenceId, purchasesRevoked: purchaseSnap.size };
+    return { ok: true, sequenceId };
   }
 
   if (action === "reject") {
@@ -2553,10 +2501,14 @@ export const adminDmcaAction = functions.https.onCall(async (data, context) => {
     if (!sequenceId) {
       throw new functions.https.HttpsError("failed-precondition", "sequenceId required.");
     }
-    const seqRef = db.collection("sequences").doc(sequenceId);
-    await seqRef.update({
-      status:     "published",
-      restoredAt: admin.firestore.Timestamp.now(),
+    if (!isValidId(sequenceId)) {
+      throw new functions.https.HttpsError("invalid-argument", "Invalid item id.");
+    }
+    const itemRef = db.collection("communityItems").doc(sequenceId);
+    await itemRef.update({
+      status:     "live",
+      removedAt:  admin.firestore.FieldValue.delete(),
+      restoredAt: Date.now(),
       restoredBy: adminUid,
     });
     await noticeRef.update({
@@ -2566,7 +2518,7 @@ export const adminDmcaAction = functions.https.onCall(async (data, context) => {
     });
     await writeAudit({
       actor: adminUid, action: "dmca.restore", target: sequenceId,
-      targetCollection: "sequences", reason, before, after: { status: "published" },
+      targetCollection: "communityItems", reason, before, after: { status: "live" },
     });
     return { ok: true };
   }
@@ -2588,6 +2540,7 @@ export const adminDmcaAction = functions.https.onCall(async (data, context) => {
   return { ok: false };
 });
 
+/* RETIRED SHOP (taken down 2026-12-16): not exported, not deployed.
 // ─── userAcceptCreatorAgreement (callable) ────────────────────────────────────
 export const userAcceptCreatorAgreement = functions.https.onCall(async (data, context) => {
   if (!context.auth) {
@@ -2613,6 +2566,7 @@ export const userAcceptCreatorAgreement = functions.https.onCall(async (data, co
 
   return { ok: true, version, acceptedAt: Date.now() };
 });
+END RETIRED */
 
 // ─── userRequestDataExport (callable) ─────────────────────────────────────────
 // Compiles all personal data for the caller into a JSON blob uploaded to
@@ -2622,7 +2576,9 @@ export const userRequestDataExport = functions.https.onCall(async (_data, contex
     throw new functions.https.HttpsError("unauthenticated", "Sign-in required.");
   }
   const uid = context.auth.uid;
-  const email = (context.auth.token.email || "").toLowerCase();
+  // Only a verified address may pull DMCA notices filed under that address.
+  const email = context.auth.token.email_verified === true
+    ? (context.auth.token.email || "").toLowerCase() : "";
 
   try {
     const [authUser, userDoc, purchaseSnap, sequenceSnap, earningsDoc, dmcaSnap] = await Promise.all([
@@ -2717,7 +2673,9 @@ export const exportMyData = functions
       throw new functions.https.HttpsError("unauthenticated", "Sign-in required.");
     }
     const uid = context.auth.uid;
-    const email = (context.auth.token.email || "").toLowerCase();
+    // Only a verified address may pull DMCA notices filed under that address.
+    const email = context.auth.token.email_verified === true
+      ? (context.auth.token.email || "").toLowerCase() : "";
     const MAX_BYTES = 5 * 1024 * 1024;
 
     try {
@@ -2968,6 +2926,34 @@ export const processPendingDeletions = functions.pubsub
           }
         }
 
+        // Public reviews (name + photo) left from the old store: delete.
+        try {
+          const revs = await db.collectionGroup("reviews").where("uid", "==", uid).get();
+          for (const r of revs.docs) await r.ref.delete();
+        } catch (e) { functions.logger.warn("review cleanup failed for " + uid, e); }
+
+        // Feedback they sent: delete.
+        try {
+          const fb = await db.collection("feedback").where("uid", "==", uid).get();
+          for (const f of fb.docs) await f.ref.delete();
+        } catch (e) { functions.logger.warn("feedback cleanup failed for " + uid, e); }
+
+        // Stored data-export files and profile pictures.
+        try {
+          await bucket.deleteFiles({ prefix: "user-exports/" + uid + "/" });
+          for (const ext of ["jpg", "jpeg", "png", "webp"]) {
+            await bucket.file("profile_pictures/" + uid + "." + ext).delete({ ignoreNotFound: true } as any).catch(() => null);
+          }
+        } catch (e) { functions.logger.warn("storage cleanup failed for " + uid, e); }
+
+        // Creator earnings (kept for tax records): strip identity.
+        try {
+          const earn = db.collection("creator_earnings").doc(uid);
+          if ((await earn.get()).exists) {
+            await earn.set({ email: null, displayName: null, anonymizedAt: admin.firestore.Timestamp.now() }, { merge: true });
+          }
+        } catch (e) { functions.logger.warn("earnings anonymize failed for " + uid, e); }
+
         // Delete user doc last.
         await db.collection("users").doc(uid).delete();
 
@@ -3128,6 +3114,7 @@ export const adminReplyFeedback = functions.https.onCall(async (data, context) =
   return { ok: true, id };
 });
 
+/* RETIRED SHOP (taken down 2026-12-16): not exported, not deployed.
 // ─── adminPurgeSeedData ───────────────────────────────────────────────────────
 // One-off admin-gated callable. Deletes every doc in /sequences, /packs,
 // /purchases, /users that is tagged as seed/placeholder data.
@@ -3395,3 +3382,4 @@ export const adminSetCreatorVerification = functions.https.onCall(async (data, c
   functions.logger.info(`adminSetCreatorVerification: ${uid} rejected by ${actorUid}`);
   return { ok: true, uid, decision };
 });
+END RETIRED */

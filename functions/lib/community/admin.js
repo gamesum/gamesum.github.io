@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.adminCommunityStats = exports.adminCommunityUnban = exports.adminCommunityBan = exports.adminCommunitySetStatus = exports.adminCommunityList = void 0;
+exports.longestTerm = longestTerm;
 /**
  * Community moderation callables for docs/admin.html (Firebase Auth admin
  * claim; same requireAdmin as the remote-support callables). Every change is
@@ -162,6 +163,7 @@ exports.adminCommunitySetStatus = (0, https_1.onCall)(callOpts, async (request) 
     // Restoring clears the report count so the next stray report can't re-hide it.
     if (status === "live") {
         upd.reportCount = 0;
+        upd.hideVotes = 0;
         upd.hiddenReason = firestore_1.FieldValue.delete();
     }
     else
@@ -175,6 +177,17 @@ exports.adminCommunitySetStatus = (0, https_1.onCall)(callOpts, async (request) 
     await audit(request, "community_set_status", `${type}:${id}`, { status, note: upd.moderationNote });
     return { ok: true };
 });
+/** Longest of a set of ban ends; null (permanent) beats any date. */
+function longestTerm(terms) {
+    let out = 0;
+    for (const v of Object.values(terms)) {
+        if (v == null)
+            return null;
+        if (v > out)
+            out = v;
+    }
+    return out || null;
+}
 exports.adminCommunityBan = (0, https_1.onCall)(callOpts, async (request) => {
     await requireAdmin(request);
     const data = request.data || {};
@@ -189,12 +202,23 @@ exports.adminCommunityBan = (0, https_1.onCall)(callOpts, async (request) => {
     await ref.update({ banned: true, bannedReason: reason, bannedUntil, bannedAt: Date.now() });
     const controllers = (Array.isArray(snap.get("controllers")) ? snap.get("controllers") : [])
         .filter((c) => typeof c === "string" && /^[0-9a-f]{12}$/.test(c));
-    if (controllers.length) {
-        const b = (0, store_1.db)().batch();
-        for (const c of controllers) {
-            b.set((0, store_1.db)().collection(store_1.CONTROLLER_BANS).doc(c), { installId, reason, until: bannedUntil, at: Date.now() });
-        }
-        await b.commit();
+    // A controller ban is shared by every install that was banned from it: keep
+    // the set of installs and the longest term (null = permanent wins), so a
+    // later, shorter ban or one unban can't lift another install's ban.
+    for (const c of controllers) {
+        const cref = (0, store_1.db)().collection(store_1.CONTROLLER_BANS).doc(c);
+        await (0, store_1.db)().runTransaction(async (tx) => {
+            const cur = await tx.get(cref);
+            const d = cur.exists ? cur.data() || {} : {};
+            const ids = Array.isArray(d.installIds) ? d.installIds.slice() : (d.installId ? [d.installId] : []);
+            const terms = { ...(d.terms || {}) };
+            if (d.installId && !(d.installId in terms))
+                terms[d.installId] = typeof d.until === "number" ? d.until : null;
+            if (!ids.includes(installId))
+                ids.push(installId);
+            terms[installId] = bannedUntil;
+            tx.set(cref, { installId, installIds: ids, terms, reason, until: longestTerm(terms), at: Date.now() });
+        });
     }
     let hidden = 0;
     if (data.hideContent === true) {
@@ -226,11 +250,28 @@ exports.adminCommunityUnban = (0, https_1.onCall)(callOpts, async (request) => {
     if (!(await ref.get()).exists)
         throw new https_1.HttpsError("not-found", "Unknown install.");
     await ref.update({ banned: false, bannedUntil: null, unbannedAt: Date.now() });
-    const bans = await (0, store_1.db)().collection(store_1.CONTROLLER_BANS).where("installId", "==", installId).get();
-    if (!bans.empty) {
-        const b = (0, store_1.db)().batch();
-        bans.forEach((s) => b.delete(s.ref));
-        await b.commit();
+    const [byList, byLast] = await Promise.all([
+        (0, store_1.db)().collection(store_1.CONTROLLER_BANS).where("installIds", "array-contains", installId).get(),
+        (0, store_1.db)().collection(store_1.CONTROLLER_BANS).where("installId", "==", installId).get(),
+    ]);
+    const refs = new Map();
+    byList.forEach((s) => refs.set(s.id, s.ref));
+    byLast.forEach((s) => refs.set(s.id, s.ref));
+    for (const cref of refs.values()) {
+        await (0, store_1.db)().runTransaction(async (tx) => {
+            const cur = await tx.get(cref);
+            if (!cur.exists)
+                return;
+            const d = cur.data() || {};
+            const ids = (Array.isArray(d.installIds) ? d.installIds : [d.installId]).filter((x) => x && x !== installId);
+            const terms = { ...(d.terms || {}) };
+            delete terms[installId];
+            if (!ids.length) {
+                tx.delete(cref);
+                return;
+            }
+            tx.set(cref, { ...d, installId: ids[ids.length - 1], installIds: ids, terms, until: longestTerm(terms) });
+        });
     }
     await audit(request, "community_unban", `install:${installId}`, null);
     return { ok: true };

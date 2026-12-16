@@ -91,6 +91,7 @@ exports.waitAgain = waitAgain;
  */
 const admin = __importStar(require("firebase-admin"));
 const https_1 = require("firebase-functions/v2/https");
+const clientIp_1 = require("./clientIp");
 const links_1 = require("./smartHome/links");
 // Control from anywhere plan (off until CLOUD_PLAN_ENFORCED=true; see cloudPlanCheck.js).
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -103,13 +104,19 @@ const FAST_LIVE_MS = 75000; // an old long-poll seen this recently = online
 // The stream is reported at every check-in (every 2 min) and proved on every
 // take: two missed check-ins and a little slack = offline.
 const STREAM_LIVE_MS = 330000;
+// Poll mode (fw 1.9.7+, no stream): the controller checks in every 45 s idle,
+// 15 s in a session. Three missed idle check-ins and a little slack = offline.
+const POLL_LIVE_MS = 150000;
+// A phone using the lights away from home keeps the controller on 15 s
+// check-ins for this long after its last call (like an admin support session).
+const APP_SESSION_MS = 5 * 60000;
 const APP_WAIT_MS = 9000; // the app waits this long for the result
 const KEY = /^[0-9a-f]{64}$/;
 const MAX_OWNER_PAIRS = 8;
 const MAX_BODY_BYTES = 16 * 1024;
 // ── Rate limits ───────────────────────────────────────────────────────────────
 function ipOf(req) {
-    return String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+    return (0, clientIp_1.trustedClientIp)(req);
 }
 /** Count one hit against [key] in a fixed window; false once over [limit]. */
 async function rateHit(key, limit, windowMs) {
@@ -169,7 +176,8 @@ async function verifyOwners(pairs) {
     return out;
 }
 function fastLive(d, now = Date.now()) {
-    return (typeof d.streamAtMs === "number" && now - d.streamAtMs < STREAM_LIVE_MS) ||
+    return (d.pollMode === true && typeof d.checkinAtMs === "number" && now - d.checkinAtMs < POLL_LIVE_MS) ||
+        (typeof d.streamAtMs === "number" && now - d.streamAtMs < STREAM_LIVE_MS) ||
         (typeof d.waitAtMs === "number" && now - d.waitAtMs < FAST_LIVE_MS);
 }
 function parseField(s) {
@@ -181,6 +189,16 @@ function parseField(s) {
     catch (_) {
         return null;
     }
+}
+/** Poll mode: note that a phone is using the lights away from home, so the
+ *  next check-in answers "come back in 15 s". At most one write a minute. */
+async function touchAppSession(v) {
+    if (v.d.pollMode !== true)
+        return;
+    const now = Date.now();
+    if ((Number(v.d.appUntilMs) || 0) > now + APP_SESSION_MS - 60000)
+        return;
+    await v.ref.update({ appUntilMs: now + APP_SESSION_MS }).catch(() => undefined);
 }
 /** What the app (and the smart-home handlers) may know about a controller. */
 function publicState(d, now = Date.now()) {
@@ -387,6 +405,7 @@ async function appRoute(sub, req, res) {
                 res.status(429).json({ error: "slow down" });
                 return;
             }
+            await touchAppSession(one);
             res.status(200).json({ paired: true, ...publicState(one.d) });
             return;
         }
@@ -419,6 +438,7 @@ async function appRoute(sub, req, res) {
             // watching through /app/result: the controller takes it as soon as it
             // reconnects (commands live 60 s). Older apps get 409 as before.
             const wait = body.wait === true;
+            await touchAppSession(one);
             if (!wait && !fastLive(one.d)) {
                 res.status(409).json({ error: "offline", online: false });
                 return;
@@ -447,6 +467,7 @@ async function appRoute(sub, req, res) {
                 res.status(429).json({ error: "slow down" });
                 return;
             }
+            await touchAppSession(one);
             const r = await waitAgain(one.id, cid, one.phone);
             if (!r) {
                 res.status(404).json({ error: "not found" });

@@ -1,7 +1,7 @@
 // npm run build && node functions/test_cloudControl.js — pure checks for cloud
 // control and the smart-home translation (no Firestore, no network).
 const assert = require("assert");
-const { _test: ds } = require("./src/deviceSupport.js");
+const { _test: ds } = require("./lib/deviceSupport.js");
 const { _test: cc } = require("./lib/cloudCommands.js");
 const core = require("./lib/smartHome/core.js");
 const links = require("./lib/smartHome/links.js");
@@ -35,7 +35,7 @@ throws(() => ds.typedBody("flash", { pattern: "rave" }), "flash pattern");
 const h = "ab".repeat(32);
 const blk = ds.parseCloudBlock({ enabled: true, support: false, epoch: 3,
   phones: [{ id: "0123456789abcdef", h }, { id: "short", h }, { id: "fedcba9876543210", h: "zz" }] });
-assert.deepStrictEqual(blk, { enabled: true, support: false, epoch: 3, owners: { "0123456789abcdef": h }, live: false });
+assert.deepStrictEqual(blk, { enabled: true, support: false, epoch: 3, owners: { "0123456789abcdef": h }, live: false, poll: false });
 assert.strictEqual(ds.parseCloudBlock({ enabled: true, live: true }).live, true);
 assert.strictEqual(ds.parseCloudBlock({ enabled: true, live: "yes" }).live, false);
 assert.strictEqual(ds.parseCloudBlock(null), null);

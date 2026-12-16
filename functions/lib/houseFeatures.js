@@ -85,6 +85,7 @@ exports.housesFor = housesFor;
  */
 const admin = __importStar(require("firebase-admin"));
 const https_1 = require("firebase-functions/v2/https");
+const clientIp_1 = require("./clientIp");
 const cloudCommands_1 = require("./cloudCommands");
 const houseAuth_1 = require("./houseAuth");
 const houseCommands_1 = require("./houseCommands");
@@ -562,7 +563,7 @@ exports.houseFeatures = (0, https_1.onRequest)({ region: "us-central1", memory: 
         const owner = await (0, houseAuth_1.verifyOwner)(req);
         if (!owner) {
             // Bounded per IP like cloud control's own app routes.
-            const ip = String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+            const ip = (0, clientIp_1.trustedClientIp)(req);
             if (!(await (0, cloudCommands_1.rateHit)("owner-fail:" + ip, 300, 3600000))) {
                 res.status(429).json({ error: "slow down" });
                 return;
@@ -578,7 +579,18 @@ exports.houseFeatures = (0, https_1.onRequest)({ region: "us-central1", memory: 
         }
         const body = (req.body && typeof req.body === "object" ? req.body : {});
         let view = {};
+        let gone = false;
         await db().runTransaction(async (tx) => {
+            // Re-check the pairing inside the transaction: a "Remove all phones"
+            // check-in racing this write must win, so a removed phone's settings
+            // never survive for the next owner.
+            const devSnap = await tx.get(db().collection("supportDevices").doc(owner.deviceId));
+            const dev = devSnap.exists ? devSnap.data() : null;
+            if (!dev || dev.houseCleared === true || !(0, houseAuth_1.cloudControlEnabled)(dev) ||
+                !Object.prototype.hasOwnProperty.call(dev.owners || {}, owner.phone)) {
+                gone = true;
+                return;
+            }
             const s = await tx.get(ref);
             const prev = (s.exists ? s.data() : {});
             const next = normalizeSettings(body, prev);
@@ -587,6 +599,10 @@ exports.houseFeatures = (0, https_1.onRequest)({ region: "us-central1", memory: 
                 updatedAt: admin.firestore.FieldValue.serverTimestamp() }), { merge: false });
             view = publicView(merged);
         });
+        if (gone) {
+            res.status(403).json({ error: "cloud control is off for this controller" });
+            return;
+        }
         // A changed team list takes effect at the next minute, not at the next
         // scheduled scoreboard check.
         if (body.gameDay) {

@@ -28,6 +28,7 @@
  * Front-end calls this via plain fetch(); see device's data/index.html.
  */
 const { onRequest } = require("firebase-functions/v2/https");
+const { trustedClientIp } = require("./clientIp");
 const { defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 // admin.initializeApp() is handled in src/index.ts. Don't call it here — the
@@ -461,17 +462,27 @@ function validatePreset(raw) {
     return out;
 }
 // ── Quota / rate-limit by client IP (TEST MODE — keyed by uid in production) ─
+const GLOBAL_DAILY = 2000;
 async function checkAndIncQuota(clientKey) {
     const monthKey = new Date().toISOString().slice(0, 7);
     const hourKey = new Date().toISOString().slice(0, 13);
     const fs = db();
     const monthRef = fs.collection("aiQuota").doc(`${clientKey}_${monthKey}`);
     const hourRef = fs.collection("aiQuotaHourly").doc(`${clientKey}_${hourKey}`);
+    // Site-wide daily ceiling: caps the paid-model bill whatever the per-IP keys say.
+    const dayRef = fs.collection("aiQuota").doc(`global_aiPreset_${new Date().toISOString().slice(0, 10)}`);
     return fs.runTransaction(async (tx) => {
         const m = await tx.get(monthRef);
         const h = await tx.get(hourRef);
+        const g = await tx.get(dayRef);
         const monthCount = (m.exists ? m.data().count : 0) || 0;
         const hourCount = (h.exists ? h.data().count : 0) || 0;
+        const dayCount = (g.exists ? g.data().count : 0) || 0;
+        if (dayCount >= GLOBAL_DAILY) {
+            const e = new Error("The AI is busy today. Try again tomorrow.");
+            e.status = 429;
+            throw e;
+        }
         if (monthCount >= MONTHLY_QUOTA) {
             const e = new Error(`Monthly limit of ${MONTHLY_QUOTA} reached`);
             e.status = 429;
@@ -484,6 +495,7 @@ async function checkAndIncQuota(clientKey) {
         }
         tx.set(monthRef, { count: monthCount + 1, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
         tx.set(hourRef, { count: hourCount + 1, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        tx.set(dayRef, { count: dayCount + 1, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
     });
 }
 // ── Exact-match cache ───────────────────────────────────────────────────────
@@ -602,9 +614,24 @@ exports.aiPreset = onRequest({
             res.status(400).json({ error: "Prompt required" });
             return;
         }
-        const basePreset = req.body?.basePreset;
+        // A refinement's base preset goes into the paid prompt: accept only a
+        // well-formed, size-capped preset, re-serialised from validatePreset.
+        let basePreset = null;
+        if (req.body?.basePreset != null) {
+            if (JSON.stringify(req.body.basePreset).length > 4096) {
+                res.status(400).json({ error: "Base preset too large" });
+                return;
+            }
+            try {
+                basePreset = validatePreset(req.body.basePreset);
+            }
+            catch (_) {
+                res.status(400).json({ error: "Base preset is not valid" });
+                return;
+            }
+        }
         // TEST-MODE quota key: client IP. Forwarded-For is set by Cloud Run / Functions.
-        const ip = (req.headers["x-forwarded-for"] || req.ip || "unknown").toString().split(",")[0].trim();
+        const ip = (trustedClientIp(req) || "unknown");
         const clientKey = "ip:" + ip;
         try {
             await checkAndIncQuota(clientKey);
@@ -642,7 +669,8 @@ exports.aiPreset = onRequest({
     }
     catch (e) {
         console.error("aiPreset error:", e);
-        res.status(500).json({ error: e.message || "Internal error" });
+        // Never hand upstream error bodies or raw model text to the caller.
+        res.status(500).json({ error: "The AI could not answer just now. Try again." });
     }
 });
 //# sourceMappingURL=aiPreset.js.map

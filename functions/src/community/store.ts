@@ -13,6 +13,7 @@
  */
 import * as admin from "firebase-admin";
 import * as crypto from "crypto";
+import { trustedClientIp } from "../clientIp";
 import { computeScore, ratingAvg } from "./score";
 
 let dbOverride: FirebaseFirestore.Firestore | null = null;
@@ -43,7 +44,7 @@ export function ipKey(ip: string): string {
 }
 
 export function clientIp(req: any): string {
-  return String(req.headers?.["x-forwarded-for"] || req.ip || "unknown").split(",")[0].trim();
+  return (trustedClientIp(req) || "unknown");
 }
 
 // ── Identity ────────────────────────────────────────────────────────────────
@@ -114,6 +115,7 @@ export function assertNotBanned(me: Install): void {
 // an app install, and keeps out people with no AFTERGLO lights at all.
 
 export const REQUIRE_CONTROLLER = true;
+const HOURS_VERIFY_CUTOFF_MS = Date.parse("2026-12-17T00:00:00Z");
 const CONTROLLER_ID = /^[0-9a-f]{12}$/;
 const MAX_CONTROLLERS = 8;
 
@@ -139,7 +141,12 @@ export async function knownControllers(ids: string[]): Promise<string[]> {
     const sd = await db().collection("supportDevices").doc(id).get();
     if (sd.exists) return sd.get("blocked") === true ? null : id;
     const ch = await db().collection("controllerHours").doc(id.toUpperCase()).get();
-    return ch.exists ? id : null;
+    if (!ch.exists) return null;
+    // App-reported hours are unauthenticated: only a record the controller
+    // itself confirmed (or one that predates the split) proves the MAC.
+    const verified = !!ch.get("verifiedAtMs");
+    const first = Number(ch.get("firstSeenMs") || 0);
+    return verified || first < HOURS_VERIFY_CUTOFF_MS ? id : null;
   }));
   return checks.filter((x): x is string => !!x);
 }
@@ -180,6 +187,22 @@ export async function requireController(req: any, me: Install): Promise<string> 
     me.controllers = next;
   }
   return known[0];
+}
+
+/**
+ * The controller this request comes from when the server knows it, else one
+ * the install proved earlier, else "". Never throws for a missing, unknown or
+ * banned controller: callers use it to decide whether a vote counts.
+ */
+export async function countingController(req: any, me: Install): Promise<string> {
+  try {
+    const ctl = await requireController(req, me);
+    if (ctl) return ctl;
+  } catch (e) {
+    if (!(e instanceof HttpError)) throw e;
+    if (e.status === 403 && /access is paused/i.test(e.message)) return ""; // banned controller
+  }
+  return me.controllers && me.controllers.length ? me.controllers[0] : "";
 }
 
 // ── Duplicate uploads ───────────────────────────────────────────────────────

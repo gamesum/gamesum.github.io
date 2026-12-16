@@ -29,6 +29,7 @@
  *                                    serial later still gets it (cloudPlanMatch)
  */
 const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
+const { trustedClientIp } = require("./clientIp");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
@@ -54,8 +55,12 @@ function tokenKey(linkKey) {
 }
 
 /** Signed, short-lived: which controllers the page is about. Pure. */
-function signToken(ids, linkKey, now = Date.now()) {
-  const body = Buffer.from(JSON.stringify({ v: 1, ids: ids.slice(0, MAX_DEVICES), exp: now + TOKEN_TTL_MS })).toString("base64url");
+function signToken(ids, linkKey, now = Date.now(), epochs = null) {
+  const t = { v: 1, ids: ids.slice(0, MAX_DEVICES), exp: now + TOKEN_TTL_MS };
+  // The pairing each controller had when the link was made: removing the
+  // phones on the controller (a new epoch) kills the link.
+  if (epochs) t.ep = epochs;
+  const body = Buffer.from(JSON.stringify(t)).toString("base64url");
   const sig = crypto.createHmac("sha256", tokenKey(linkKey)).update(body).digest("base64url");
   return `${body}.${sig}`;
 }
@@ -76,6 +81,21 @@ function verifyToken(token, linkKey, now = Date.now()) {
   return ids.length ? ids : null;
 }
 
+/** The pairing epochs a verified token was minted for ({} for old tokens). Pure. */
+function tokenEpochs(token) {
+  try {
+    const j = JSON.parse(Buffer.from(String(token).split(".")[0], "base64url").toString("utf8"));
+    return j && j.ep && typeof j.ep === "object" ? j.ep : {};
+  } catch (_) { return {}; }
+}
+
+/** Still the same paired controller the link was made for. Pure. */
+function stillPaired(d, epoch) {
+  if (!d || d.blocked === true || d.cloudControl !== true) return false;
+  if (!d.owners || typeof d.owners !== "object" || !Object.keys(d.owners).length) return false;
+  return typeof epoch === "number" && (Number(d.pairEpoch) || 0) === epoch;
+}
+
 function sameKey(given, want) {
   if (!given || !want || String(want).length < 32) return false;
   const h = (v) => crypto.createHash("sha256").update(String(v)).digest();
@@ -83,11 +103,14 @@ function sameKey(given, want) {
 }
 
 function ipOf(req) {
-  return String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+  return trustedClientIp(req);
 }
 
-const serialOf = (d) => (d && typeof d.serial === "string" && ds.SERIAL.test(d.serial) ? d.serial
-  : d && typeof d.assignedSerial === "string" && ds.SERIAL.test(d.assignedSerial) ? d.assignedSerial : "");
+// The admin-set serial wins; the controller's own report is a claim (any
+// controller can say any serial), so it is only used where a wrong one can't
+// cost a customer anything (see applySync and /page/cancel).
+const serialOf = (d) => (d && typeof d.assignedSerial === "string" && ds.SERIAL.test(d.assignedSerial) ? d.assignedSerial
+  : d && typeof d.serial === "string" && ds.SERIAL.test(d.serial) ? d.serial : "");
 
 /** The app and the page see this per controller. */
 function deviceOut(id, d, now = Date.now()) {
@@ -109,9 +132,15 @@ async function applySync(body, now = Date.now()) {
       db().collection("supportDevices").where("serial", "==", s).limit(5).get(),
       db().collection("supportDevices").where("assignedSerial", "==", s).limit(5).get(),
     ]);
-    const found = [...a.docs, ...b.docs];
+    // An admin-bound serial is trusted outright. A self-reported one only
+    // when exactly one controller claims it: two claims means one is lying,
+    // and neither gets the plan until an admin assigns the serial.
+    const bound = b.docs;
+    const claimed = a.docs.filter((x) => !bound.some((y) => y.id === x.id));
+    const found = bound.length ? bound : (claimed.length === 1 ? claimed : []);
     found.forEach((x) => refs.set(x.id, x.ref));
-    await db().collection("cloudPlanSerials").doc(s).set({ ...entry, matched: found.length > 0 });
+    await db().collection("cloudPlanSerials").doc(s).set({ ...entry, matched: found.length > 0,
+      conflict: !bound.length && claimed.length > 1 });
   }
   let updated = 0;
   for (const ref of refs.values()) {
@@ -180,7 +209,9 @@ async function route(path, req, res, key, now) {
     }
     if (!key || key.length < 32) { res.status(503).json({ error: "not set up" }); return; }
     if (!(await cc.rateHit("plan-link:" + verified[0].id, 20, 3600_000))) { res.status(429).json({ error: "slow down" }); return; }
-    const t = signToken(verified.map((v) => v.id), key, now);
+    const ep = {};
+    for (const v of verified) ep[v.id] = Number(v.d.pairEpoch) || 0;
+    const t = signToken(verified.map((v) => v.id), key, now, ep);
     res.status(200).json({ url: `${PAGE_URL}#t=${t}` });
     return;
   }
@@ -189,7 +220,8 @@ async function route(path, req, res, key, now) {
     const ids = verifyToken(body.t, key, now);
     if (!ids) { res.status(401).json({ error: "This link has run out. Open it again from the AFTERGLO app." }); return; }
     const snaps = await Promise.all(ids.map((id) => db().collection("supportDevices").doc(id).get()));
-    const devices = snaps.filter((s) => s.exists && s.data().blocked !== true).map((s) => ({ id: s.id, d: s.data() }));
+    const ep = tokenEpochs(body.t);
+    const devices = snaps.filter((s) => s.exists && stillPaired(s.data(), ep[s.id])).map((s) => ({ id: s.id, d: s.data() }));
     if (!devices.length) { res.status(404).json({ error: "We could not find your lights. Please call or text (385) 337-4144." }); return; }
     if (path === "/page/info") {
       res.status(200).json({ enforced: planEnforced(), devices: devices.map((x) => deviceOut(x.id, x.d, now)) });
@@ -200,7 +232,7 @@ async function route(path, req, res, key, now) {
     if (path === "/page/checkout") {
       const r = await askPorchlight({
         op: "checkout",
-        devices: devices.map((x) => ({ id: x.id, serial: serialOf(x.d), name: typeof x.d.name === "string" ? x.d.name.slice(0, 40) : "" })),
+        devices: devices.map((x) => ({ id: x.id, serial: serialOf(x.d), serialBound: !!x.d.assignedSerial, name: typeof x.d.name === "string" ? x.d.name.slice(0, 40) : "" })),
       }, key);
       if (!r.ok) { res.status(502).json({ error: "Could not open the secure checkout. Please try again, or call or text (385) 337-4144." }); return; }
       if (r.j.already) { res.status(200).json({ already: true, until: Number(r.j.until) || 0 }); return; }
@@ -212,7 +244,9 @@ async function route(path, req, res, key, now) {
       return;
     }
     if (path === "/page/cancel") {
-      const r = await askPorchlight({ op: "cancel", ids: devices.map((x) => x.id), serials: devices.map((x) => serialOf(x.d)).filter(Boolean) }, key);
+      // Cancel by controller id only: a self-reported serial could name
+      // someone else's plan.
+      const r = await askPorchlight({ op: "cancel", ids: devices.map((x) => x.id) }, key);
       if (!r.ok) { res.status(502).json({ error: "Could not cancel just now. Please call or text (385) 337-4144 and we will do it." }); return; }
       res.status(200).json({ canceled: Number(r.j.canceled) || 0, until: Number(r.j.until) || 0 });
       return;
@@ -270,4 +304,4 @@ exports.supportSetCloudPlan = onCall(ds.callOpts, async (request) => {
 });
 
 // Exposed for tests only.
-exports._test = { signToken, verifyToken, sameKey, applySync, route, deviceOut, TOKEN_TTL_MS };
+exports._test = { signToken, verifyToken, tokenEpochs, stillPaired, sameKey, applySync, route, deviceOut, TOKEN_TTL_MS };

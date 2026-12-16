@@ -73,8 +73,7 @@
       '</button>' +
       '<div class="nav-account-menu" id="' + DROPDOWN_ID + '" role="menu">' +
         '<div class="menu-head">' + esc((user && (user.displayName || user.email)) || 'Signed in') + '</div>' +
-        '<a href="my-library.html" role="menuitem">My Library</a>' +
-        '<a href="my-library.html#settings" role="menuitem">Settings</a>' +
+        '<a href="account.html" role="menuitem">Account</a>' +
         '<button type="button" id="navAccountSignOut" role="menuitem">Sign Out</button>' +
       '</div>';
 
@@ -109,7 +108,7 @@
 
     var lastSig = null;
     function paint(u) {
-      if (mobBtn) { mobBtn.textContent = 'My Library'; mobBtn.href = 'my-library.html'; }
+      if (mobBtn) { mobBtn.textContent = 'Account'; mobBtn.href = 'account.html'; }
       var target = document.getElementById('navAccountBtn') || document.getElementById('navAccountWrap');
       if (!target) return;
       var photo = u.photoURL || '';

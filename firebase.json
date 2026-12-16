@@ -47,15 +47,12 @@
     ],
     "redirects": [
       { "regex": "^/wardindustries$", "destination": "/wardindustries/", "type": 301 },
-      { "regex": "^/giveaway(\\.html)?$", "destination": "/", "type": 301 }
+      { "regex": "^/giveaway(\\.html)?$", "destination": "/", "type": 301 },
+      { "regex": "^/(platform|creator-dashboard|creator-agreement|my-library|upload)(\\.html)?$", "destination": "/", "type": 301 }
     ],
     "rewrites": [
-      { "source": "/api/purchases", "function": "purchases" },
       { "source": "/api/signup",    "function": "emailSignup" },
       { "source": "/api/lead",      "function": "submitLead" },
-      { "source": "/api/sequences", "function": "sequenceList" },
-      { "source": "/api/shows.json", "function": "sequenceList" },
-      { "source": "/api/me",        "function": "apiMe" },
       { "source": "/api/firmware/manifest", "function": "firmwareManifest" },
       { "source": "/api/firmware/bin",      "function": "firmwareBin" },
       { "source": "/c/**", "destination": "/controller.html" }

@@ -86,8 +86,9 @@ test("server-only collections: no client access at all, admin included", async (
 test("users: a user cannot give themselves admin", async () => {
   assert.strictEqual(await fsGet("users/user1", user), 200);
   assert.strictEqual(await fsPatch("users/user1?updateMask.fieldPaths=role", { role: S("admin") }, user), 403);
+  // No self-writes at all since 2026-12-16 (photoURL went into the admin page).
   assert.strictEqual(await fsPatch("users/user1?updateMask.fieldPaths=photoURL",
-    { photoURL: S("https://lh3.googleusercontent.com/a/x") }, user), 200);
+    { photoURL: S("https://lh3.googleusercontent.com/a/x") }, user), 403);
   assert.strictEqual(await fsGet("users/admin1", user), 403);
 });
 

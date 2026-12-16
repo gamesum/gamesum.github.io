@@ -27,6 +27,7 @@
  * the backstop that doesn't depend on this code at all.
  */
 const { onRequest } = require("firebase-functions/v2/https");
+const { trustedClientIp } = require("./clientIp");
 const { defineSecret, defineString } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
@@ -230,7 +231,7 @@ exports.aiPattern = onRequest({
         }
     }
     catch (_) { /* cache is best-effort */ }
-    const ip = String(req.headers["x-forwarded-for"] || req.ip || "unknown").split(",")[0].trim();
+    const ip = (trustedClientIp(req) || "unknown");
     try {
         await checkAndCount(installId, ip);
     }

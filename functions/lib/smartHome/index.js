@@ -57,6 +57,7 @@ exports.smartHomeAlexa = exports.smartHomeGoogle = exports.smartHomeToken = expo
 const crypto = __importStar(require("crypto"));
 const functionsV1 = __importStar(require("firebase-functions/v1"));
 const https_1 = require("firebase-functions/v2/https");
+const clientIp_1 = require("../clientIp");
 const params_1 = require("firebase-functions/params");
 const cloudCommands_1 = require("../cloudCommands");
 const links_1 = require("./links");
@@ -68,7 +69,7 @@ const AG_GOOGLE_CLIENT_SECRET = (0, params_1.defineSecret)("AG_GOOGLE_CLIENT_SEC
 const AG_ALEXA_LAMBDA_SECRET = (0, params_1.defineSecret)("AG_ALEXA_LAMBDA_SECRET");
 const SITE_ORIGIN = "https://afterglolighting.org";
 function ipOf(req) {
-    return String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+    return (0, clientIp_1.trustedClientIp)(req);
 }
 function sameSecret(given, want) {
     if (!given || !want)

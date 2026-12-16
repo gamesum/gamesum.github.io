@@ -52,6 +52,15 @@ const forged = Buffer.from(JSON.stringify({ v: 1, ids: ["ffffffffffff"], exp: no
 assert.strictEqual(cp.verifyToken(`${forged}.${sig}`, KEY, now), null, "forged body");
 assert.strictEqual(cp.verifyToken(`${body}.${sig}`, "short", now), null, "no key set");
 assert.strictEqual(cp.verifyToken("", KEY, now), null);
+// A link is tied to the pairing it was made under.
+const te = cp.signToken(["aabbccddeeff"], KEY, now, { aabbccddeeff: 3 });
+assert.deepStrictEqual(cp.tokenEpochs(te), { aabbccddeeff: 3 });
+const paired = { cloudControl: true, owners: { a: 1 }, pairEpoch: 3 };
+assert.ok(cp.stillPaired(paired, 3));
+assert.ok(!cp.stillPaired({ ...paired, pairEpoch: 4 }, 3), "phones removed: new epoch");
+assert.ok(!cp.stillPaired({ ...paired, owners: {} }, 3), "no phones");
+assert.ok(!cp.stillPaired({ ...paired, cloudControl: false }, 3), "cloud off");
+assert.ok(!cp.stillPaired(paired, undefined), "old token without epochs");
 assert.ok(cp.sameKey(KEY, KEY) && !cp.sameKey("x", KEY) && !cp.sameKey(KEY, "short"));
 
 // ── endpoint refusals (answer before any Firestore read) ──────────────────────

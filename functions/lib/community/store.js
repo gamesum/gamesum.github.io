@@ -47,6 +47,7 @@ exports.parseControllerHeader = parseControllerHeader;
 exports.knownControllers = knownControllers;
 exports.assertControllersNotBanned = assertControllersNotBanned;
 exports.requireController = requireController;
+exports.countingController = countingController;
 exports.parseClientId = parseClientId;
 exports.itemIdForClient = itemIdForClient;
 exports.dedupeKey = dedupeKey;
@@ -71,6 +72,7 @@ exports.invalidateCache = invalidateCache;
  */
 const admin = __importStar(require("firebase-admin"));
 const crypto = __importStar(require("crypto"));
+const clientIp_1 = require("../clientIp");
 const score_1 = require("./score");
 let dbOverride = null;
 const db = () => dbOverride || admin.firestore();
@@ -101,7 +103,7 @@ function ipKey(ip) {
     return "ip_" + (0, exports.sha256)("community-ip|" + ip).slice(0, 24);
 }
 function clientIp(req) {
-    return String(req.headers?.["x-forwarded-for"] || req.ip || "unknown").split(",")[0].trim();
+    return ((0, clientIp_1.trustedClientIp)(req) || "unknown");
 }
 const INSTALL_ID = /^[0-9a-f]{32}$/;
 const TOKEN = /^[0-9a-f]{64}$/;
@@ -164,6 +166,7 @@ function assertNotBanned(me) {
 // controller we sold, lets limits and bans follow the controller instead of
 // an app install, and keeps out people with no AFTERGLO lights at all.
 exports.REQUIRE_CONTROLLER = true;
+const HOURS_VERIFY_CUTOFF_MS = Date.parse("2026-12-17T00:00:00Z");
 const CONTROLLER_ID = /^[0-9a-f]{12}$/;
 const MAX_CONTROLLERS = 8;
 exports.MSG_UPDATE_APP = "Please update the AFTERGLO app to share and review looks.";
@@ -189,7 +192,13 @@ async function knownControllers(ids) {
         if (sd.exists)
             return sd.get("blocked") === true ? null : id;
         const ch = await (0, exports.db)().collection("controllerHours").doc(id.toUpperCase()).get();
-        return ch.exists ? id : null;
+        if (!ch.exists)
+            return null;
+        // App-reported hours are unauthenticated: only a record the controller
+        // itself confirmed (or one that predates the split) proves the MAC.
+        const verified = !!ch.get("verifiedAtMs");
+        const first = Number(ch.get("firstSeenMs") || 0);
+        return verified || first < HOURS_VERIFY_CUTOFF_MS ? id : null;
     }));
     return checks.filter((x) => !!x);
 }
@@ -233,6 +242,25 @@ async function requireController(req, me) {
         me.controllers = next;
     }
     return known[0];
+}
+/**
+ * The controller this request comes from when the server knows it, else one
+ * the install proved earlier, else "". Never throws for a missing, unknown or
+ * banned controller: callers use it to decide whether a vote counts.
+ */
+async function countingController(req, me) {
+    try {
+        const ctl = await requireController(req, me);
+        if (ctl)
+            return ctl;
+    }
+    catch (e) {
+        if (!(e instanceof HttpError))
+            throw e;
+        if (e.status === 403 && /access is paused/i.test(e.message))
+            return ""; // banned controller
+    }
+    return me.controllers && me.controllers.length ? me.controllers[0] : "";
 }
 // ── Duplicate uploads ───────────────────────────────────────────────────────
 /** Optional client upload id: 16-64 of [A-Za-z0-9_-]. Null when absent or bad. */

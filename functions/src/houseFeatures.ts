@@ -32,6 +32,7 @@
  */
 import * as admin from "firebase-admin";
 import { onRequest } from "firebase-functions/v2/https";
+import { trustedClientIp } from "./clientIp";
 
 import { checkTypedBody, rateHit } from "./cloudCommands";
 import { cloudControlEnabled, verifyOwner } from "./houseAuth";
@@ -573,7 +574,7 @@ export const houseFeatures = onRequest(
       const owner = await verifyOwner(req);
       if (!owner) {
         // Bounded per IP like cloud control's own app routes.
-        const ip = String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+        const ip = trustedClientIp(req);
         if (!(await rateHit("owner-fail:" + ip, 300, 3600_000))) { res.status(429).json({ error: "slow down" }); return; }
         res.status(403).json({ error: "cloud control is off for this controller" });
         return;
@@ -586,7 +587,15 @@ export const houseFeatures = onRequest(
       }
       const body = (req.body && typeof req.body === "object" ? req.body : {}) as Record<string, unknown>;
       let view: Record<string, unknown> = {};
+      let gone = false;
       await db().runTransaction(async (tx) => {
+        // Re-check the pairing inside the transaction: a "Remove all phones"
+        // check-in racing this write must win, so a removed phone's settings
+        // never survive for the next owner.
+        const devSnap = await tx.get(db().collection("supportDevices").doc(owner.deviceId));
+        const dev = devSnap.exists ? devSnap.data() : null;
+        if (!dev || dev.houseCleared === true || !cloudControlEnabled(dev) ||
+            !Object.prototype.hasOwnProperty.call(dev.owners || {}, owner.phone)) { gone = true; return; }
         const s = await tx.get(ref);
         const prev = (s.exists ? s.data() : {}) as HouseDoc;
         const next = normalizeSettings(body, prev);
@@ -595,6 +604,7 @@ export const houseFeatures = onRequest(
           updatedAt: admin.firestore.FieldValue.serverTimestamp() }), { merge: false });
         view = publicView(merged);
       });
+      if (gone) { res.status(403).json({ error: "cloud control is off for this controller" }); return; }
       // A changed team list takes effect at the next minute, not at the next
       // scheduled scoreboard check.
       if (body.gameDay) {

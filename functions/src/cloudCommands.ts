@@ -46,6 +46,7 @@
  */
 import * as admin from "firebase-admin";
 import { onRequest } from "firebase-functions/v2/https";
+import { trustedClientIp } from "./clientIp";
 import { createLinkCode, listLinks, revokeLink, smartHomeEnabled } from "./smartHome/links";
 // Control from anywhere plan (off until CLOUD_PLAN_ENFORCED=true; see cloudPlanCheck.js).
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -82,7 +83,7 @@ type Res = { status: (n: number) => Res; json: (b: unknown) => void; set: (k: st
 
 // ── Rate limits ───────────────────────────────────────────────────────────────
 function ipOf(req: Req): string {
-  return String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+  return trustedClientIp(req);
 }
 
 /** Count one hit against [key] in a fixed window; false once over [limit]. */

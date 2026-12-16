@@ -1,4 +1,6 @@
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
+import { createHash } from "crypto";
+import { hostingClientIp } from "./clientIp";
 import * as functions from "firebase-functions";
 import { defineSecret } from "firebase-functions/params";
 import * as nodemailer from "nodemailer";
@@ -108,7 +110,9 @@ export async function sendToPorchlight(id: string, d: Record<string, unknown>, k
       // Customer care text consent, present only if the lead checked that box.
       // Porchlight's automated texts go only to leads with smsConsent. Marketing
       // text consent is a separate box and is not sent here.
-      smsConsent: !!str(d.consentText, 600),
+      // Only for leads that passed Turnstile (submitLead sets verified), so a
+      // scripted direct write cannot make Porchlight text a stranger's phone.
+      smsConsent: d.verified === true && !!str(d.consentText, 600),
       consentText: str(d.consentText, 600),
       userAgent: str(d.userAgent, 400),
       submittedAt: (d.submittedAt as { toMillis?: () => number } | undefined)?.toMillis?.() || Date.now(),
@@ -190,6 +194,7 @@ export const onContactSubmissionCreated = functions
           ["Facebook click", at("fbclid") ? "Yes" : ""],
           ["Google click", at("gclid") || at("gbraid") || at("wbraid") ? "Yes" : ""],
           ["Agreed to texts", str(d.consentText, 600) ? "Yes" : "No"],
+          ["Passed bot check", d.verified === true ? "Yes" : "No (direct form write: no automated texts)"],
           ["Landing page", at("landingPath")],
           ["Referrer", at("referrer")],
           ["Lead id", context.params.submissionId],
@@ -237,6 +242,32 @@ async function sendSubscriberToPorchlight(email: string, source: string, code: s
  * by address, so the inbox hears about each address once) and put on
  * Porchlight's mailing list.
  */
+/** Fixed-window limits for emailSignup: per IP per hour, and site-wide per day. */
+async function signupAllowed(ip: string): Promise<boolean> {
+  const db = getFirestore();
+  const now = Date.now();
+  const hour = Math.floor(now / 3600000);
+  const day = Math.floor(now / 86400000);
+  const ipKey = createHash("sha256").update("signup:" + ip).digest("hex").slice(0, 32);
+  const ipRef = db.collection("rate_limits").doc(`signup_ip_${ipKey}_${hour}`);
+  const dayRef = db.collection("rate_limits").doc(`signup_day_${day}`);
+  try {
+    return await db.runTransaction(async (tx) => {
+      const [a, b] = await Promise.all([tx.get(ipRef), tx.get(dayRef)]);
+      const ipN = (a.exists ? Number(a.get("count")) : 0) || 0;
+      const dayN = (b.exists ? Number(b.get("count")) : 0) || 0;
+      if (ipN >= 5 || dayN >= 300) return false;
+      const expireAt = Timestamp.fromMillis(now + 2 * 86400000);
+      tx.set(ipRef, { count: ipN + 1, expireAt });
+      tx.set(dayRef, { count: dayN + 1, expireAt });
+      return true;
+    });
+  } catch (err) {
+    functions.logger.error("signup limiter failed; refusing", err);
+    return false;
+  }
+}
+
 export const emailSignup = functions
   .runWith({ secrets: ["PORCHLIGHT_LEAD_KEY"] })
   .https.onRequest(async (req, res) => {
@@ -253,18 +284,32 @@ export const emailSignup = functions
     const action = ["call", "email"].includes(str(body.action, 10)) ? str(body.action, 10) : "";
     const source = ["homepage", "visualizer"].includes(str(body.source, 20)) ? str(body.source, 20) : "homepage";
     const code = /^[A-Z0-9]{2,12}$/.test(str(body.code, 12).toUpperCase()) ? str(body.code, 12).toUpperCase() : "";
+    // Limits: 5 signups per address per hour, 300 a day site-wide. Over the
+    // limit the caller still sees ok (nothing to learn), nothing is stored.
+    const ip = hostingClientIp(req) || "unknown";
+    if (!(await signupAllowed(ip))) {
+      functions.logger.warn("emailSignup rate limited");
+      res.json({ ok: true });
+      return;
+    }
+    let isNew = false;
     try {
       await getFirestore().collection("email_signups").doc(email).create({
         email, action, source, code, submittedAt: FieldValue.serverTimestamp(),
       });
+      isNew = true;
     } catch (err: unknown) {
       // Already signed up: fine, the inbox already heard about them.
       if ((err as { code?: number }).code !== 6) functions.logger.error("emailSignup store failed", err);
     }
-    try {
-      await sendSubscriberToPorchlight(email, source, code);
-    } catch (err) {
-      functions.logger.error("Porchlight signup failed", err);
+    // Only a first signup goes to Porchlight. A repeat must not re-subscribe an
+    // address that later unsubscribed there.
+    if (isNew) {
+      try {
+        await sendSubscriberToPorchlight(email, source, code);
+      } catch (err) {
+        functions.logger.error("Porchlight signup failed", err);
+      }
     }
     res.json({ ok: true });
   });

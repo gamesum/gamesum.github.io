@@ -523,14 +523,8 @@
       </div>
       <details class="side-group retired" id="retiredGroup">
         <summary>Marketplace (retired)</summary>
-        <button class="nav-item" data-tab="stats">Overview</button>
         <button class="nav-item" data-tab="users">Users</button>
-        <button class="nav-item" data-tab="creators-verify">Creator verification</button>
-        <button class="nav-item" data-tab="uploads">Uploads</button>
-        <button class="nav-item" data-tab="purchases">Purchases</button>
-        <button class="nav-item" data-tab="disputes">Disputes</button>
         <button class="nav-item" data-tab="dmca">DMCA</button>
-        <button class="nav-item" data-tab="giveaway">Giveaway</button>
       </details>
     </aside>
     <main>
@@ -538,22 +532,8 @@
       <span id="main-content" tabindex="-1"></span><h1 id="pageTitle">Controllers</h1>
       <div class="sub" id="pageSub"></div>
     </div>
-    <div class="retired-note" id="retiredNote" style="display:none;">The community marketplace is no longer run. These records are kept for reference, refunds and legal requests.</div>
+    <div class="retired-note" id="retiredNote" style="display:none;">Website accounts and DMCA notices. The sequence store is closed; app community posts are moderated under Community.</div>
 
-    <!-- STATS -->
-    <section class="section" id="section-stats">
-      <div class="stats-grid">
-        <div class="stat-card"><div class="label">Total users</div><div class="value" id="statTotalUsers">.</div></div>
-        <div class="stat-card"><div class="label">Creators (agreement signed)</div><div class="value gold" id="statCreators">.</div></div>
-        <div class="stat-card"><div class="label">Pending creator reviews</div><div class="value gold" id="statPendingCreators">.</div></div>
-        <div class="stat-card"><div class="label">Total uploads</div><div class="value" id="statUploads">.</div></div>
-        <div class="stat-card"><div class="label">Total revenue</div><div class="value gold" id="statRevenue">.</div></div>
-        <div class="stat-card"><div class="label">Signups · last 7 days</div><div class="value" id="stat7day">.</div></div>
-      </div>
-      <div style="margin-top:18px; display:flex; justify-content:flex-end;">
-        <button class="btn btn-sm btn-danger" onclick="purgeSeedData()" title="Removes the 12 starter sequences and 3 starter packs that were pushed by seed-sequences.js. One-off cleanup.">Purge seed data</button>
-      </div>
-    </section>
 
     <!-- USERS -->
     <section class="section" id="section-users">
@@ -565,18 +545,6 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input type="text" id="userSearch" placeholder="Search by email or name" autocomplete="off" />
             </div>
-            <details class="filter-wrap" id="usersFilterWrap">
-              <summary title="Filter">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>
-              </summary>
-              <div class="filter-pop" role="menu">
-                <div class="filter-head">Filters</div>
-                <label>
-                  <input type="checkbox" id="filterPayoutsPending" />
-                  Creators with payouts pending setup
-                </label>
-              </div>
-            </details>
             <button class="btn btn-sm btn-icon" id="refreshUsers" title="Refresh" aria-label="Refresh">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
             </button>
@@ -586,178 +554,20 @@
           <table>
             <thead>
               <tr>
-                <th>Email</th><th>Display name</th><th>Created</th><th>Verified</th><th>Role</th><th>Payouts</th><th>Actions</th>
+                <th>Email</th><th>Display name</th><th>Created</th><th>Verified</th><th>Role</th><th>Actions</th>
               </tr>
             </thead>
             <tbody id="usersBody">
-              <tr><td colspan="7" class="empty-row">Loading users.</td></tr>
+              <tr><td colspan="6" class="empty-row">Loading users.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- CREATOR VERIFICATION -->
-    <section class="section" id="section-creators-verify">
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Creator verification queue</div>
-          <div class="panel-tools">
-            <div class="search">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" id="creatorVerifSearch" placeholder="Search email or name" autocomplete="off" />
-            </div>
-            <details class="filter-wrap" id="creatorVerifFilterWrap">
-              <summary title="Filter">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>
-              </summary>
-              <div class="filter-pop" role="menu">
-                <div class="filter-head">Status</div>
-                <label><input type="checkbox" class="creatorVerifStatus" value="pending"  checked /> Pending</label>
-                <label><input type="checkbox" class="creatorVerifStatus" value="approved" /> Approved</label>
-                <label><input type="checkbox" class="creatorVerifStatus" value="rejected" /> Rejected</label>
-                <label><input type="checkbox" class="creatorVerifStatus" value="none"     /> Not requested</label>
-              </div>
-            </details>
-            <button class="btn btn-sm btn-icon" id="refreshCreatorVerif" title="Refresh" aria-label="Refresh">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Email</th><th>Display name</th><th>Country</th><th>Stripe account</th><th>Submitted</th><th>Status</th><th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="creatorVerifBody">
-              <tr><td colspan="7" class="empty-row">Loading queue.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
-    <!-- UPLOADS -->
-    <section class="section" id="section-uploads">
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Uploads</div>
-          <div class="panel-tools">
-            <div class="search">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" id="uploadSearch" placeholder="Search title or creator" autocomplete="off" />
-            </div>
-            <details class="filter-wrap" id="uploadsFilterWrap">
-              <summary title="Filter">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>
-              </summary>
-              <div class="filter-pop" role="menu">
-                <div class="filter-head">Show categories</div>
-                <label><input type="checkbox" class="uploadCatFilter" value="sequence" checked /> Sequences</label>
-                <label><input type="checkbox" class="uploadCatFilter" value="show" checked /> Shows</label>
-                <label><input type="checkbox" class="uploadCatFilter" value="preset" checked /> Presets</label>
-                <div class="filter-head" style="margin-top:10px;">Include</div>
-                <label><input type="checkbox" id="uploadShowRejected" /> Rejected</label>
-              </div>
-            </details>
-            <button class="btn btn-sm btn-icon" id="refreshUploads" title="Refresh" aria-label="Refresh">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            </button>
-          </div>
-        </div>
-        <div style="padding: 14px 20px 6px; color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em;">Pending review</div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Title</th><th>Category</th><th>Creator</th><th>Price</th><th>Status</th><th>Uploaded</th><th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="uploadsPendingBody">
-              <tr><td colspan="7" class="empty-row">Loading uploads.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div style="padding: 18px 20px 6px; color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; border-top: 1px solid var(--line); margin-top: 8px;">Approved</div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Title</th><th>Category</th><th>Creator</th><th>Price</th><th>Status</th><th>Uploaded</th><th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="uploadsApprovedBody">
-              <tr><td colspan="7" class="empty-row">Loading uploads.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
-    <!-- PURCHASES -->
-    <section class="section" id="section-purchases">
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Purchases</div>
-          <div class="panel-tools">
-            <div class="search">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" id="purchaseSearch" placeholder="Search buyer or sequence" autocomplete="off" />
-            </div>
-            <button class="btn btn-sm" id="exportCsv">Export CSV</button>
-            <button class="btn btn-sm btn-icon" id="refreshPurchases" title="Refresh" aria-label="Refresh">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            </button>
-          </div>
-        </div>
-        <div style="padding: 12px 20px; border-bottom: 1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="tab-chip filter-chip active" data-filter="all">All</button>
-          <button class="tab-chip filter-chip" data-filter="paid">Paid</button>
-          <button class="tab-chip filter-chip" data-filter="refunded">Refunded</button>
-          <button class="tab-chip filter-chip" data-filter="disputed">Disputed</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Buyer</th><th>Sequence</th><th>Amount</th><th>Status</th><th>Stripe session</th><th>Date</th><th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="purchasesBody">
-              <tr><td colspan="7" class="empty-row">Loading purchases.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
-    <!-- DISPUTES -->
-    <section class="section" id="section-disputes">
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Disputes</div>
-          <div class="panel-tools">
-            <button class="btn btn-sm btn-icon" id="refreshDisputes" title="Refresh" aria-label="Refresh">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Dispute</th><th>Reason</th><th>Amount</th><th>Status</th><th>Evidence due</th><th>Created</th><th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="disputesBody">
-              <tr><td colspan="7" class="empty-row">Loading disputes.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
     <!-- DMCA -->
     <section class="section" id="section-dmca">
@@ -821,48 +631,6 @@
     </section>
 
     <!-- FEEDBACK -->
-    <!-- GIVEAWAY -->
-    <section class="section" id="section-giveaway">
-      <div class="stats-grid" style="margin-bottom:18px;">
-        <div class="stat-card"><div class="label">Total entries</div><div class="value" id="gvTotal">.</div></div>
-        <div class="stat-card"><div class="label">Homeowners (eligible)</div><div class="value gold" id="gvOwners">.</div></div>
-        <div class="stat-card"><div class="label">Want a quote</div><div class="value gold" id="gvQuotes">.</div></div>
-        <div class="stat-card"><div class="label">Last 24 hours</div><div class="value" id="gvToday">.</div></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Giveaway entries</div>
-          <div class="panel-tools">
-            <div class="search">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" id="gvSearch" placeholder="Search name, handle, phone, city" autocomplete="off" />
-            </div>
-            <button class="btn btn-sm" id="gvDraw">Draw a winner</button>
-            <button class="btn btn-sm" id="gvExportCsv">Export CSV</button>
-            <button class="btn btn-sm btn-icon" id="refreshGiveaway" title="Refresh" aria-label="Refresh">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div id="gvWinner" style="display:none; margin:0 16px 14px; padding:14px 16px; border:1px solid var(--accent); border-radius:10px; background:rgba(212,164,58,0.08);"></div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Entered</th><th>Name</th><th>Instagram</th><th>Phone</th>
-                <th>Email</th><th>Address</th><th>Owner</th><th>Quote</th><th>Uses</th>
-              </tr>
-            </thead>
-            <tbody id="giveawayBody">
-              <tr><td colspan="9" class="empty-row">Loading entries.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
     <!-- FEEDBACK -->
     <section class="section" id="section-feedback">
@@ -998,33 +766,6 @@
 </div>
 
 <!-- ─── REFUND MODAL ──────────────────────────────────────────────── -->
-<div id="refundModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:3000; align-items:center; justify-content:center; padding:24px;">
-  <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); max-width:480px; width:100%; padding:28px;">
-    <h2 style="font-family:'Outfit',sans-serif; font-size:1.3rem; font-weight:800; margin-bottom:6px;">Refund purchase</h2>
-    <div style="color:var(--muted); font-size:0.88rem; margin-bottom:20px;" id="refundSummary"></div>
-
-    <label style="display:block; font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px;">Reason</label>
-    <select id="refundReason" style="width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:8px; font-size:0.9rem; margin-bottom:16px;">
-      <option value="customer_request">Customer request</option>
-      <option value="duplicate">Duplicate</option>
-      <option value="fraudulent">Fraudulent</option>
-      <option value="content_issue">Content issue</option>
-      <option value="other">Other</option>
-    </select>
-
-    <label style="display:block; font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px;">Partial amount (optional, USD)</label>
-    <input type="number" step="0.01" min="0.01" id="refundAmount" placeholder="Leave blank for full refund" style="width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:8px; font-size:0.9rem; margin-bottom:16px;" />
-
-    <label style="display:block; font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px;">Type REFUND to confirm</label>
-    <input type="text" id="refundConfirm" autocomplete="off" style="width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:8px; font-size:0.9rem; margin-bottom:20px;" />
-
-    <div style="display:flex; gap:10px; justify-content:flex-end;">
-      <button class="btn" id="refundCancel">Cancel</button>
-      <button class="btn btn-danger" id="refundSubmit">Issue refund</button>
-    </div>
-  </div>
-</div>
-
 <!-- ─── FEEDBACK DRAWER ────────────────────────────────────────────── -->
 <div id="fbDrawerBackdrop" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:3000;"></div>
 <aside id="fbDrawer" style="display:none; position:fixed; top:0; right:0; bottom:0; width:min(520px, 100%); background:var(--surface2); border-left:1px solid var(--border); z-index:3001; overflow-y:auto; padding:26px 26px 40px;">
@@ -1290,27 +1031,15 @@
     'community':       ['Community', 'Looks and sequences shared from the app. Reports, moderation and bans.'],
     'data-requests':   ['Data requests', 'Account export and deletion requests.'],
     'audit':           ['Audit log', 'Every admin action, newest first.'],
-    'stats':           ['Community overview', ''],
     'users':           ['Users', ''],
-    'creators-verify': ['Creator verification', ''],
-    'uploads':         ['Uploads', ''],
-    'purchases':       ['Purchases', ''],
-    'disputes':        ['Disputes', ''],
     'dmca':            ['DMCA', ''],
-    'giveaway':        ['Giveaway', ''],
   };
-  const RETIRED = new Set(['stats', 'users', 'creators-verify', 'uploads', 'purchases', 'disputes', 'dmca', 'giveaway']);
+  const RETIRED = new Set(['users', 'dmca']);
   // Retired sections load on first visit instead of on every page load.
   const LOADERS = {
     'community':       () => (window.loadCommunityAdmin ? window.loadCommunityAdmin() : Promise.resolve()),
-    'stats':           () => Promise.all([loadUsers(), loadUploads(), loadPurchases()]).then(renderStats),
     'users':           () => loadUsers(),
-    'creators-verify': () => loadUsers(),
-    'uploads':         () => loadUploads(),
-    'purchases':       () => loadPurchases(),
-    'disputes':        () => loadDisputes(),
     'dmca':            () => loadDmca(),
-    'giveaway':        () => loadGiveaway(),
   };
   const loadedOnce = new Set();
   let dashboardReady = false;
@@ -1344,8 +1073,6 @@
 
   /* ─── Data caches ──────────────────────────────────────────────── */
   let usersCache = [];
-  let uploadsCache = [];
-  let purchasesCache = [];
 
   /* ─── Load on dashboard init: only what is still in use ────────── */
   async function initDashboard() {
@@ -1358,66 +1085,29 @@
   }
 
   /* ─── Users ────────────────────────────────────────────────────── */
-  let payoutsByUid = {};
 
   async function loadUsers() {
     const body = document.getElementById('usersBody');
-    body.innerHTML = '<tr><td colspan="7" class="empty-row">Loading users.</td></tr>';
+    body.innerHTML = '<tr><td colspan="6" class="empty-row">Loading users.</td></tr>';
     try {
-      const [res, payoutsRes] = await Promise.all([
-        call('adminListUsers', {}),
-        call('adminListCreatorsPayoutStatus', {}).catch(() => ({ creators: [] })),
-      ]);
+      const res = await call('adminListUsers', {});
       usersCache = res.users || [];
-      payoutsByUid = {};
-      (payoutsRes.creators || []).forEach(c => { payoutsByUid[c.uid] = c; });
       renderUsers();
-      if (typeof renderCreatorVerif === 'function') renderCreatorVerif();
     } catch (err) {
       console.error(err);
-      body.innerHTML = '<tr><td colspan="7" class="empty-row">Failed to load users. ' + esc(err.message || '') + '</td></tr>';
+      body.innerHTML = '<tr><td colspan="6" class="empty-row">Failed to load users. ' + esc(err.message || '') + '</td></tr>';
     }
-  }
-
-  function payoutCell(u) {
-    const p = payoutsByUid[u.uid] || {};
-    const status = p.onboardingStatus || null;
-    const acctLink = p.stripeAccountId
-      ? '<a href="https://dashboard.stripe.com/test/connect/accounts/'+esc(p.stripeAccountId)+'" target="_blank" rel="noopener" class="cell-sub mono" style="color:var(--gold);text-decoration:underline;">'+esc(p.stripeAccountId)+'</a>'
-      : '';
-    let pill;
-    if (!p.stripeAccountId)          pill = '<span class="pill pill-unverified">Not set up</span>';
-    else if (status === 'complete')  pill = '<span class="pill pill-verified">Active</span>';
-    else if (status === 'review')    pill = '<span class="pill pill-user">Review</span>';
-    else                             pill = '<span class="pill pill-unverified">Pending</span>';
-    const flags = [];
-    if (p.detailsSubmitted) flags.push('details');
-    if (p.chargesEnabled)   flags.push('charges');
-    if (p.payoutsEnabled)   flags.push('payouts');
-    const sub = flags.length ? '<div class="cell-sub">'+flags.join(' . ')+'</div>' : '';
-    return '<td>' + pill + (acctLink ? '<div>'+acctLink+'</div>' : '') + sub + '</td>';
-  }
-
-  function isPayoutsPending(u) {
-    const p = payoutsByUid[u.uid] || {};
-    // A creator "pending setup" = role is creator or admin AND either no
-    // stripeAccountId or onboardingStatus != complete.
-    const isCreator = u.role === 'creator' || u.role === 'admin';
-    if (!isCreator) return false;
-    return !p.stripeAccountId || p.onboardingStatus !== 'complete';
   }
 
   function renderUsers() {
     const body  = document.getElementById('usersBody');
     const q     = (document.getElementById('userSearch').value || '').trim().toLowerCase();
-    const filterPending = document.getElementById('filterPayoutsPending').checked;
     const rows  = usersCache.filter(u => {
-      if (filterPending && !isPayoutsPending(u)) return false;
       if (!q) return true;
       return (u.email || '').toLowerCase().includes(q) || (u.displayName || '').toLowerCase().includes(q);
     });
     if (!rows.length) {
-      body.innerHTML = '<tr><td colspan="7" class="empty-row">No users match.</td></tr>';
+      body.innerHTML = '<tr><td colspan="6" class="empty-row">No users match.</td></tr>';
       return;
     }
     body.innerHTML = rows.map(u => {
@@ -1430,11 +1120,6 @@
       const disabledNote = u.disabled ? ' <span class="cell-sub" style="color:var(--danger);">disabled</span>' : '';
 
       const acts = [];
-      if (u.role !== 'creator' && u.role !== 'admin') {
-        acts.push('<button class="btn btn-sm" onclick="setRole(\''+esc(u.uid)+'\',\'creator\')">Verify creator</button>');
-      } else if (u.role === 'creator') {
-        acts.push('<button class="btn btn-sm" onclick="setRole(\''+esc(u.uid)+'\',\'user\')">Revoke creator</button>');
-      }
       if (u.role !== 'admin') {
         acts.push('<button class="btn btn-sm btn-success" onclick="setRole(\''+esc(u.uid)+'\',\'admin\')">Make admin</button>');
       } else {
@@ -1453,7 +1138,6 @@
         + '<td>'+esc(fmtDate(u.createdAt))+'</td>'
         + '<td>'+verified+'</td>'
         + '<td>'+rolePill+'</td>'
-        + payoutCell(u)
         + '<td><div class="actions">'+acts.join('')+'</div></td>'
         + '</tr>';
     }).join('');
@@ -1464,7 +1148,6 @@
       await call('adminSetUserRole', { uid, role });
       toast('Role updated to ' + role + '.', 'success');
       await loadUsers();
-      renderStats();
     } catch (err) {
       toast('Failed: ' + (err.message || 'error'), 'error');
     }
@@ -1482,400 +1165,7 @@
   };
 
   document.getElementById('userSearch').addEventListener('input', renderUsers);
-  document.getElementById('filterPayoutsPending').addEventListener('change', renderUsers);
   document.getElementById('refreshUsers').addEventListener('click', loadUsers);
-
-  /* ─── Creator verification queue ───────────────────────────────── */
-  function renderCreatorVerif() {
-    const body = document.getElementById('creatorVerifBody');
-    if (!body) return;
-    const q = (document.getElementById('creatorVerifSearch').value || '').trim().toLowerCase();
-    const allowed = new Set(
-      Array.from(document.querySelectorAll('.creatorVerifStatus:checked')).map(el => el.value)
-    );
-    if (!allowed.size) allowed.add('pending');
-
-    const rows = (usersCache || []).filter(u => {
-      const status = u.creatorVerificationStatus || 'none';
-      if (!allowed.has(status)) return false;
-      if (!q) return true;
-      const req = u.creatorVerificationRequest || {};
-      return (u.email || '').toLowerCase().includes(q)
-        || (u.displayName || '').toLowerCase().includes(q)
-        || (req.payoutName || '').toLowerCase().includes(q);
-    });
-
-    if (!rows.length) {
-      body.innerHTML = '<tr><td colspan="7" class="empty-row">No creators match.</td></tr>';
-      return;
-    }
-
-    body.innerHTML = rows.map(u => {
-      const req = u.creatorVerificationRequest || {};
-      const status = u.creatorVerificationStatus || 'none';
-      const statusPill =
-          status === 'pending'  ? '<span class="pill pill-pending">Pending</span>'
-        : status === 'approved' ? '<span class="pill pill-approved">Approved</span>'
-        : status === 'rejected' ? '<span class="pill pill-rejected">Rejected</span>'
-        :                         '<span class="pill pill-user">Not requested</span>';
-      const stripeCell = req.stripeAccountId
-        ? '<span class="mono">'+esc(req.stripeAccountId)+'</span>'
-        : '<span class="cell-sub">—</span>';
-      const displayName = req.payoutName || u.displayName || '.';
-      const country = req.country || '.';
-
-      const acts = [];
-      if (status !== 'approved') {
-        acts.push('<button class="btn btn-sm btn-success" onclick="approveCreator(\''+esc(u.uid)+'\')">Approve</button>');
-      }
-      if (status !== 'rejected') {
-        acts.push('<button class="btn btn-sm btn-danger" onclick="rejectCreator(\''+esc(u.uid)+'\')">Reject</button>');
-      }
-      const reasonNote = (status === 'rejected' && u.rejectionReason)
-        ? '<div class="cell-sub" style="color:var(--danger);">Reason: '+esc(u.rejectionReason)+'</div>'
-        : '';
-
-      return '<tr>'
-        + '<td><div class="cell-email">'+esc(u.email || '.')+'</div><div class="cell-sub mono">'+esc(u.uid)+'</div></td>'
-        + '<td>'+esc(displayName)+reasonNote+'</td>'
-        + '<td>'+esc(country)+'</td>'
-        + '<td>'+stripeCell+'</td>'
-        + '<td>'+esc(fmtDate(u.requestedAt))+'</td>'
-        + '<td>'+statusPill+'</td>'
-        + '<td><div class="actions">'+acts.join('')+'</div></td>'
-        + '</tr>';
-    }).join('');
-  }
-
-  window.approveCreator = async function(uid) {
-    if (!confirm('Approve this creator for Premium ($) uploads?')) return;
-    try {
-      await call('adminSetCreatorVerification', { uid, decision: 'approved' });
-      toast('Creator approved.', 'success');
-      await loadUsers();
-      renderCreatorVerif();
-      renderStats();
-    } catch (err) {
-      toast('Failed: ' + (err.message || 'error'), 'error');
-    }
-  };
-
-  window.rejectCreator = async function(uid) {
-    const reason = prompt('Reason for rejection (shown to the creator):', '');
-    if (reason === null) return;
-    try {
-      await call('adminSetCreatorVerification', { uid, decision: 'rejected', reason: reason.trim() });
-      toast('Creator rejected.', 'success');
-      await loadUsers();
-      renderCreatorVerif();
-      renderStats();
-    } catch (err) {
-      toast('Failed: ' + (err.message || 'error'), 'error');
-    }
-  };
-
-  const _verifSearch = document.getElementById('creatorVerifSearch');
-  if (_verifSearch) _verifSearch.addEventListener('input', renderCreatorVerif);
-  document.querySelectorAll('.creatorVerifStatus').forEach(el => el.addEventListener('change', renderCreatorVerif));
-  const _verifRefresh = document.getElementById('refreshCreatorVerif');
-  if (_verifRefresh) _verifRefresh.addEventListener('click', async () => { await loadUsers(); renderCreatorVerif(); });
-
-  /* ─── Uploads ──────────────────────────────────────────────────── */
-  const PENDING_STATUSES = new Set(['pending', 'pending_review', 'pending_upload']);
-  const APPROVED_STATUSES = new Set(['approved', 'published']);
-
-  async function loadUploads() {
-    const pendingBody = document.getElementById('uploadsPendingBody');
-    const approvedBody = document.getElementById('uploadsApprovedBody');
-    pendingBody.innerHTML  = '<tr><td colspan="7" class="empty-row">Loading uploads.</td></tr>';
-    approvedBody.innerHTML = '<tr><td colspan="7" class="empty-row">Loading uploads.</td></tr>';
-    try {
-      const snap = await fbFirestore.collection('sequences').orderBy('createdAt', 'desc').limit(500).get();
-      uploadsCache = snap.docs.map(d => Object.assign({ _id: d.id }, d.data()));
-      renderUploads();
-    } catch (err) {
-      console.error(err);
-      const msg = '<tr><td colspan="7" class="empty-row">Failed to load uploads. '+esc(err.message||'')+'</td></tr>';
-      pendingBody.innerHTML = msg;
-      approvedBody.innerHTML = msg;
-    }
-  }
-
-  function statusPill(status) {
-    const cls = ({
-      pending: 'pill-pending',
-      pending_review: 'pill-pending',
-      pending_upload: 'pill-pending',
-      approved: 'pill-approved',
-      published: 'pill-published',
-      rejected: 'pill-rejected',
-    })[status] || 'pill-pending';
-    return '<span class="pill '+cls+'">'+esc(status || 'pending')+'</span>';
-  }
-
-  function categoryLabel(cat) {
-    const c = (cat || 'sequence').toLowerCase();
-    if (c === 'sequence') return 'Sequence';
-    if (c === 'show')     return 'Show';
-    if (c === 'preset')   return 'Preset';
-    return esc(cat || '.');
-  }
-
-  function uploadRowHtml(u, bucket) {
-    const id = u._id || u.id || '';
-    const acts = [];
-    if (bucket === 'pending') {
-      acts.push('<button class="btn btn-sm btn-success" onclick="setUploadStatus(\''+esc(id)+'\',\'published\')">Approve</button>');
-      acts.push('<button class="btn btn-sm btn-danger" onclick="setUploadStatus(\''+esc(id)+'\',\'rejected\')">Reject</button>');
-    } else if (bucket === 'approved') {
-      acts.push('<button class="btn btn-sm" onclick="setUploadStatus(\''+esc(id)+'\',\'pending_review\')">Un-approve</button>');
-    } else if (bucket === 'rejected') {
-      acts.push('<button class="btn btn-sm btn-success" onclick="setUploadStatus(\''+esc(id)+'\',\'published\')">Approve</button>');
-    }
-    acts.push('<button class="btn btn-sm btn-danger" onclick="deleteUpload(\''+esc(id)+'\')">Delete</button>');
-    return '<tr>'
-      + '<td><div class="cell-email">'+esc(u.name || '(untitled)')+'</div><div class="cell-sub mono">'+esc(id)+'</div></td>'
-      + '<td>'+categoryLabel(u.category)+'</td>'
-      + '<td>'+esc(u.creator || '.')+'</td>'
-      + '<td>'+fmtMoney(u.price)+'</td>'
-      + '<td>'+statusPill(u.status)+(u.flagged ? ' <span class="pill pill-pending" title="Content moderation flag">flagged</span>' : '')+'</td>'
-      + '<td>'+esc(fmtDate(u.createdAt))+'</td>'
-      + '<td><div class="actions">'+acts.join('')+'</div></td>'
-      + '</tr>';
-  }
-
-  function renderUploads() {
-    const pendingBody  = document.getElementById('uploadsPendingBody');
-    const approvedBody = document.getElementById('uploadsApprovedBody');
-    const q = (document.getElementById('uploadSearch').value || '').trim().toLowerCase();
-    const showRejected = !!(document.getElementById('uploadShowRejected') || {}).checked;
-    const catBoxes = document.querySelectorAll('.uploadCatFilter');
-    const cats = new Set();
-    catBoxes.forEach(b => { if (b.checked) cats.add((b.value || '').toLowerCase()); });
-
-    const matchCat = (u) => {
-      if (!cats.size) return true;
-      const c = (u.category || 'sequence').toLowerCase();
-      return cats.has(c);
-    };
-    const matchQ = (u) => {
-      if (!q) return true;
-      return (u.name || '').toLowerCase().includes(q) || (u.creator || '').toLowerCase().includes(q);
-    };
-
-    const filtered = uploadsCache.filter(u => matchQ(u) && matchCat(u));
-    const pending  = filtered.filter(u => PENDING_STATUSES.has(u.status || 'pending'));
-    const approved = filtered.filter(u => APPROVED_STATUSES.has(u.status));
-    const rejected = filtered.filter(u => u.status === 'rejected');
-
-    pendingBody.innerHTML = pending.length
-      ? pending.map(u => uploadRowHtml(u, 'pending')).join('')
-      : '<tr><td colspan="7" class="empty-row">Nothing waiting for review.</td></tr>';
-
-    let approvedHtml = approved.length
-      ? approved.map(u => uploadRowHtml(u, 'approved')).join('')
-      : '<tr><td colspan="7" class="empty-row">No approved uploads yet.</td></tr>';
-    if (showRejected && rejected.length) {
-      approvedHtml += '<tr><td colspan="7" style="padding:14px 14px 6px;color:var(--muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;">Rejected</td></tr>';
-      approvedHtml += rejected.map(u => uploadRowHtml(u, 'rejected')).join('');
-    }
-    approvedBody.innerHTML = approvedHtml;
-  }
-
-  window.setUploadStatus = async function(uploadId, status) {
-    try {
-      await call('adminSetUploadStatus', { uploadId, status });
-      toast('Status updated to ' + status + '.', 'success');
-      await loadUploads();
-      renderStats();
-    } catch (err) {
-      toast('Failed: ' + (err.message || 'error'), 'error');
-    }
-  };
-
-  window.deleteUpload = async function(uploadId) {
-    if (!confirm('Permanently delete this upload and its files? This cannot be undone.')) return;
-    try {
-      await call('adminDeleteUpload', { uploadId });
-      toast('Upload deleted.', 'success');
-      await loadUploads();
-      renderStats();
-    } catch (err) {
-      toast('Failed: ' + (err.message || 'error'), 'error');
-    }
-  };
-
-  document.getElementById('uploadSearch').addEventListener('input', renderUploads);
-  document.getElementById('refreshUploads').addEventListener('click', loadUploads);
-  document.querySelectorAll('.uploadCatFilter').forEach(el => el.addEventListener('change', renderUploads));
-  const _uploadShowRejected = document.getElementById('uploadShowRejected');
-  if (_uploadShowRejected) _uploadShowRejected.addEventListener('change', renderUploads);
-
-  /* ─── Purchases ────────────────────────────────────────────────── */
-  let purchaseFilter = 'all';
-  let disputesCache = [];
-
-  async function loadPurchases() {
-    const body = document.getElementById('purchasesBody');
-    body.innerHTML = '<tr><td colspan="7" class="empty-row">Loading purchases.</td></tr>';
-    try {
-      const snap = await fbFirestore.collection('purchases').orderBy('purchasedAt', 'desc').limit(1000).get();
-      purchasesCache = snap.docs.map(d => Object.assign({ _id: d.id }, d.data()));
-      renderPurchases();
-    } catch (err) {
-      console.error(err);
-      body.innerHTML = '<tr><td colspan="7" class="empty-row">Failed to load purchases. '+esc(err.message||'')+'</td></tr>';
-    }
-  }
-
-  function purchaseStatusPill(status) {
-    const s = status || 'paid';
-    const cls = s === 'refunded' ? 'pill-rejected'
-              : (s === 'disputed' || s === 'disputed_lost') ? 'pill-pending'
-              : 'pill-published';
-    return '<span class="pill '+cls+'">'+esc(s)+'</span>';
-  }
-
-  function renderPurchases() {
-    const body = document.getElementById('purchasesBody');
-    const q = (document.getElementById('purchaseSearch').value || '').trim().toLowerCase();
-    const rows = purchasesCache.filter(p => {
-      const status = p.status || 'paid';
-      if (purchaseFilter !== 'all') {
-        if (purchaseFilter === 'disputed' && !(status === 'disputed' || status === 'disputed_lost')) return false;
-        if (purchaseFilter === 'paid' && status !== 'paid') return false;
-        if (purchaseFilter === 'refunded' && status !== 'refunded') return false;
-      }
-      if (!q) return true;
-      return (p.userId || '').toLowerCase().includes(q)
-          || (p.sequenceName || '').toLowerCase().includes(q)
-          || (p.sequenceId || '').toLowerCase().includes(q);
-    });
-    if (!rows.length) {
-      body.innerHTML = '<tr><td colspan="7" class="empty-row">No purchases match.</td></tr>';
-      return;
-    }
-    body.innerHTML = rows.map(p => {
-      const status = p.status || 'paid';
-      const canRefund = status === 'paid' || status === 'disputed';
-      const refundBtn = canRefund
-        ? '<button class="btn btn-sm btn-danger" onclick="openRefundModal(\''+esc(p._id)+'\')">Refund</button>'
-        : '<span class="cell-sub">.</span>';
-      return '<tr>'
-        + '<td class="mono">'+esc(p.userId || '.')+'</td>'
-        + '<td><div class="cell-email">'+esc(p.sequenceName || '.')+'</div><div class="cell-sub mono">'+esc(p.sequenceId || '')+'</div></td>'
-        + '<td>'+fmtMoney(p.price)+'</td>'
-        + '<td>'+purchaseStatusPill(status)+'</td>'
-        + '<td class="mono">'+esc((p.stripeSessionId || '').slice(0, 24))+(p.stripeSessionId && p.stripeSessionId.length > 24 ? '.' : '')+'</td>'
-        + '<td>'+esc(fmtDate(p.purchasedAt))+'</td>'
-        + '<td><div class="actions">'+refundBtn+'</div></td>'
-        + '</tr>';
-    }).join('');
-  }
-
-  /* ─── Filter chips ─────────────────────────────────────────────── */
-  document.querySelectorAll('.filter-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      purchaseFilter = chip.getAttribute('data-filter');
-      renderPurchases();
-    });
-  });
-
-  /* ─── Refund modal ─────────────────────────────────────────────── */
-  let refundTargetId = null;
-
-  window.openRefundModal = function(purchaseId) {
-    const p = purchasesCache.find(x => x._id === purchaseId);
-    if (!p) { toast('Purchase not found.', 'error'); return; }
-    refundTargetId = purchaseId;
-    document.getElementById('refundSummary').innerHTML =
-      esc(p.sequenceName || p.sequenceId || '') + ' . ' + fmtMoney(p.price) + ' . buyer '
-      + '<span class="mono">' + esc((p.userId || '').slice(0, 16)) + '</span>';
-    document.getElementById('refundReason').value = 'customer_request';
-    document.getElementById('refundAmount').value = '';
-    document.getElementById('refundConfirm').value = '';
-    document.getElementById('refundModal').style.display = 'flex';
-  };
-
-  function closeRefundModal() {
-    refundTargetId = null;
-    document.getElementById('refundModal').style.display = 'none';
-  }
-
-  document.getElementById('refundCancel').addEventListener('click', closeRefundModal);
-
-  document.getElementById('refundSubmit').addEventListener('click', async () => {
-    if (!refundTargetId) return;
-    const confirmText = (document.getElementById('refundConfirm').value || '').trim();
-    if (confirmText !== 'REFUND') {
-      toast('Type REFUND to confirm.', 'error');
-      return;
-    }
-    const reason = document.getElementById('refundReason').value;
-    const amountStr = (document.getElementById('refundAmount').value || '').trim();
-    const payload = { purchaseId: refundTargetId, reason };
-    if (amountStr) {
-      const dollars = parseFloat(amountStr);
-      if (!isFinite(dollars) || dollars <= 0) { toast('Invalid amount.', 'error'); return; }
-      payload.amountCents = Math.round(dollars * 100);
-    }
-    const btn = document.getElementById('refundSubmit');
-    btn.disabled = true; btn.textContent = 'Refunding.';
-    try {
-      const res = await call('adminRefundPurchase', payload);
-      toast('Refund issued: ' + (res.status || 'ok') + '.', 'success');
-      closeRefundModal();
-      await loadPurchases();
-    } catch (err) {
-      toast('Refund failed: ' + (err.message || 'error'), 'error');
-    } finally {
-      btn.disabled = false; btn.textContent = 'Issue refund';
-    }
-  });
-
-  /* ─── Disputes ─────────────────────────────────────────────────── */
-  async function loadDisputes() {
-    const body = document.getElementById('disputesBody');
-    body.innerHTML = '<tr><td colspan="7" class="empty-row">Loading disputes.</td></tr>';
-    try {
-      const snap = await fbFirestore.collection('disputes').orderBy('createdAt', 'desc').limit(200).get();
-      disputesCache = snap.docs.map(d => Object.assign({ _id: d.id }, d.data()));
-      renderDisputes();
-    } catch (err) {
-      console.error(err);
-      body.innerHTML = '<tr><td colspan="7" class="empty-row">Failed to load disputes. '+esc(err.message||'')+'</td></tr>';
-    }
-  }
-
-  function renderDisputes() {
-    const body = document.getElementById('disputesBody');
-    if (!disputesCache.length) {
-      body.innerHTML = '<tr><td colspan="7" class="empty-row">No disputes. Keep it that way.</td></tr>';
-      return;
-    }
-    body.innerHTML = disputesCache.map(d => {
-      const live = !!d.livemode;
-      const stripeUrl = 'https://dashboard.stripe.com/' + (live ? '' : 'test/') + 'disputes/' + encodeURIComponent(d.id);
-      const amt = typeof d.amount === 'number' ? ('$' + (d.amount / 100).toFixed(2)) : '.';
-      const due = d.evidenceDueBy ? fmtDate(new Date(d.evidenceDueBy * 1000)) : '.';
-      const statusCls = d.status === 'won' ? 'pill-approved'
-                      : d.status === 'lost' ? 'pill-rejected'
-                      : 'pill-pending';
-      return '<tr>'
-        + '<td><div class="cell-email">'+esc(d.sequenceName || '(unmatched)')+'</div><div class="cell-sub mono">'+esc(d.id)+'</div></td>'
-        + '<td>'+esc(d.reason || '.')+'</td>'
-        + '<td>'+amt+'</td>'
-        + '<td><span class="pill '+statusCls+'">'+esc(d.status || '.')+'</span></td>'
-        + '<td>'+esc(due)+'</td>'
-        + '<td>'+esc(fmtDate(d.createdAt))+'</td>'
-        + '<td><a class="btn btn-sm" href="'+stripeUrl+'" target="_blank" rel="noopener">View in Stripe</a></td>'
-        + '</tr>';
-    }).join('');
-  }
-
-  document.getElementById('refreshDisputes').addEventListener('click', loadDisputes);
 
   /* ─── DMCA notices ─────────────────────────────────────────────── */
   let dmcaCache = [];
@@ -1918,21 +1208,21 @@
       const id = n._id;
       const acts = [];
       if (n.status === 'pending' || n.status === 'forwarded') {
-        acts.push('<button class="btn btn-sm btn-danger" onclick="dmcaAct(\''+esc(id)+'\',\'takedown\')">Takedown</button>');
-        acts.push('<button class="btn btn-sm" onclick="dmcaAct(\''+esc(id)+'\',\'reject\')">Reject</button>');
-        if (n.status === 'pending') acts.push('<button class="btn btn-sm" onclick="dmcaAct(\''+esc(id)+'\',\'forward_to_creator\')">Forward to creator</button>');
+        acts.push('<button class="btn btn-sm btn-danger" data-dmca-id="'+esc(id)+'" data-dmca-act="takedown">Takedown</button>');
+        acts.push('<button class="btn btn-sm" data-dmca-id="'+esc(id)+'" data-dmca-act="reject">Reject</button>');
+        if (n.status === 'pending') acts.push('<button class="btn btn-sm" data-dmca-id="'+esc(id)+'" data-dmca-act="forward_to_creator">Forward to creator</button>');
       }
       if (n.status === 'forwarded') {
-        acts.push('<button class="btn btn-sm btn-success" onclick="dmcaAct(\''+esc(id)+'\',\'restore\')">Restore</button>');
+        acts.push('<button class="btn btn-sm btn-success" data-dmca-id="'+esc(id)+'" data-dmca-act="restore">Restore</button>');
       }
       if (n.status !== 'closed') {
-        acts.push('<button class="btn btn-sm" onclick="dmcaAct(\''+esc(id)+'\',\'close\')">Close</button>');
+        acts.push('<button class="btn btn-sm" data-dmca-id="'+esc(id)+'" data-dmca-act="close">Close</button>');
       }
       return '<tr>'
         + '<td><div class="cell-email">'+esc(n.claimantName||'.')+'</div><div class="cell-sub">'+esc(n.claimantEmail||'')+'</div></td>'
         + '<td>'+esc(n.type||'takedown')+'</td>'
         + '<td><div class="mono" style="max-width:320px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">'+esc(n.infringingUrl||'.')+'</div>'
-          + (n.affectedSequence ? '<div class="cell-sub mono">seq: '+esc(n.affectedSequence)+'</div>' : '')+'</td>'
+          + (n.affectedSequence ? '<div class="cell-sub mono">look: '+esc(n.affectedSequence)+'</div>' : '')+'</td>'
         + '<td>'+esc(fmtDate(n.submittedAt))+'</td>'
         + '<td>'+dmcaStatusPill(n.status)+'</td>'
         + '<td><div class="actions">'+acts.join('')+'</div></td>'
@@ -1952,13 +1242,13 @@
         const m = notice.infringingUrl.match(/([a-zA-Z0-9_-]{6,128})/);
         if (m) auto = m[1];
       }
-      sequenceId = prompt('Target sequenceId (leave blank to auto-detect):', auto) || '';
+      sequenceId = prompt('Community look id to take down (leave blank to auto-detect):', auto) || '';
       tosClause = prompt('ToS clause cited (optional, e.g. 4.2):') || '';
     } else if (action === 'reject') {
       reason = prompt('Reason for rejection (shown in audit):') || '';
     } else if (action === 'restore') {
       const notice = dmcaCache.find(n => n._id === noticeId);
-      sequenceId = prompt('sequenceId to restore:', (notice && notice.affectedSequence) || '') || '';
+      sequenceId = prompt('Community look id to restore:', (notice && notice.affectedSequence) || '') || '';
       reason = prompt('Restore reason (optional):') || '';
     } else if (action === 'close') {
       reason = prompt('Close reason (optional):') || '';
@@ -1984,6 +1274,11 @@
     });
   });
   document.getElementById('refreshDmca').addEventListener('click', loadDmca);
+  // Row actions: ids travel in data attributes, never inside inline script.
+  document.getElementById('dmcaBody').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-dmca-act]');
+    if (b) window.dmcaAct(b.dataset.dmcaId, b.dataset.dmcaAct);
+  });
 
   /* ─── Data requests ────────────────────────────────────────────── */
   let dataReqCache = [];
@@ -2073,7 +1368,11 @@
         : (a.createdAt && a.createdAt.seconds ? new Date(a.createdAt.seconds * 1000).toISOString() : '');
       const row = [d, a.actor||'', a.action||'', a.target||'', a.targetCollection||'', a.reason||'', a.tosClause||'', a.actorIp||''];
       lines.push(row.map(v => {
-        const s = String(v).replace(/"/g,'""');
+        // A cell starting with = + - @ tab or CR runs as a formula in Excel or
+        // Sheets: prefix a quote so it stays text.
+        let t = String(v);
+        if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+        const s = t.replace(/"/g,'""');
         return /[",\n]/.test(s) ? '"'+s+'"' : s;
       }).join(','));
     });
@@ -2125,352 +1424,6 @@
               :                    'pill-pending';
     return '<span class="pill ' + cls + '">' + esc(s) + '</span>';
   }
-
-  /* ─── Giveaway entries ─────────────────────────────────────────── */
-  // Entries are written by docs/giveaway.html. The document id IS the
-  // entrant's 10-digit phone number, which is what enforces one per
-  // household; see the giveaway_entries block in firestore.rules.
-  let giveawayCache = [];
-
-  async function loadGiveaway() {
-    const body = document.getElementById('giveawayBody');
-    if (!body) return;
-    body.innerHTML = '<tr><td colspan="9" class="empty-row">Loading entries.</td></tr>';
-    try {
-      const snap = await fbFirestore.collection('giveaway_entries').orderBy('submittedAt', 'desc').limit(2000).get();
-      giveawayCache = snap.docs.map(d => Object.assign({ _id: d.id }, d.data()));
-      renderGiveaway();
-    } catch (err) {
-      console.error(err);
-      body.innerHTML = '<tr><td colspan="9" class="empty-row">Failed to load entries. ' + esc(err.message || '') + '</td></tr>';
-    }
-  }
-
-  function gvPhone(p) {
-    const d = String(p || '').replace(/\D/g, '');
-    return d.length === 10 ? '(' + d.slice(0,3) + ') ' + d.slice(3,6) + '-' + d.slice(6) : (p || '.');
-  }
-
-  function gvFiltered() {
-    const q = (document.getElementById('gvSearch').value || '').trim().toLowerCase();
-    if (!q) return giveawayCache;
-    return giveawayCache.filter(e =>
-      [e.name, e.instagram, e.phone, e.email, e.addressCity, e.addressStreet, e.addressZip]
-        .join(' ').toLowerCase().indexOf(q) !== -1);
-  }
-
-  function renderGiveaway() {
-    const body = document.getElementById('giveawayBody');
-    if (!body) return;
-
-    const dayAgo = Date.now() / 1000 - 86400;
-    const secs = e => (e.submittedAt && e.submittedAt.seconds) ? e.submittedAt.seconds : 0;
-    document.getElementById('gvTotal').textContent  = giveawayCache.length.toLocaleString();
-    document.getElementById('gvOwners').textContent = giveawayCache.filter(e => e.owner === 'yes').length.toLocaleString();
-    document.getElementById('gvQuotes').textContent = giveawayCache.filter(e => e.wantsQuote).length.toLocaleString();
-    document.getElementById('gvToday').textContent  = giveawayCache.filter(e => secs(e) > dayAgo).length.toLocaleString();
-
-    const rows = gvFiltered();
-    if (!rows.length) {
-      body.innerHTML = '<tr><td colspan="9" class="empty-row">'
-        + (giveawayCache.length ? 'No entries match that search.' : 'No entries yet.') + '</td></tr>';
-      return;
-    }
-    body.innerHTML = rows.map(e => {
-      const handle = esc(String(e.instagram || '').replace(/^@/, ''));
-      const ownPill = e.owner === 'yes'
-        ? '<span class="pill pill-admin">Owns</span>'
-        : '<span class="pill">Rents</span>';
-      const quotePill = e.wantsQuote
-        ? '<span class="pill pill-admin">Yes</span>'
-        : '<span class="pill">No</span>';
-      return '<tr>'
-        + '<td>' + esc(fmtDate(e.submittedAt)) + '</td>'
-        + '<td>' + esc(e.name) + '</td>'
-        + '<td>' + (handle ? '<a href="https://instagram.com/' + handle + '" target="_blank" rel="noopener noreferrer">@' + handle + '</a>' : '.') + '</td>'
-        + '<td><a href="tel:+1' + esc(e.phone) + '">' + esc(gvPhone(e.phone)) + '</a></td>'
-        + '<td><a href="mailto:' + esc(e.email) + '">' + esc(e.email) + '</a></td>'
-        + '<td><div style="max-width:260px; white-space:normal;">' + esc(e.addressStreet) + '<br><span class="cell-sub">' + esc(e.addressCity) + ', ' + esc(e.addressState) + ' ' + esc(e.addressZip) + '</span></div></td>'
-        + '<td>' + ownPill + '</td>'
-        + '<td>' + quotePill + '</td>'
-        + '<td>' + (esc((e.uses || []).join(', ')) || '.') + '</td>'
-        + '</tr>';
-    }).join('');
-  }
-
-  // Draw from homeowners only: renters are not eligible per the published rules.
-  function gvDrawWinner() {
-    const pool = giveawayCache.filter(e => e.owner === 'yes');
-    const box = document.getElementById('gvWinner');
-    if (!pool.length) { toast('No eligible homeowner entries to draw from.', 'error'); return; }
-    const w = pool[Math.floor(Math.random() * pool.length)];
-    box.style.display = 'block';
-    box.innerHTML = '<strong style="color:var(--accent);">Winner drawn from ' + pool.length + ' eligible homeowners</strong><br>'
-      + esc(w.name) + ' &middot; @' + esc(String(w.instagram || '').replace(/^@/, '')) + ' &middot; ' + esc(gvPhone(w.phone)) + '<br>'
-      + esc(w.addressStreet) + ', ' + esc(w.addressCity) + ', ' + esc(w.addressState) + ' ' + esc(w.addressZip)
-      + '<br><span class="cell-sub">Nothing is saved. Draw again to reroll.</span>';
-    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-
-  function exportGiveawayCsv() {
-    const header = ['submittedAt','name','instagram','phone','email','street','city','state','zip','owner','homeStyle','wantsQuote','uses'];
-    const lines = [header.join(',')];
-    gvFiltered().forEach(e => {
-      const d = (e.submittedAt && typeof e.submittedAt.toDate === 'function')
-        ? e.submittedAt.toDate().toISOString()
-        : (e.submittedAt && e.submittedAt.seconds ? new Date(e.submittedAt.seconds * 1000).toISOString() : '');
-      const row = [d, e.name||'', '@' + String(e.instagram||'').replace(/^@/,''), e.phone||'', e.email||'',
-                   e.addressStreet||'', e.addressCity||'', e.addressState||'', e.addressZip||'',
-                   e.owner === 'yes' ? 'Owns' : 'Rents', e.homeStyle||'',
-                   e.wantsQuote ? 'Yes' : 'No', (e.uses||[]).join('; ')];
-      lines.push(row.map(v => {
-        const t = String(v).replace(/"/g,'""');
-        return /[",\n]/.test(t) ? '"'+t+'"' : t;
-      }).join(','));
-    });
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = 'afterglo-giveaway-' + new Date().toISOString().slice(0,10) + '.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('Giveaway CSV exported.', 'success');
-  }
-
-  document.getElementById('gvSearch').addEventListener('input', renderGiveaway);
-  document.getElementById('gvDraw').addEventListener('click', gvDrawWinner);
-  document.getElementById('gvExportCsv').addEventListener('click', exportGiveawayCsv);
-  document.getElementById('refreshGiveaway').addEventListener('click', loadGiveaway);
-
-  async function loadFeedback() {
-    const body = document.getElementById('feedbackBody');
-    if (!body) return;
-    body.innerHTML = '<tr><td colspan="6" class="empty-row">Loading feedback.</td></tr>';
-    try {
-      const snap = await fbFirestore.collection('feedback').orderBy('createdAt', 'desc').limit(500).get();
-      feedbackCache = snap.docs.map(d => Object.assign({ _id: d.id }, d.data()));
-      renderFeedback();
-    } catch (err) {
-      console.error(err);
-      body.innerHTML = '<tr><td colspan="6" class="empty-row">Failed to load feedback. ' + esc(err.message || '') + '</td></tr>';
-    }
-  }
-
-  function renderFeedback() {
-    const body = document.getElementById('feedbackBody');
-    if (!body) return;
-    const rows = feedbackCache.filter(f => feedbackFilter === 'all' ? true : (f.status || 'new') === feedbackFilter);
-    if (!rows.length) {
-      body.innerHTML = '<tr><td colspan="6" class="empty-row">No feedback matches.</td></tr>';
-      return;
-    }
-    body.innerHTML = rows.map(f => {
-      const preview = (f.message || '').slice(0, 140) + ((f.message || '').length > 140 ? '.' : '');
-      const who = f.email ? esc(f.email) : '<span class="cell-sub">anonymous</span>';
-      return '<tr style="cursor:pointer;" onclick="openFeedbackDrawer(\'' + esc(f._id) + '\')">'
-        + '<td>' + esc(fbRelative(f.createdAt)) + '</td>'
-        + '<td>' + fbCategoryPill(f.category) + '</td>'
-        + '<td>' + fbStatusPill(f.status) + '</td>'
-        + '<td>' + who + '</td>'
-        + '<td><div style="max-width:420px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(preview) + '</div></td>'
-        + '<td><button class="btn btn-sm" onclick="event.stopPropagation(); openFeedbackDrawer(\'' + esc(f._id) + '\')">Open</button></td>'
-        + '</tr>';
-    }).join('');
-  }
-
-  document.querySelectorAll('.feedback-filter').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.feedback-filter').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      feedbackFilter = btn.dataset.fbFilter;
-      renderFeedback();
-    });
-  });
-  const refreshFb = document.getElementById('refreshFeedback');
-  if (refreshFb) refreshFb.addEventListener('click', loadFeedback);
-
-  window.openFeedbackDrawer = function(id) {
-    const f = feedbackCache.find(x => x._id === id);
-    if (!f) { toast('Feedback not found.', 'error'); return; }
-    fbDrawerId = id;
-
-    const metaBits = [];
-    metaBits.push(fbCategoryPill(f.category));
-    metaBits.push(fbStatusPill(f.status));
-    metaBits.push('<span>' + esc(fbRelative(f.createdAt)) + '</span>');
-    metaBits.push('<span>' + (f.email ? esc(f.email) : 'anonymous') + '</span>');
-    if (f.appVersion) metaBits.push('<span class="mono">' + esc(f.appVersion) + '</span>');
-    if (f.os)         metaBits.push('<span class="mono">' + esc(f.os) + '</span>');
-    document.getElementById('fbDrawerMeta').innerHTML =
-      '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' + metaBits.join('') + '</div>';
-
-    document.getElementById('fbDrawerMessage').textContent = f.message || '';
-
-    const logWrap = document.getElementById('fbDrawerLogWrap');
-    const logEl   = document.getElementById('fbDrawerLog');
-    if (f.logTail) {
-      logEl.textContent = f.logTail;
-      logWrap.style.display = '';
-    } else {
-      logEl.textContent = '';
-      logWrap.style.display = 'none';
-    }
-
-    document.getElementById('fbDrawerReply').value = f.reply || '';
-    document.getElementById('fbDrawerBackdrop').style.display = 'block';
-    document.getElementById('fbDrawer').style.display = 'block';
-  };
-
-  function closeFeedbackDrawer() {
-    fbDrawerId = null;
-    document.getElementById('fbDrawerBackdrop').style.display = 'none';
-    document.getElementById('fbDrawer').style.display = 'none';
-  }
-  document.getElementById('fbDrawerClose').addEventListener('click', closeFeedbackDrawer);
-  document.getElementById('fbDrawerBackdrop').addEventListener('click', closeFeedbackDrawer);
-
-  async function fbUpdate(payload, successMsg) {
-    if (!fbDrawerId) return;
-    try {
-      await call('adminReplyFeedback', Object.assign({ id: fbDrawerId }, payload));
-      toast(successMsg, 'success');
-      await loadFeedback();
-    } catch (err) {
-      toast('Failed: ' + (err.message || 'error'), 'error');
-    }
-  }
-
-  document.getElementById('fbMarkRead').addEventListener('click', () =>
-    fbUpdate({ status: 'read' }, 'Marked read.'));
-  document.getElementById('fbMarkResolved').addEventListener('click', () =>
-    fbUpdate({ status: 'resolved' }, 'Marked resolved.'));
-  document.getElementById('fbSaveReply').addEventListener('click', () => {
-    const reply = document.getElementById('fbDrawerReply').value || '';
-    fbUpdate({ reply }, 'Reply saved.');
-  });
-  document.getElementById('fbDelete').addEventListener('click', async () => {
-    if (!fbDrawerId) return;
-    if (!confirm('Permanently delete this feedback? This cannot be undone.')) return;
-    try {
-      await call('adminDeleteFeedback', { id: fbDrawerId });
-      toast('Feedback deleted.', 'success');
-      closeFeedbackDrawer();
-      await loadFeedback();
-    } catch (err) {
-      toast('Failed: ' + (err.message || 'error'), 'error');
-    }
-  });
-
-  function exportPurchasesCsv() {
-    const header = ['buyer_uid','sequence_id','sequence_name','creator','amount','stripe_session_id','purchased_at'];
-    const lines = [header.join(',')];
-    purchasesCache.forEach(p => {
-      const d = p.purchasedAt && typeof p.purchasedAt.toDate === 'function'
-        ? p.purchasedAt.toDate().toISOString()
-        : (p.purchasedAt && p.purchasedAt.seconds
-            ? new Date(p.purchasedAt.seconds * 1000).toISOString()
-            : '');
-      const row = [p.userId||'', p.sequenceId||'', p.sequenceName||'', p.creator||'', p.price||0, p.stripeSessionId||'', d];
-      lines.push(row.map(v => {
-        const s = String(v).replace(/"/g,'""');
-        return /[",\n]/.test(s) ? '"'+s+'"' : s;
-      }).join(','));
-    });
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'afterglo-purchases-' + new Date().toISOString().slice(0,10) + '.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('CSV exported.', 'success');
-  }
-
-  document.getElementById('purchaseSearch').addEventListener('input', renderPurchases);
-  document.getElementById('refreshPurchases').addEventListener('click', loadPurchases);
-  document.getElementById('exportCsv').addEventListener('click', exportPurchasesCsv);
-
-  /* ─── Stats ────────────────────────────────────────────────────── */
-  // Placeholder detector. A doc is considered seed/placeholder data (not a real
-  // user upload or purchase) if ANY of the following are true:
-  //   . creatorUid === 'system'        (legacy seed-sequences.js marker)
-  //   . isSeed === true                (new explicit marker)
-  //   . source === 'seed'              (new explicit marker)
-  //   . isTest === true                (manual test rows)
-  // Known placeholder titles from the old seed array are also excluded as a
-  // safety net in case the markers above get stripped on an older doc.
-  const SEED_TITLES = new Set([
-    'Candy Cane Dream','Star-Spangled Roofline','Spooky Strobe-Free',
-    'Winter Wonderland Chase','Firecracker Finale','Pumpkin Pulse',
-    'Be My Valentine','Northern Lights Effect','Freedom Waves',
-    'Twinkle & Sparkle',"Rocket's Red Glare",'Haunted Mansion Fade',
-  ]);
-  function isSeedDoc(d) {
-    if (!d) return false;
-    if (d.isSeed === true) return true;
-    if (d.isTest === true) return true;
-    if (d.source === 'seed') return true;
-    if (d.creatorUid === 'system') return true;
-    if (d.name && SEED_TITLES.has(d.name)) return true;
-    return false;
-  }
-  // Admin emails that should not be counted toward "Total users".
-  const ADMIN_EMAILS = new Set(['shaneward852@gmail.com']);
-
-  function renderStats() {
-    // Total users = every Firebase Auth account, admins included.
-    const realUsers = usersCache.slice();
-    document.getElementById('statTotalUsers').textContent = realUsers.length.toLocaleString();
-    document.getElementById('statCreators').textContent = usersCache.filter(u => u.role === 'creator' || u.role === 'admin').length.toLocaleString();
-    const pendingCreators = usersCache.filter(u => (u.creatorVerificationStatus || 'none') === 'pending').length;
-    const pendEl = document.getElementById('statPendingCreators');
-    if (pendEl) pendEl.textContent = pendingCreators.toLocaleString();
-
-    // Total uploads = real creator uploads that have been approved/published. Seeds excluded, pending/rejected excluded.
-    const realUploads = uploadsCache.filter(u => {
-      if (isSeedDoc(u)) return false;
-      const s = u.status || 'pending';
-      return s === 'approved' || s === 'published';
-    });
-    document.getElementById('statUploads').textContent = realUploads.length.toLocaleString();
-
-    // Total revenue = paid, non-seed purchases only.
-    const realPurchases = purchasesCache.filter(p => {
-      if (isSeedDoc(p)) return false;
-      const status = p.status || 'paid';
-      return status === 'paid';
-    });
-    const revenue = realPurchases.reduce((sum, p) => {
-      const n = typeof p.price === 'number' ? p.price : parseFloat(p.price || 0);
-      return sum + (isFinite(n) ? n : 0);
-    }, 0);
-    document.getElementById('statRevenue').textContent = fmtMoney(revenue);
-
-    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    const recent = realUsers.filter(u => {
-      if (!u.createdAt) return false;
-      const t = new Date(u.createdAt).getTime();
-      return isFinite(t) && t >= sevenDaysAgo;
-    }).length;
-    document.getElementById('stat7day').textContent = recent.toLocaleString();
-  }
-
-  /* ─── Seed data purge (one-off) ───────────────────────────────── */
-  // Temporary button to nuke any leftover seed/placeholder docs in prod
-  // Firestore. Double-confirm gated. Hidden unless ?dev=1 is on the URL
-  // after first use, but callable stays in place.
-  window.purgeSeedData = async function() {
-    if (!confirm('Purge ALL seed/placeholder docs from Firestore? This removes the 12 starter sequences and the 3 starter packs. This cannot be undone.')) return;
-    if (!confirm('Really sure? Type-of-action: DESTRUCTIVE. Proceed?')) return;
-    try {
-      const res = await call('adminPurgeSeedData', {});
-      toast('Purged: ' + (res.sequences||0) + ' sequences, ' + (res.packs||0) + ' packs, ' + (res.purchases||0) + ' purchases, ' + (res.users||0) + ' users.', 'success');
-      await Promise.all([loadUploads(), loadPurchases(), loadUsers()]);
-      renderStats();
-    } catch (err) {
-      toast('Purge failed: ' + (err.message || 'error'), 'error');
-    }
-  };
 
   /* ─── Controllers (remote support) ─────────────────────────────── */
   // Reads supportDevices directly (admin-read rules); every change goes

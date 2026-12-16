@@ -10,13 +10,6 @@ service cloud.firestore {
     match /users/{uid} {
       allow read:  if request.auth != null && (request.auth.uid == uid || isAdmin());
       allow write: if isAdmin();
-      // Owner may self-update only photoURL, and only to an allowed host.
-      allow update: if request.auth != null
-                    && request.auth.uid == uid
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoURL'])
-                    && request.resource.data.photoURL is string
-                    && request.resource.data.photoURL.size() < 2048
-                    && request.resource.data.photoURL.matches('^https://(firebasestorage\\.googleapis\\.com|lh[0-9]\\.googleusercontent\\.com|.*\\.googleusercontent\\.com)/.*');
 
       match /download_tokens/{tokenId} {
         allow read:  if request.auth != null && request.auth.uid == uid;
@@ -24,29 +17,18 @@ service cloud.firestore {
       }
     }
 
-    // Sequences: published rows are public-read. All writes are server-side
-    // via Cloud Functions (Admin SDK). Creators may patch a tight allow-list
-    // of UI-editable fields on their own doc only.
+    // Old light show store (taken down 2026-12-16): records kept, admin only.
     match /sequences/{seqId} {
-      allow read:   if resource.data.status == "published"
-                    || isAdmin()
-                    || (request.auth != null && resource.data.creatorUid == request.auth.uid);
-      allow create: if false;
-      allow delete: if isAdmin();
-      allow update: if isAdmin()
-                    || (request.auth != null
-                        && resource.data.creatorUid == request.auth.uid
-                        && request.resource.data.creatorUid == resource.data.creatorUid
-                        && request.resource.data.diff(resource.data).affectedKeys()
-                             .hasOnly(['name','title','description','tags','coverPhotoIndex','photos','coverPhoto','updatedAt']));
-
-      // Reviews + ratings: public read so the store can show stars and
-      // comments. All writes go through submitReview / deleteOwnReview
-      // Cloud Functions which enforce profanity filter and ownership.
+      allow read, delete: if isAdmin();
+      allow create, update: if false;
       match /reviews/{reviewerUid} {
-        allow read:  if true;
-        allow write: if false;
+        allow read, delete: if isAdmin();
+        allow create, update: if false;
       }
+    }
+    match /packs/{packId} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     // Purchases: buyer reads own, admin reads all. Cloud Functions write only.
@@ -96,28 +78,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // DMCA notices: anonymous public legal-notice submission with shape validation
-    // to limit spam/abuse. Admins read/mutate via Cloud Functions.
+    // DMCA notices: submitted only through the submitDmcaNotice function
+    // (rate limited, server-chosen ids). Admins act through adminDmcaAction.
     match /dmca_notices/{noticeId} {
-      allow read:   if isAdmin();
-      allow create: if request.resource.data.keys().hasOnly([
-                        'reporterName','reporterEmail','reporterAddress','reporterPhone',
-                        'copyrightedWork','infringingUrl','goodFaithStatement',
-                        'accuracyStatement','signature','submittedAt','status','userAgent'
-                      ])
-                    && request.resource.data.reporterName is string
-                    && request.resource.data.reporterName.size() > 0
-                    && request.resource.data.reporterName.size() < 200
-                    && request.resource.data.reporterEmail is string
-                    && request.resource.data.reporterEmail.size() < 320
-                    && request.resource.data.reporterEmail.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
-                    && request.resource.data.copyrightedWork is string
-                    && request.resource.data.copyrightedWork.size() < 5000
-                    && request.resource.data.infringingUrl is string
-                    && request.resource.data.infringingUrl.size() < 2000
-                    && request.resource.data.signature is string
-                    && request.resource.data.signature.size() < 200;
-      allow update, delete: if false;
+      allow read:  if isAdmin();
+      allow write: if false;
     }
 
     // Contact form submissions: anonymous public create with shape validation
@@ -171,53 +136,10 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Instagram giveaway entries (docs/giveaway.html).
-    //
-    // The document id IS the entrant's 10-digit phone number, which is what
-    // enforces one entry per household: a second submission from the same
-    // number is an update, and update is denied, so the page reports the
-    // duplicate instead of silently overwriting the first entry.
+    // Instagram giveaway entries: the giveaway is over and its page is gone.
     match /giveaway_entries/{phone} {
-      allow read:   if isAdmin();
-      allow create: if phone.matches('^[0-9]{10}$')
-                    && request.resource.data.keys().hasOnly([
-                        'name','email','phone','instagram','address',
-                        'addressStreet','addressCity','addressState','addressZip',
-                        'owner','homeStyle','uses','wantsQuote','consent',
-                        'source','submittedAt','status','userAgent'
-                      ])
-                    && request.resource.data.name is string
-                    && request.resource.data.name.size() > 0
-                    && request.resource.data.name.size() < 200
-                    && request.resource.data.email is string
-                    && request.resource.data.email.size() < 320
-                    && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
-                    && request.resource.data.phone == phone
-                    && request.resource.data.instagram is string
-                    && request.resource.data.instagram.size() > 0
-                    && request.resource.data.instagram.size() < 61
-                    && request.resource.data.address is string
-                    && request.resource.data.address.size() < 300
-                    && request.resource.data.addressStreet is string
-                    && request.resource.data.addressStreet.size() < 201
-                    && request.resource.data.addressCity is string
-                    && request.resource.data.addressCity.size() < 101
-                    // Utah only: the prize is an install by our own crew.
-                    && request.resource.data.addressState == 'UT'
-                    && request.resource.data.addressZip is string
-                    && request.resource.data.addressZip.size() < 21
-                    && request.resource.data.owner in ['yes', 'no']
-                    && request.resource.data.homeStyle in ['', 'single', 'two', 'townhome', 'other']
-                    && request.resource.data.uses is list
-                    && request.resource.data.uses.size() < 6
-                    && request.resource.data.wantsQuote is bool
-                    // Consent is not optional: an entry that does not carry it
-                    // is rejected at the database, not just in the form.
-                    && request.resource.data.consent == true
-                    && request.resource.data.source == 'instagram giveaway'
-                    && request.resource.data.status == 'new'
-                    && (!('userAgent' in request.resource.data) || (request.resource.data.userAgent is string && request.resource.data.userAgent.size() < 301));
-      allow update, delete: if false;
+      allow read:  if isAdmin();
+      allow write: if false;
     }
 
     // GDPR/CCPA data requests: requester reads own, admin reads all.
@@ -238,9 +160,10 @@ service cloud.firestore {
     // ---- Spam protection (feat/spam-protection) ----
     // Bots the quote forms caught (honeypot / too fast), logged by the
     // submitLead function (functions/src/submitLead.ts). Server-only writes.
-    // contact_submissions above stays open to direct creates on purpose:
-    // cached pages still write that way. Spam there is marked spam: true by
-    // the server (clients cannot set that field: hasOnly above).
+    // contact_submissions above stays open to direct creates on purpose: it is
+    // the fallback when Turnstile is blocked, so a real lead is never lost.
+    // Those leads lack verified: true (only submitLead sets it; hasOnly above)
+    // and so never start automated texts.
     match /contact_spam/{id} {
       allow read: if isAdmin();
       allow write: if false;

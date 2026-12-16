@@ -39,6 +39,7 @@ exports.botReason = botReason;
 const crypto_1 = require("crypto");
 const firestore_1 = require("firebase-admin/firestore");
 const functions = __importStar(require("firebase-functions"));
+const clientIp_1 = require("./clientIp");
 /**
  * POST /api/lead (hosting rewrite) from the website's quote forms.
  *
@@ -141,8 +142,8 @@ function botReason(hp, elapsedMs) {
 }
 const clip = (v, max) => String(v ?? "").slice(0, max);
 function clientIp(req) {
-    const fwd = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
-    return fwd || req.ip || "";
+    // /api/lead arrives through Firebase Hosting. Turnstile, not this, stops bots.
+    return (0, clientIp_1.hostingClientIp)(req);
 }
 /** Logs a caught bot. Server-only collection; nothing is sent anywhere. */
 async function logSpam(reason, body, req) {
@@ -238,6 +239,11 @@ exports.submitLead = functions
     if (problem) {
         doc.spam = true;
         doc.spamReasons = [problem];
+    }
+    else {
+        // Passed Turnstile. Only these leads may start automated texts: a direct
+        // Firestore write (the fallback path) cannot set this field (rules hasOnly).
+        doc.verified = true;
     }
     try {
         const ref = await (0, firestore_1.getFirestore)().collection("contact_submissions").add(doc);

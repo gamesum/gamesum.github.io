@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.InputError = exports.STEP_SECONDS_MAX = exports.STEP_SECONDS_MIN = exports.STEPS_MAX = exports.STEPS_MIN = exports.NAME_MAX = exports.NAME_MIN = exports.REVIEW_MAX = exports.DESC_MAX = exports.TITLE_MAX = exports.TITLE_MIN = exports.MAX_RUN = exports.MAX_PER_LED = exports.MAX_COLORS = exports.EFFECT_COUNT = exports.KINDS = exports.CATEGORIES = void 0;
 exports.validateLook = validateLook;
 exports.validateSteps = validateSteps;
+exports.looksLikeStaff = looksLikeStaff;
 exports.validateName = validateName;
 exports.validateCategory = validateCategory;
 exports.validateKind = validateKind;
@@ -95,6 +96,22 @@ function validateSteps(raw, itemId, title, category) {
         return { look, seconds: Math.round(seconds) };
     });
 }
+/**
+ * Names that pass for the company or its staff: fold look-alike digits and
+ * symbols, drop every separator, then match the reserved word at the start
+ * (so "A.d.m.i.n", "Admin_Team" and "4dm1n" are all caught), and "afterglo"
+ * anywhere.
+ */
+function looksLikeStaff(name) {
+    const map = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i", "|": "l" };
+    const folded = name.normalize("NFKD").toLowerCase()
+        .replace(/[013457@$!|]/g, (c) => map[c] || c)
+        .replace(/[^a-z]/g, "");
+    if (folded.includes("afterglo") || folded.includes("aftergl0"))
+        return true;
+    return /^(?:admin|moderator|mod|support|staff|official)/.test(folded) &&
+        !/^(?:modern|mode[ls]?|support(?:er|ive))/.test(folded);
+}
 /** Display name: 2-24 chars, filtered. Returns the cleaned name or throws. */
 function validateName(raw) {
     const name = (0, filter_1.cleanText)(raw, 40);
@@ -102,7 +119,7 @@ function validateName(raw) {
         throw new InputError(`Names are ${exports.NAME_MIN} to ${exports.NAME_MAX} characters.`);
     if (!/[\p{L}\p{N}]/u.test(name))
         throw new InputError("Names need at least one letter or number.");
-    if (/^(?:afterglo|admin|moderator|support|staff)\b/i.test(name.replace(/[^a-z ]/gi, ""))) {
+    if (looksLikeStaff(name)) {
         throw new InputError("Please pick a different name.");
     }
     const f = (0, filter_1.checkText)(name);

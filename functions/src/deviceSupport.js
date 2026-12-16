@@ -33,6 +33,7 @@
  */
 
 const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
+const { trustedClientIp } = require("./clientIp");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
 
@@ -353,7 +354,7 @@ function clean(s, max) {
 }
 
 function clientIpHash(req) {
-  const ip = String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+  const ip = trustedClientIp(req);
   return sha256Hex("ag-support-ip:" + ip).slice(0, 24);
 }
 
@@ -512,6 +513,17 @@ exports.deviceCheckin = onRequest(
         // control off and on keeps them.
         if (cloud.enabled && !Object.keys(cloud.owners).length) upd.houseCleared = true;
         else if (Object.keys(cloud.owners).length) upd.houseCleared = FieldValue.delete();
+      } else {
+        // No cloud block: firmware without cloud control (or rolled back to
+        // one). Nothing it reports pairs a phone, so drop any pairing left
+        // from before: removed phones and smart-home links must not keep
+        // reading or driving it.
+        upd.cloudFw = false;
+        upd.cloudControl = false;
+        upd.owners = {};
+        upd.streamAtMs = FieldValue.delete();
+        upd.pollMode = FieldValue.delete();
+        upd.checkinAtMs = FieldValue.delete();
       }
       // The fast channel's stream id: issued, kept, rotated or dropped.
       const chan = await rtdbChannel.channelForCheckin(verdict.d, cloud, now, () => FieldValue.delete());
@@ -692,9 +704,14 @@ exports.supportResetEnrollment = onCall(callOpts, async (request) => {
   const id = deviceIdOf(request.data);
   const ref = db().collection("supportDevices").doc(id);
   if (!(await ref.get()).exists) throw new HttpsError("not-found", "Unknown controller.");
+  // The next check-in re-enrolls whoever sends it, so nothing from the old
+  // enrollment may carry over: paired phones (and with them every app and
+  // smart-home link, which all need owners + cloudControl) go too.
   await ref.update({
     secretHash: FieldValue.delete(), authFailures: 0,
     enrollmentResetAt: FieldValue.serverTimestamp(),
+    owners: {}, cloudControl: false, pairEpoch: FieldValue.delete(),
+    streamAtMs: FieldValue.delete(), pollMode: FieldValue.delete(), checkinAtMs: FieldValue.delete(),
   });
   await audit(uid, request.auth.token.email, "support_reset_enrollment", id, null);
   return { ok: true };
