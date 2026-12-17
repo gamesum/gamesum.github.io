@@ -45,6 +45,11 @@ export { submitLead } from "./submitLead";
 // Serves controller firmware to docs/firmware.html same-origin, because GitHub
 // release assets can't be fetched cross-origin — see ./firmwareProxy.ts.
 export { firmwareManifest, firmwareBin } from "./firmwareProxy";
+// Which firmware each controller is offered (test / normal / last / hold
+// groups, set in docs/admin.html) — see ./firmwareRollout.js.
+export {
+  firmwareOffer, firmwareRolloutGet, firmwareRolloutSet, firmwareSetController,
+} from "./firmwareRollout";
 // Community library (looks + sequences shared from the app, browsed on
 // docs/community.html; moderation in admin.html) — see ./community/.
 export {

@@ -44,7 +44,7 @@ test.before(async () => {
     ["houseFeatures", DEV], ["gameDayMeta", "state"], ["nwsCache", "OTX_1_1"], ["cloudPlanSerials", "AG-2026-0001"],
     ["communityItems", "i1"], ["communityInstalls", "n1"], ["communityReviews", "v1"], ["communityReports", "p1"],
     ["communityLimits", "x1"], ["communityApplies", "y1"], ["supportCheckinIp", "z1"], ["admin_audit", "au1"],
-    ["controllerHours", DEV]]) {
+    ["controllerHours", DEV], ["firmwareRollout", "state"]]) {
     await db.collection(col).doc(id).set({ v: 1 });
   }
   await db.collection("users").doc("user1").set({ role: "user", photoURL: "" });
@@ -62,6 +62,7 @@ test("supportDevices: admin read only; nobody writes (pairing, plan, channel)", 
       { cloudPlan: { mapValue: { fields: { status: S("active"), source: S("comp") } } } }, t), 403, "entitlement");
     assert.strictEqual(await fsPatch(`supportDevices/${DEV}?updateMask.fieldPaths=owners`,
       { owners: { mapValue: { fields: { ffffffffffffffff: S("e".repeat(64)) } } } }, t), 403, "pairing");
+    assert.strictEqual(await fsPatch(`supportDevices/${DEV}?updateMask.fieldPaths=fwGroup`, { fwGroup: S("test") }, t), 403, "firmware group");
     assert.strictEqual(await fsPatch(`supportDevices/${DEV}/commands/new1`, { type: S("state"), status: S("queued") }, t), 403, "command");
     assert.strictEqual(await fsPatch("supportDevices/112233445566", { cloudControl: { booleanValue: true } }, t), 403, "new device");
   }
@@ -71,7 +72,8 @@ test("server-only collections: no client access at all, admin included", async (
   for (const col of ["cloudRate/r1", "smartHomeLinkCodes/l1", "smartHomeAuthCodes/a1", "smartHomeGrants/g1",
     `houseFeatures/${DEV}`, "gameDayMeta/state", "nwsCache/OTX_1_1", "cloudPlanSerials/AG-2026-0001",
     "communityItems/i1", "communityInstalls/n1", "communityReviews/v1", "communityReports/p1",
-    "communityLimits/x1", "communityApplies/y1", "supportCheckinIp/z1", `controllerHours/${DEV}`]) {
+    "communityLimits/x1", "communityApplies/y1", "supportCheckinIp/z1", `controllerHours/${DEV}`,
+    "firmwareRollout/state"]) {
     for (const t of [anon, user, adminUser]) {
       assert.strictEqual(await fsGet(col, t), 403, `read ${col}`);
       assert.strictEqual(await fsPatch(col, { v: { integerValue: "2" } }, t), 403, `write ${col}`);

@@ -215,6 +215,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
     // ── END server-features ─────────────────────────────────────────────────
+    // Firmware rollout (functions/src/firmwareRollout.js): the version each
+    // group of controllers is offered. The admin page goes through callables.
+    match /firmwareRollout/{docId} {
+      allow read, write: if false;
+    }
 
     // Default deny
     match /{document=**} {

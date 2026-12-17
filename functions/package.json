@@ -13,7 +13,7 @@
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "npm run build && firebase deploy --only functions",
     "logs": "firebase functions:log",
-    "test": "npm run build && node --test test/community.test.js test/communityApi.test.js test/communityPurge.test.js",
+    "test": "npm run build && node --test test/community.test.js test/communityApi.test.js test/communityPurge.test.js test/firmwareRollout.test.js",
     "test:emu": "tsc && node --test --test-concurrency=1 \"test/emu/*.test.js\""
   },
   "dependencies": {

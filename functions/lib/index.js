@@ -33,8 +33,8 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.userRequestDataExport = exports.adminDmcaAction = exports.submitDmcaNotice = exports.adminClaimBootstrap = exports.adminListUsers = exports.adminDisableUser = exports.adminSetUserRole = exports.ensureSuperAdminOnCreate = exports.ensureSuperAdminClaim = exports.weatherTick = exports.gameDayTick = exports.houseFeatures = exports.communityPurgeRemoved = exports.communityAiRank = exports.adminCommunityStats = exports.adminCommunityUnban = exports.adminCommunityBan = exports.adminCommunitySetStatus = exports.adminCommunityList = exports.communityDelete = exports.communityApplied = exports.communityReport = exports.communityReview = exports.communitySubmit = exports.communityRename = exports.communityRegister = exports.communityGet = exports.communityList = exports.firmwareBin = exports.firmwareManifest = exports.submitLead = exports.onGiveawayEntryCreated = exports.onEmailSignupCreated = exports.emailSignup = exports.onContactSubmissionCreated = exports.supportSetCloudPlan = exports.cloudPlanMatch = exports.cloudPlan = exports.cloudControl = exports.supportOwners = exports.supportAssignSerial = exports.supportSetBlocked = exports.supportResetEnrollment = exports.supportSession = exports.supportQueueCommand = exports.deviceCheckin = exports.reportHours = exports.aiPattern = exports.aiAsk = exports.aiPreset = void 0;
-exports.adminReplyFeedback = exports.adminDeleteFeedback = exports.submitFeedback = exports.processPendingDeletions = exports.adminRequestUserDeletion = exports.userCancelDeletion = exports.userRequestDataDeletion = exports.exportMyData = void 0;
+exports.adminListUsers = exports.adminDisableUser = exports.adminSetUserRole = exports.ensureSuperAdminOnCreate = exports.ensureSuperAdminClaim = exports.weatherTick = exports.gameDayTick = exports.houseFeatures = exports.communityPurgeRemoved = exports.communityAiRank = exports.adminCommunityStats = exports.adminCommunityUnban = exports.adminCommunityBan = exports.adminCommunitySetStatus = exports.adminCommunityList = exports.communityDelete = exports.communityApplied = exports.communityReport = exports.communityReview = exports.communitySubmit = exports.communityRename = exports.communityRegister = exports.communityGet = exports.communityList = exports.firmwareSetController = exports.firmwareRolloutSet = exports.firmwareRolloutGet = exports.firmwareOffer = exports.firmwareBin = exports.firmwareManifest = exports.submitLead = exports.onGiveawayEntryCreated = exports.onEmailSignupCreated = exports.emailSignup = exports.onContactSubmissionCreated = exports.supportSetCloudPlan = exports.cloudPlanMatch = exports.cloudPlan = exports.cloudControl = exports.supportOwners = exports.supportAssignSerial = exports.supportSetBlocked = exports.supportResetEnrollment = exports.supportSession = exports.supportQueueCommand = exports.deviceCheckin = exports.reportHours = exports.aiPattern = exports.aiAsk = exports.aiPreset = void 0;
+exports.adminReplyFeedback = exports.adminDeleteFeedback = exports.submitFeedback = exports.processPendingDeletions = exports.adminRequestUserDeletion = exports.userCancelDeletion = exports.userRequestDataDeletion = exports.exportMyData = exports.userRequestDataExport = exports.adminDmcaAction = exports.submitDmcaNotice = exports.adminClaimBootstrap = void 0;
 const admin = __importStar(require("firebase-admin"));
 const functions = __importStar(require("firebase-functions"));
 const crypto = __importStar(require("crypto"));
@@ -94,6 +94,13 @@ Object.defineProperty(exports, "submitLead", { enumerable: true, get: function (
 var firmwareProxy_1 = require("./firmwareProxy");
 Object.defineProperty(exports, "firmwareManifest", { enumerable: true, get: function () { return firmwareProxy_1.firmwareManifest; } });
 Object.defineProperty(exports, "firmwareBin", { enumerable: true, get: function () { return firmwareProxy_1.firmwareBin; } });
+// Which firmware each controller is offered (test / normal / last / hold
+// groups, set in docs/admin.html) — see ./firmwareRollout.js.
+var firmwareRollout_1 = require("./firmwareRollout");
+Object.defineProperty(exports, "firmwareOffer", { enumerable: true, get: function () { return firmwareRollout_1.firmwareOffer; } });
+Object.defineProperty(exports, "firmwareRolloutGet", { enumerable: true, get: function () { return firmwareRollout_1.firmwareRolloutGet; } });
+Object.defineProperty(exports, "firmwareRolloutSet", { enumerable: true, get: function () { return firmwareRollout_1.firmwareRolloutSet; } });
+Object.defineProperty(exports, "firmwareSetController", { enumerable: true, get: function () { return firmwareRollout_1.firmwareSetController; } });
 // Community library (looks + sequences shared from the app, browsed on
 // docs/community.html; moderation in admin.html) — see ./community/.
 var community_1 = require("./community");

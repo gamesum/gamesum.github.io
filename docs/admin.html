@@ -513,6 +513,7 @@
       <div class="side-group">
         <div class="side-label">Support</div>
         <button class="nav-item active" data-tab="controllers">Controllers <span class="nav-count" id="countControllers"></span></button>
+        <button class="nav-item" data-tab="firmware">Firmware</button>
         <button class="nav-item" data-tab="feedback">App feedback <span class="nav-count" id="countFeedback"></span></button>
         <button class="nav-item" data-tab="community">Community <span class="nav-count" id="countCommunity"></span></button>
       </div>
@@ -729,6 +730,33 @@
       </div>
     </section>
 
+    <!-- FIRMWARE ROLLOUT (functions/src/firmwareRollout.js) -->
+    <section class="section" id="section-firmware">
+      <div class="retired-note">Customers on an app version from before this page existed are <b>not</b> governed by it. Those apps follow only the public firmware list<span id="fwLiveNote"></span>, for every controller, including ones on hold here. Keep that list at a version that is safe for everyone, and release anything newer from this page.</div>
+      <div class="panel" style="margin-bottom:20px;">
+        <div class="panel-head">
+          <div class="panel-title">Groups</div>
+          <div class="panel-tools"><span class="cell-sub" id="fwUpdated"></span><button class="btn btn-sm" id="fwRefresh">Refresh</button></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Group</th><th>Controllers</th><th>Running now</th><th>Offered</th><th></th></tr></thead>
+            <tbody id="fwGroups"><tr><td colspan="5" class="empty-row">Loading.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Versions</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Version</th><th>Offered to</th><th>Controllers running it</th><th>Needs app build</th><th>Status</th></tr></thead>
+            <tbody id="fwVersions"><tr><td colspan="5" class="empty-row">Loading.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="cell-sub" style="margin-top:12px;">To move a controller to another group, open it under Controllers. Counts cover controllers that have checked in at least once (firmware 1.4.0 or newer); any other controller counts as Normal. The app checks again within about 15 minutes of use. A controller is only ever offered a newer version, never an older one, and the customer still has to tap Update. A phone with no internet keeps the last answer it got, and reflashing by USB is not affected by groups. Every change is in the audit log.</div>
+    </section>
+
     <!-- AUDIT LOG -->
     <section class="section" id="section-audit">
       <div class="panel">
@@ -854,6 +882,15 @@
     <button class="btn btn-sm" data-ctl-net="unlock">Unlock updates</button>
   </div>
   <div class="cell-sub" id="ctlNetNote" style="margin-bottom:18px;">Needs firmware 1.6.0. Reset WiFi erases the saved network and restarts the controller into its setup network (AFTERGLO-Setup), so it can be connected again with the app on site. Remote support stops until then. The WiFi password is never sent here. Lock updates (firmware 1.8.6) makes the controller refuse every app update until you unlock it here; a USB flash still works.</div>
+
+  <!-- Firmware group and pin (functions/src/firmwareRollout.js) -->
+  <div class="ctl-label">Firmware updates</div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:6px;">
+    <select id="ctlFwGroup" class="ctl-input" aria-label="Firmware group"></select>
+    <select id="ctlFwPin" class="ctl-input" aria-label="Only this version"></select>
+    <button class="btn btn-sm btn-primary" id="ctlFwSave">Save</button>
+  </div>
+  <div class="cell-sub" id="ctlFwNote" style="margin-bottom:18px;">.</div>
 
   <details style="margin-bottom:18px;">
     <summary style="cursor:pointer; color:var(--gold); font-size:0.82rem; font-weight:600; letter-spacing:0.04em; text-transform:uppercase;">Custom command</summary>
@@ -1027,6 +1064,7 @@
   /* ─── Navigation ───────────────────────────────────────────────── */
   const SECTION_META = {
     'controllers':     ['Controllers', 'Remote support for controllers on firmware 1.4.0 or newer. Click a row to open it.'],
+    'firmware':        ['Firmware', 'Which firmware each group of controllers is offered in the app.'],
     'feedback':        ['App feedback', 'Sent from the AFTERGLO app.'],
     'community':       ['Community', 'Looks and sequences shared from the app. Reports, moderation and bans.'],
     'data-requests':   ['Data requests', 'Account export and deletion requests.'],
@@ -1037,6 +1075,7 @@
   const RETIRED = new Set(['users', 'dmca']);
   // Retired sections load on first visit instead of on every page load.
   const LOADERS = {
+    'firmware':        () => loadFirmware(),
     'community':       () => (window.loadCommunityAdmin ? window.loadCommunityAdmin() : Promise.resolve()),
     'users':           () => loadUsers(),
     'dmca':            () => loadDmca(),
@@ -1539,7 +1578,7 @@
     const rows = ctlCache.filter(CTL_FILTERS[ctlFilter][1]).filter(d => {
       if (!q) return true;
       const o = ctlOwners[ctlSerialOf(d)] || {};
-      return [d.name, d.mac, d.fw, d._id, ctlSerialOf(d), o.customerName, o.address].join(' ').toLowerCase().includes(q);
+      return [d.name, d.mac, d.fw, d._id, ctlSerialOf(d), o.customerName, o.address, FW_GROUPS[fwGroupOf(d)][0]].join(' ').toLowerCase().includes(q);
     });
     if (!rows.length) {
       body.innerHTML = '<tr><td colspan="8" class="empty-row">' + (ctlCache.length ? 'No controllers match.' : 'No controller has checked in yet. Controllers appear here once they run firmware 1.4.0.') + '</td></tr>';
@@ -1555,7 +1594,7 @@
         + '<td>' + ctlOwnerText(d) + '</td>'
         + '<td>' + ctlStatus(d) + (d.ledAlert && !d.ledAlert.restored ? ' <span class="pill pill-rejected">LED type changed</span>' : '') + '</td>'
         + '<td>' + esc(ctlAgo(d.lastSeen)) + '</td>'
-        + '<td>' + esc(d.fw || '.') + '</td>'
+        + '<td>' + esc(d.fw || '.') + fwGroupPill(d) + '</td>'
         + '<td>' + faults + '</td>'
         + '<td>' + esc(rssi) + '</td>'
         + '<td><button class="btn btn-sm" data-ctl-open="' + esc(d._id) + '">Open</button></td>'
@@ -1655,7 +1694,146 @@
     document.getElementById('ctlRaw').textContent = JSON.stringify(raw, null, 2);
     document.getElementById('ctlBlock').textContent = d.blocked ? 'Unblock controller' : 'Block controller';
     ctlRenderPlan(d);
+    ctlRenderFirmware(d);
   }
+
+  /* ─── Firmware rollout (functions/src/firmwareRollout.js) ──────── */
+  const FW_GROUPS = {
+    test:   ['Test',     'Gets new firmware first.'],
+    normal: ['Normal',   'Everyone else. The default.'],
+    last:   ['Far away', 'Only after it has proved itself on the others.'],
+    hold:   ['On hold',  'Never offered an update.'],
+  };
+  let fwState = null;      // last firmwareRolloutGet
+  let fwCtlDirty = false;  // the drawer's group or pin was touched, don't overwrite it
+
+  function fwGroupOf(d) { return Object.prototype.hasOwnProperty.call(FW_GROUPS, d.fwGroup) ? d.fwGroup : 'normal'; }
+  function fwGroupPill(d) {
+    const g = fwGroupOf(d);
+    return (g === 'normal' ? '' : ' <span class="pill ' + (g === 'hold' ? 'pill-rejected' : 'pill-creator') + '">' + esc(FW_GROUPS[g][0]) + '</span>')
+      + (d.fwPin ? ' <span class="pill pill-pending">only ' + esc(d.fwPin) + '</span>' : '');
+  }
+  function fwChoiceText(choice) {
+    if (choice === 'live') return 'Same as the public list' + (fwState && fwState.live ? ' (' + fwState.live.version + ')' : '');
+    return choice === 'none' ? 'Nothing (paused)' : choice;
+  }
+  function fwVersionOf(choice) {
+    return choice === 'live' ? (fwState.live ? fwState.live.version : '') : choice === 'none' ? '' : choice;
+  }
+  function fwReleasable() { return fwState ? fwState.versions.filter(v => !v.withdrawn).map(v => v.version) : []; }
+  function fwOption(value, label, selected) {
+    return '<option value="' + esc(value) + '"' + (selected ? ' selected' : '') + '>' + esc(label) + '</option>';
+  }
+  function fwPlural(n) { return n + (n === 1 ? ' controller' : ' controllers'); }
+
+  async function loadFirmware() {
+    try {
+      fwState = await call('firmwareRolloutGet', {});
+      renderFirmware();
+    } catch (err) {
+      console.error(err);
+      for (const id of ['fwGroups', 'fwVersions']) {
+        document.getElementById(id).innerHTML = '<tr><td colspan="5" class="empty-row">Failed to load the rollout. ' + esc(err.message || '') + '</td></tr>';
+      }
+    }
+  }
+  function renderFirmware() {
+    const st = fwState;
+    document.getElementById('fwLiveNote').textContent = st.live ? ' (now ' + st.live.version + ')' : ' (could not be read just now)';
+    document.getElementById('fwUpdated').textContent = st.updatedAtMs
+      ? 'Last change ' + new Date(st.updatedAtMs).toLocaleString() + ' by ' + st.updatedBy : 'Never changed: every group follows the public list.';
+    document.getElementById('fwGroups').innerHTML = Object.keys(FW_GROUPS).map(g => {
+      const x = st.groups[g];
+      const running = Object.keys(x.running).sort((a, b) => x.running[b] - x.running[a])
+        .map(v => '<div>' + esc(v) + ' <span class="cell-sub" style="display:inline;">x ' + esc(x.running[v]) + '</span></div>').join('') || '<span class="cell-sub">none</span>';
+      const choices = ['live'].concat(fwReleasable(), 'none');
+      // Set to something withdrawn since: show it, it is offered to nobody.
+      if (!choices.includes(x.choice)) choices.unshift(x.choice);
+      const offered = g === 'hold' ? 'Nothing, ever'
+        : '<select class="ctl-input" data-fw-choice="' + g + '" aria-label="Firmware for ' + esc(FW_GROUPS[g][0]) + '">'
+          + choices.map(c => fwOption(c, fwChoiceText(c), c === x.choice)).join('') + '</select>';
+      return '<tr><td><div>' + esc(FW_GROUPS[g][0]) + '</div><div class="cell-sub">' + esc(FW_GROUPS[g][1]) + '</div></td>'
+        + '<td>' + esc(x.controllers) + (x.waiting ? '<div class="cell-sub">' + esc(x.waiting) + ' can update now</div>' : '')
+        + (x.pinned ? '<div class="cell-sub">' + esc(x.pinned) + ' kept to one version</div>' : '') + '</td>'
+        + '<td>' + running + '</td><td>' + offered + '</td>'
+        + '<td>' + (g === 'hold' ? '' : '<button class="btn btn-sm btn-primary" data-fw-apply="' + g + '">Release</button>') + '</td></tr>';
+    }).join('');
+    const known = st.versions.map(v => v.version);
+    const rows = st.versions.slice();
+    if (st.live && !known.includes(st.live.version)) rows.unshift({ version: st.live.version, minAppBuild: st.live.minAppBuild, withdrawn: '' });
+    document.getElementById('fwVersions').innerHTML = rows.map(v => {
+      const to = ['test', 'normal', 'last'].filter(g => !v.withdrawn && fwVersionOf(st.groups[g].choice) === v.version).map(g => FW_GROUPS[g][0]);
+      const n = Object.keys(FW_GROUPS).reduce((sum, g) => sum + (st.groups[g].running[v.version] || 0), 0);
+      const isLive = st.live && st.live.version === v.version;
+      return '<tr><td>' + esc(v.version) + '</td><td>' + (to.length ? esc(to.join(', ')) : '<span class="cell-sub">nobody</span>') + '</td>'
+        + '<td>' + esc(n) + '</td><td>' + esc(v.minAppBuild || '.') + '</td>'
+        + '<td>' + (v.withdrawn ? '<span class="pill pill-rejected">withdrawn</span><div class="cell-sub">' + esc(v.withdrawn) + '</div>'
+          : isLive ? '<span class="pill pill-approved">public list</span>' : '<span class="pill pill-pending">not public</span>') + '</td></tr>';
+    }).join('');
+  }
+  document.getElementById('fwRefresh').addEventListener('click', loadFirmware);
+  document.getElementById('fwGroups').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-fw-apply]');
+    if (!btn || !fwState) return;
+    const group = btn.getAttribute('data-fw-apply');
+    const choice = document.querySelector('[data-fw-choice="' + group + '"]').value;
+    if (choice === fwState.groups[group].choice) { toast('That is already what ' + FW_GROUPS[group][0] + ' gets.'); return; }
+    btn.disabled = true;
+    try {
+      const ask = { group, choice, rev: fwState.rev };
+      const i = (await call('firmwareRolloutSet', Object.assign({ dryRun: true }, ask))).impact;
+      const lines = [FW_GROUPS[group][0] + ' will get: ' + fwChoiceText(choice) + '.', ''];
+      lines.push(fwPlural(i.newlyEligible) + ' of ' + i.inGroup + (i.newlyEligible === 1 ? ' becomes' : ' become') + ' eligible for it.');
+      if (group === 'normal') lines.push('Controllers that have never checked in count as Normal too and are not in that number.');
+      if (i.pinned) lines.push(fwPlural(i.pinned) + ' kept to one version will not change.');
+      if (i.locked) lines.push(fwPlural(i.locked) + ' with updates locked will not change.');
+      if (choice !== 'none') lines.push(fwPlural(i.alreadyRunning) + ' already run' + (i.alreadyRunning === 1 ? 's' : '') + ' this version.');
+      lines.push('', 'Go ahead?');
+      if (!confirm(lines.join('\n'))) return;
+      await call('firmwareRolloutSet', ask);
+      toast(FW_GROUPS[group][0] + ' now gets: ' + fwChoiceText(choice) + '.', 'success');
+      await loadFirmware();
+    } catch (err) {
+      toast('Failed: ' + (err.message || 'error'), 'error');
+    } finally { btn.disabled = false; }
+  });
+
+  // The open controller's group and pin.
+  let ctlFwLast = null;
+  function ctlRenderFirmware(d) {
+    if (!ctlFwLast || ctlFwLast._id !== d._id) fwCtlDirty = false;
+    ctlFwLast = d;
+    // The version list comes with the rollout; fetch it once.
+    if (!fwState) loadFirmware().then(() => { if (fwState && ctlFwLast && ctlOpenId === ctlFwLast._id) ctlRenderFirmware(ctlFwLast); });
+    if (!fwCtlDirty) {
+      const g = fwGroupOf(d), pins = fwReleasable();
+      if (d.fwPin && !pins.includes(d.fwPin)) pins.unshift(d.fwPin);
+      document.getElementById('ctlFwGroup').innerHTML = Object.keys(FW_GROUPS).map(k => fwOption(k, FW_GROUPS[k][0], k === g)).join('');
+      document.getElementById('ctlFwPin').innerHTML = fwOption('', 'Version: what the group gets', !d.fwPin)
+        + pins.map(v => fwOption(v, 'Only ' + v, v === d.fwPin)).join('');
+    }
+    ctlFirmwareNote();
+  }
+  function ctlFirmwareNote() {
+    const g = document.getElementById('ctlFwGroup').value, pin = document.getElementById('ctlFwPin').value;
+    let t = FW_GROUPS[g][1];
+    if (g !== 'hold' && pin) t = 'Offered only ' + pin + ', whatever its group gets.';
+    else if (g !== 'hold' && fwState) t += ' Offered now: ' + fwChoiceText(fwState.groups[g].choice) + '.';
+    document.getElementById('ctlFwNote').textContent = t + ' An older app version ignores this and follows the public list.';
+  }
+  ['ctlFwGroup', 'ctlFwPin'].forEach(id => document.getElementById(id).addEventListener('change', () => { fwCtlDirty = true; ctlFirmwareNote(); }));
+  document.getElementById('ctlFwSave').addEventListener('click', async () => {
+    if (!ctlOpenId) return;
+    const id = ctlOpenId;
+    const group = document.getElementById('ctlFwGroup').value, pin = document.getElementById('ctlFwPin').value;
+    if (!confirm('Put this controller in "' + FW_GROUPS[group][0] + '"' + (pin && group !== 'hold' ? ', offered only ' + pin : '') + '?\n\n' + document.getElementById('ctlFwNote').textContent)) return;
+    try {
+      await call('firmwareSetController', { deviceId: id, group, pin });
+      if (ctlOpenId === id) fwCtlDirty = false;
+      toast('Firmware group saved.', 'success');
+      loadFirmware();
+    } catch (err) { toast('Failed: ' + (err.message || 'error'), 'error'); }
+  });
 
   // Control from anywhere plan: what Porchlight last sent, or a comp. Only
   // enforced once CLOUD_PLAN_ENFORCED=true is set on the server.
