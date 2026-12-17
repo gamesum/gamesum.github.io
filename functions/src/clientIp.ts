@@ -15,6 +15,23 @@ const PRIVATE_V4: Array<[number, number]> = [
   [0x64400000, 10],  // 100.64/10 carrier-grade NAT / internal
   [0x23bf0000, 16],  // 35.191/16 Google front end / health checks
   [0x82d30000, 22],  // 130.211.0/22 Google front end
+  // Google's own service ranges (goog.json minus Cloud customer ranges).
+  // Firebase Hosting rewrites reach a function as "<client>, <Google proxy>",
+  // e.g. 74.125.212.x or 64.233.172.x (probed 2026-12-16), so the proxy hop
+  // must be skipped or every visitor shares one rate-limit bucket.
+  [0x40e9a000, 19],  // 64.233.160/19
+  [0x42660000, 20],  // 66.102.0/20
+  [0x42f94000, 19],  // 66.249.64/19
+  [0x480ec000, 18],  // 72.14.192/18
+  [0x4a7d0000, 16],  // 74.125/16
+  [0x6cb10000, 17],  // 108.177.0/17
+  [0x8efa0000, 15],  // 142.250/15
+  [0xacd90000, 16],  // 172.217/16
+  [0xacfd0000, 16],  // 172.253/16
+  [0xadc20000, 16],  // 173.194/16
+  [0xd1558000, 17],  // 209.85.128/17
+  [0xd83ac000, 19],  // 216.58.192/19
+  [0xd8ef2000, 19],  // 216.239.32/19
 ];
 
 function v4ToInt(ip: string): number | null {
@@ -74,12 +91,10 @@ export function trustedClientIp(req: any): string {
 }
 
 /**
- * For endpoints reached through a Firebase Hosting rewrite (/api/...): Hosting
- * passes the browser address in x-fah-client-ip. A direct caller can set that
- * header too, so use this only where a second check (Turnstile, a global cap)
- * also applies.
+ * Same as trustedClientIp. Firebase Hosting does not send x-fah-client-ip
+ * (probed 2026-12-16), so a value there could only come from a direct caller
+ * and is ignored. Kept as a name for existing callers.
  */
 export function hostingClientIp(req: any): string {
-  const fah = String(req?.headers?.["x-fah-client-ip"] || "").trim();
-  return isIp(fah) ? fah : trustedClientIp(req);
+  return trustedClientIp(req);
 }
