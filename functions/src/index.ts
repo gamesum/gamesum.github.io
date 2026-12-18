@@ -49,6 +49,7 @@ export { firmwareManifest, firmwareBin } from "./firmwareProxy";
 // groups, set in docs/admin.html) — see ./firmwareRollout.js.
 export {
   firmwareOffer, firmwareRolloutGet, firmwareRolloutSet, firmwareSetController,
+  firmwareCatalogAdd, firmwareCatalogWithdraw,
 } from "./firmwareRollout";
 // Community library (looks + sequences shared from the app, browsed on
 // docs/community.html; moderation in admin.html) — see ./community/.

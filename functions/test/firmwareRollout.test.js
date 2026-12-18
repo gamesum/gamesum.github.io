@@ -42,6 +42,23 @@ test("withdrawn and unknown versions are offered to nobody", () => {
   }
 });
 
+test("a version added from the admin page: offered like a built-in one, re-checked on every read", () => {
+  const good = { url: live183.url.replace("1.8.3", "1.9.8"), sha256: "c".repeat(64), size: 1400000, minAppBuild: 120, withdrawn: "" };
+  const offer = (added, d = { fwGroup: "test" }, o = {}) =>
+    fr.offerFor(fr.imageFor(fr.choiceFor({ groups: { test: "1.9.8" } }, d, "roofline"), "roofline", LIVE, added), ask({ app: 120, ...o }));
+  assert.strictEqual(offer({ "1.9.8": good }).sha256, good.sha256);
+  assert.strictEqual(offer({ "1.9.8": good }, {}).version, "1.8.3", "only the group it was given to");
+  assert.deepStrictEqual(offer({ "1.9.8": good }, { fwGroup: "test" }, { app: 116 }), { version: "1.9.8", minAppBuild: 120 });
+  assert.strictEqual(offer(null), null);
+  for (const o of [{ withdrawn: "bad" }, { url: "https://evil.example/a.bin" }, { sha256: "x" }, { size: 1572865 }, { minAppBuild: undefined }]) {
+    assert.strictEqual(offer({ "1.9.8": { ...good, ...o } }), null, JSON.stringify(o));
+  }
+  // A stored entry can never replace or revive a built-in version.
+  assert.strictEqual(fr.releasable("1.8.7", { "1.8.7": good }), null);
+  assert.strictEqual(fr.releasable("1.8.3", { "1.8.3": good }).sha256, live183.sha256);
+  assert.deepStrictEqual(fr.catalogOf({ "1.9.8": good, "1.10.0": good, junk: good }).map((v) => v.version).slice(0, 3), ["1.10.0", "1.9.8", "1.8.7"]);
+});
+
 test("versions here are roofline only: other families follow the public list or nothing", () => {
   const st = { groups: { normal: "1.8.2" } };
   assert.strictEqual(answer(st, { fwPin: "1.8.2" }, { fw: "1.0.1" }, "arch").version, "1.0.15");
@@ -79,6 +96,7 @@ test("request checks and shared short ids", () => {
   const ok = { id: "AG-3FA2B1", prop: "roofline", fw: "1.8.2", app: 116 };
   assert.deepStrictEqual(fr.parseAsk(ok), { id: "3fa2b1", family: "roofline", fw: "1.8.2", legacy: false, app: 116 });
   assert.strictEqual(fr.parseAsk({ ...ok, id: "aabbccddeeff" }).id, "aabbccddeeff");
+  assert.strictEqual(fr.parseAsk({ ...ok, id: "", legacy: true }).id, "", "first generation without an id");
   for (const bad of [{ id: "" }, { id: "legacy-10.0.0.4" }, { id: "../x" }, { prop: "wled" }, { app: "116" }, { app: -1 }, { fw: "1".repeat(40) }]) {
     assert.strictEqual(fr.parseAsk({ ...ok, ...bad }), null, JSON.stringify(bad));
   }

@@ -44,6 +44,8 @@ test("as deployed, nothing set: everyone gets the public entry, known or not", a
   assert.deepStrictEqual(known.json, { offer: LIVE.images.roofline });
   assert.strictEqual((await ask("001122334455")).text, known.text, "unknown id answered the same");
   assert.strictEqual((await ask(c.id.slice(-6))).text, known.text, "short id answered the same");
+  assert.strictEqual((await ask("", { legacy: true, fw: "2.0.0" })).text, known.text, "old unit that can't name itself");
+  assert.strictEqual((await ask("")).status, 400);
   assert.strictEqual((await ask(c.id, { app: 83 })).text, '{"offer":{"version":"1.8.3","minAppBuild":84}}');
   assert.strictEqual((await h.db().collection("firmwareRollout").get()).size, 0);
 });
@@ -113,10 +115,52 @@ test("pin, withdrawn versions, bad input", async () => {
   await bad("firmwareRolloutSet", { group: "hold", choice: "1.8.3", rev: 0 }, /group/);
 });
 
+test("add a version: the server reads the file itself; test group only; withdraw", async () => {
+  const far = await controller("1.8.3"), tester = await controller("1.8.3");
+  await fr.firmwareSetController.run(adminReq({ deviceId: tester.id, group: "test" }));
+  const image = Buffer.concat([Buffer.from([0xe9]), Buffer.alloc(2000, 7)]);
+  const sha = require("crypto").createHash("sha256").update(image).digest("hex");
+  const url = fr._test.RELEASES + "fw2-1.9.8/afterglo2_roofline.bin";
+  let compat = { roofline: { "1.8.3": 84 } }, file = { status: 404, body: "" };
+  h.fake(fr._test.COMPAT_URL, () => ({ body: compat }));
+  h.fake(url, () => file);
+  const add = (version) => fr.firmwareCatalogAdd.run(adminReq({ version }));
+  await assert.rejects(add("1.9.8"), /app_compat\.json first/);
+  compat = { roofline: { "1.9.8": 120 } };
+  await assert.rejects(add("1.9.8"), /No published file/);
+  file = { body: Buffer.from("<html>not found</html>") };
+  await assert.rejects(add("1.9.8"), /not a firmware image/);
+  await assert.rejects(add("1.8.3"), /already in the list/);
+  await assert.rejects(add("../1.9.8"), /Version looks like/);
+  await assert.rejects(fr.firmwareRolloutSet.run(adminReq({ group: "test", choice: "1.9.8", rev: 0 })), /can't be released/);
+  file = { body: image };
+  assert.deepStrictEqual(await add("v1.9.8"), { ok: true, version: "1.9.8", sha256: sha, size: 2001, minAppBuild: 120 });
+  // Listed, and offered to nobody until a group is given it.
+  assert.strictEqual((await ask(tester.id, { fw: "1.8.3", app: 120 })).json.offer, null);
+  const dry = await fr.firmwareRolloutSet.run(adminReq({ group: "test", choice: "1.9.8", rev: 0, dryRun: true }));
+  assert.strictEqual(dry.impact.newlyEligible, 1);
+  await fr.firmwareRolloutSet.run(adminReq({ group: "test", choice: "1.9.8", rev: 0 }));
+  assert.deepStrictEqual((await ask(tester.id, { fw: "1.8.3", app: 120 })).json.offer,
+    { version: "1.9.8", asset: "afterglo2_roofline.bin", url, sha256: sha, size: 2001, minAppBuild: 120 });
+  assert.deepStrictEqual((await ask(tester.id, { fw: "1.8.3", app: 116 })).json.offer, { version: "1.9.8", minAppBuild: 120 });
+  assert.strictEqual((await ask(far.id, { fw: "1.8.3", app: 120 })).json.offer, null, "everyone else stays on the public list");
+  const g = await fr.firmwareRolloutGet.run(adminReq({}));
+  assert.deepStrictEqual(g.versions[0], { version: "1.9.8", minAppBuild: 120, withdrawn: "", added: true });
+  assert.strictEqual(g.groups.test.waiting, 1);
+  await fr.firmwareCatalogWithdraw.run(adminReq({ version: "1.9.8", reason: "flicker" }));
+  assert.strictEqual((await ask(tester.id, { fw: "1.8.3", app: 120 })).json.offer, null);
+  await assert.rejects(fr.firmwareCatalogWithdraw.run(adminReq({ version: "1.8.3", reason: "x" })), /can't be changed/);
+  await fr.firmwareCatalogWithdraw.run(adminReq({ version: "1.9.8", reason: "" }));
+  assert.strictEqual((await ask(tester.id, { fw: "1.8.3", app: 120 })).json.offer.version, "1.9.8");
+  const a = (await audits()).filter((x) => x.action === "firmware_catalog").map((x) => x.reason).sort();
+  assert.deepStrictEqual(a, ["added, needs app build 120", "allowed again", "withdrawn: flicker"]);
+});
+
 test("admin only", async () => {
   const c = await controller();
   for (const [fn, data] of [["firmwareRolloutGet", {}], ["firmwareRolloutSet", { group: "test", choice: "1.8.3", rev: 0 }],
-    ["firmwareSetController", { deviceId: c.id, group: "test" }]]) {
+    ["firmwareSetController", { deviceId: c.id, group: "test" }], ["firmwareCatalogAdd", { version: "1.9.8" }],
+    ["firmwareCatalogWithdraw", { version: "1.9.8", reason: "x" }]]) {
     await assert.rejects(fr[fn].run({ data, rawRequest: { headers: {} } }), /Sign-in/);
     await assert.rejects(fr[fn].run(adminReq(data, { email: "x@example.com", email_verified: true })), /Admin/);
   }

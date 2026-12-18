@@ -48,7 +48,7 @@ globalThis.fetch = async (url, init) => {
       f.calls.push({ url: u, init });
       const r = await f.reply(u, init);
       if (r instanceof Error) throw r;
-      return new Response(typeof r.body === "string" ? r.body : JSON.stringify(r.body ?? {}),
+      return new Response(typeof r.body === "string" || r.body instanceof Uint8Array ? r.body : JSON.stringify(r.body ?? {}),
         { status: r.status || 200, headers: { "content-type": "application/json" } });
     }
   }

@@ -73,7 +73,7 @@ test("server-only collections: no client access at all, admin included", async (
     `houseFeatures/${DEV}`, "gameDayMeta/state", "nwsCache/OTX_1_1", "cloudPlanSerials/AG-2026-0001",
     "communityItems/i1", "communityInstalls/n1", "communityReviews/v1", "communityReports/p1",
     "communityLimits/x1", "communityApplies/y1", "supportCheckinIp/z1", `controllerHours/${DEV}`,
-    "firmwareRollout/state"]) {
+    "firmwareRollout/state", "firmwareRollout/catalog"]) {
     for (const t of [anon, user, adminUser]) {
       assert.strictEqual(await fsGet(col, t), 403, `read ${col}`);
       assert.strictEqual(await fsPatch(col, { v: { integerValue: "2" } }, t), 403, `write ${col}`);

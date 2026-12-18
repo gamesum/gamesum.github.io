@@ -20,14 +20,21 @@
  * only moves once a version is fine for everybody, far-away controllers
  * included.
  *
- * To make a new build releasable: publish the GitHub release (not the
- * manifest), add it to CATALOG with the sha256 and size of the published file
- * and its minAppBuild from app_compat.json, deploy, then pick it in the admin
- * page. To stop a bad one for good, mark it withdrawn and deploy: it is then
- * offered to nobody, even if a group is still set to it.
+ * To make a new build releasable, without touching the manifest:
+ *   1. add it to app_compat.json in gamesum/firmware-update with the app build
+ *      it needs (that file is not the manifest; no app reads it);
+ *   2. publish the GitHub release fw2-<version> with afterglo2_roofline.bin
+ *      (published or pre-release, not a draft: the file must download);
+ *   3. admin page > Firmware > Add version. The server downloads the file
+ *      itself and records its sha256 and size, and takes minAppBuild from
+ *      app_compat.json. Nothing about the image is typed in by hand.
+ * Then give it to Test from the same page. To stop a bad one, Withdraw it
+ * there: it is then offered to nobody, even if a group is still set to it.
+ * CATALOG below is the built-in part of the list (versions that were public).
  *
  * Groups and pins live on supportDevices/{mac} (fwGroup, fwPin, fwShort), the
- * per-group choice on firmwareRollout/state. Both are written only here.
+ * per-group choice on firmwareRollout/state and added versions on
+ * firmwareRollout/catalog. All are written only here.
  */
 
 const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -42,6 +49,7 @@ const db = () => admin.firestore();
 const MANIFEST_URL =
   "https://raw.githubusercontent.com/gamesum/firmware-update/main/afterglo2_manifest_v2.json";
 const RELEASES = "https://github.com/gamesum/firmware-update/releases/download/";
+const COMPAT_URL = "https://raw.githubusercontent.com/gamesum/firmware-update/main/app_compat.json";
 const MANIFEST_TTL_MS = 5 * 60 * 1000;
 const APP_SLOT_BYTES = 1572864;     // one program slot: a larger image can't be flashed
 
@@ -70,7 +78,33 @@ const CATALOG = [
 ];
 
 // ── Pure decisions ────────────────────────────────────────────────────────────
-const releasable = (version) => CATALOG.find((v) => v.version === version && !v.withdrawn) || null;
+const VERSION = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
+const builtIn = (version) => CATALOG.find((v) => v.version === version) || null;
+
+/** One version added from the admin page, re-checked on every read. */
+function addedImage(added, version) {
+  const e = added && Object.prototype.hasOwnProperty.call(added, version) ? added[version] : null;
+  if (!e || typeof e !== "object" || !VERSION.test(version) || builtIn(version)) return null;
+  if (!/^[0-9a-f]{64}$/.test(String(e.sha256)) || !String(e.url || "").startsWith(RELEASES)) return null;
+  if (!Number.isInteger(e.size) || e.size <= 0 || e.size > APP_SLOT_BYTES) return null;
+  if (!Number.isInteger(e.minAppBuild) || e.minAppBuild < 1) return null;
+  return {
+    version, sha256: e.sha256, size: e.size, minAppBuild: e.minAppBuild, withdrawn: String(e.withdrawn || ""),
+    asset: "afterglo2_roofline.bin", url: e.url, added: true,
+  };
+}
+
+/** Built-in and added versions, newest first. */
+function catalogOf(added) {
+  const extra = Object.keys(added || {}).map((v) => addedImage(added, v)).filter(Boolean);
+  return extra.concat(CATALOG).sort((a, b) => (isNewer(a.version, b.version) ? -1 : isNewer(b.version, a.version) ? 1 : 0));
+}
+
+/** A version that may be offered, or null. [added] is firmwareRollout/catalog's map. */
+function releasable(version, added) {
+  const v = builtIn(version) || addedImage(added, version);
+  return v && !v.withdrawn ? v : null;
+}
 
 /** True when [latest] is newer than [current], like the app's own isNewer. */
 function isNewer(latest, current) {
@@ -124,10 +158,10 @@ function choiceFor(state, d, family) {
 }
 
 /** The image behind a choice, or null. [live] is the manifest document. */
-function imageFor(choice, family, live) {
+function imageFor(choice, family, live, added) {
   if (choice === "none") return null;
   if (choice === "live") return manifestImage(live, family);
-  return family === "roofline" ? releasable(choice) : null;
+  return family === "roofline" ? releasable(choice, added) : null;
 }
 
 /** The public answer for one controller: an image it should move to, or null. */
@@ -156,7 +190,10 @@ function parseAsk(b) {
   const id = String(b.id || "").toLowerCase().replace(/^ag-/, "");
   const family = String(b.prop || "").toLowerCase();
   const fw = String(b.fw || "");
-  if (!/^([0-9a-f]{12}|[0-9a-f]{6})$/.test(id) || !FAMILIES.includes(family)) return null;
+  // The oldest controllers (first generation) can't say who they are at all.
+  // They never check in, so they can't be in a group: answered as Normal.
+  const unnamed = id === "" && b.legacy === true;
+  if ((!unnamed && !/^([0-9a-f]{12}|[0-9a-f]{6})$/.test(id)) || !FAMILIES.includes(family)) return null;
   if (fw.length > 32 || !Number.isInteger(b.app) || b.app < 0) return null;
   return { id, family, fw, legacy: b.legacy === true, app: b.app };
 }
@@ -175,8 +212,11 @@ async function liveManifest() {
 }
 
 const stateRef = () => db().collection("firmwareRollout").doc("state");
+const catalogRef = () => db().collection("firmwareRollout").doc("catalog");
+const addedOf = (snap) => (snap.exists && snap.data().versions) || null;
 
 async function controllerFor(id, family) {
+  if (!id) return null;
   const devices = db().collection("supportDevices");
   if (id.length === 12) {
     const s = await devices.doc(id).get();
@@ -192,6 +232,7 @@ async function controllerFor(id, family) {
 // ── The app's question ────────────────────────────────────────────────────────
 /**
  * POST { id, prop, fw, legacy, app } -> 200 { offer: {...} | null }
+ * id: the MAC (12 hex), or its last six digits; "" only with legacy: true.
  *
  * null says only "nothing to install": held, paused, already current, wrong
  * family and withdrawn are not told apart; an unknown controller is answered
@@ -215,13 +256,15 @@ exports.firmwareOffer = onRequest(
         res.status(429).json({ error: "Too many requests" });
         return;
       }
-      const [d, st] = await Promise.all([controllerFor(ask.id, ask.family), stateRef().get()]);
+      const [d, st, cat] = await Promise.all([
+        controllerFor(ask.id, ask.family), stateRef().get(), catalogRef().get(),
+      ]);
       let img = null;
       // A controller that told us itself what it is never gets another
       // family's image, whatever the caller says.
       if (!d || !FAMILIES.includes(d.prop) || d.prop === ask.family) {
         const choice = choiceFor(st.exists ? st.data() : null, d, ask.family);
-        img = imageFor(choice, ask.family, choice === "live" ? await liveManifest() : null);
+        img = imageFor(choice, ask.family, choice === "live" ? await liveManifest() : null, addedOf(cat));
       }
       res.json({ offer: offerFor(img, ask) });
     } catch (e) {
@@ -247,28 +290,28 @@ async function allDevices() {
 const familyOf = (d) => (FAMILIES.includes(d.prop) ? d.prop : "roofline");
 
 /** The version a listed controller would be offered, or "" for nothing. */
-function offeredVersion(state, d, live) {
+function offeredVersion(state, d, live, added) {
   if (d.locked || !d.fw) return "";
   const family = familyOf(d);
-  const img = imageFor(choiceFor(state, d, family), family, live);
+  const img = imageFor(choiceFor(state, d, family), family, live, added);
   return img && isNewer(img.version, d.fw) ? img.version : "";
 }
 
 /** What changing [group] to [choice] does to the controllers we know. */
-function impactOf(devices, state, group, choice, live) {
+function impactOf(devices, state, group, choice, live, added) {
   const next = { ...state, groups: { ...((state && state.groups) || {}), [group]: choice } };
   const out = { inGroup: 0, eligible: 0, newlyEligible: 0, pinned: 0, locked: 0, alreadyRunning: 0 };
-  const img = imageFor(choice, "roofline", live);
+  const img = imageFor(choice, "roofline", live, added);
   for (const d of devices) {
     if (img && d.fw === img.version) out.alreadyRunning++;
     if (groupOf(d) !== group) continue;
     out.inGroup++;
     if (d.fwPin) out.pinned++;
     if (d.locked) out.locked++;
-    const after = offeredVersion(next, d, live);
+    const after = offeredVersion(next, d, live, added);
     if (!after) continue;
     out.eligible++;
-    if (after !== offeredVersion(state, d, live)) out.newlyEligible++;
+    if (after !== offeredVersion(state, d, live, added)) out.newlyEligible++;
   }
   return out;
 }
@@ -285,10 +328,11 @@ const choiceLabel = (c) => (c === "live" ? "public list" : c === "none" ? "nothi
 /** Everything the rollout panel shows. */
 exports.firmwareRolloutGet = onCall(ds.callOpts, async (request) => {
   await ds.requireAdmin(request);
-  const [st, devices, live] = await Promise.all([
-    stateRef().get(), allDevices(), liveManifest().catch(() => null),
+  const [st, cat, devices, live] = await Promise.all([
+    stateRef().get(), catalogRef().get(), allDevices(), liveManifest().catch(() => null),
   ]);
   const state = st.exists ? st.data() : null;
+  const added = addedOf(cat);
   const liveImg = manifestImage(live, "roofline");
   const groups = {};
   for (const g of GROUPS) groups[g] = { choice: choiceOf(state, g), controllers: 0, pinned: 0, waiting: 0, running: {} };
@@ -296,7 +340,7 @@ exports.firmwareRolloutGet = onCall(ds.callOpts, async (request) => {
     const g = groups[groupOf(d)];
     g.controllers++;
     if (d.fwPin) g.pinned++;
-    if (offeredVersion(state, d, live)) g.waiting++;
+    if (offeredVersion(state, d, live, added)) g.waiting++;
     const fw = /^[\w.+-]{1,24}$/.test(d.fw) ? d.fw : "unknown";
     g.running[fw] = (g.running[fw] || 0) + 1;
   }
@@ -305,7 +349,9 @@ exports.firmwareRolloutGet = onCall(ds.callOpts, async (request) => {
     updatedBy: (state && state.updatedBy) || "",
     updatedAtMs: (state && state.updatedAtMs) || 0,
     live: liveImg ? { version: liveImg.version, minAppBuild: liveImg.minAppBuild } : null,
-    versions: CATALOG.map((v) => ({ version: v.version, minAppBuild: v.minAppBuild, withdrawn: v.withdrawn })),
+    versions: catalogOf(added).map((v) => ({
+      version: v.version, minAppBuild: v.minAppBuild, withdrawn: v.withdrawn, added: v.added === true,
+    })),
     groups,
   };
 });
@@ -319,9 +365,6 @@ exports.firmwareRolloutSet = onCall(ds.callOpts, async (request) => {
   const data = request.data || {};
   const group = String(data.group || ""), choice = String(data.choice || "");
   if (!RELEASE_GROUPS.includes(group)) throw new HttpsError("invalid-argument", "Unknown group.");
-  if (choice !== "live" && choice !== "none" && !releasable(choice)) {
-    throw new HttpsError("invalid-argument", "That version can't be released.");
-  }
   // Pausing must work even when GitHub does not answer; anything else is
   // counted against the public list first.
   const [devices, live] = await Promise.all([allDevices(), liveManifest().catch(() => null)]);
@@ -329,12 +372,16 @@ exports.firmwareRolloutSet = onCall(ds.callOpts, async (request) => {
     throw new HttpsError("unavailable", "The public firmware list can't be read right now. Try again.");
   }
   return db().runTransaction(async (tx) => {
-    const st = await tx.get(stateRef());
+    const [st, cat] = await Promise.all([tx.get(stateRef()), tx.get(catalogRef())]);
+    const added = addedOf(cat);
+    if (choice !== "live" && choice !== "none" && !releasable(choice, added)) {
+      throw new HttpsError("invalid-argument", "That version can't be released.");
+    }
     const state = st.exists ? st.data() : { rev: 0, groups: {} };
     if (Number(data.rev) !== (state.rev || 0)) {
       throw new HttpsError("aborted", "The rollout was changed since this page loaded. Refresh and try again.");
     }
-    const impact = impactOf(devices, state, group, choice, live);
+    const impact = impactOf(devices, state, group, choice, live, added);
     if (data.dryRun === true) return { ok: true, dryRun: true, impact };
     const before = choiceOf(state, group);
     const rev = (state.rev || 0) + 1;
@@ -359,13 +406,13 @@ exports.firmwareSetController = onCall(ds.callOpts, async (request) => {
   if (!GROUPS.includes(group)) throw new HttpsError("invalid-argument", "Unknown group.");
   const ref = db().collection("supportDevices").doc(id);
   return db().runTransaction(async (tx) => {
-    const snap = await tx.get(ref);
+    const [snap, cat] = await Promise.all([tx.get(ref), tx.get(catalogRef())]);
     if (!snap.exists) throw new HttpsError("not-found", "Unknown controller.");
     const d = snap.data();
     const before = { group: groupOf(d), pin: d.fwPin || "" };
     // A pin already there may have been withdrawn since: keeping it offers
     // nothing, and must not stop the controller being put on hold.
-    if (pin && pin !== before.pin && !releasable(pin)) {
+    if (pin && pin !== before.pin && !releasable(pin, addedOf(cat))) {
       throw new HttpsError("invalid-argument", "That version can't be released.");
     }
     tx.update(ref, { fwGroup: group, fwPin: pin || FieldValue.delete(), fwShort: id.slice(-6) });
@@ -376,8 +423,81 @@ exports.firmwareSetController = onCall(ds.callOpts, async (request) => {
   });
 });
 
+/**
+ * Add a published build to the list: { version }. The server reads the file
+ * itself, so the hash and size are of what GitHub really serves, and the app
+ * build it needs comes from app_compat.json. Adding offers it to nobody.
+ */
+exports.firmwareCatalogAdd = onCall({ ...ds.callOpts, timeoutSeconds: 120 }, async (request) => {
+  const uid = await ds.requireAdmin(request);
+  const version = String((request.data || {}).version || "").trim().replace(/^v/i, "");
+  if (!VERSION.test(version)) throw new HttpsError("invalid-argument", "Version looks like 1.9.8.");
+  if (builtIn(version)) throw new HttpsError("already-exists", "That version is already in the list.");
+  let minAppBuild, bytes;
+  const url = `${RELEASES}fw2-${version}/afterglo2_roofline.bin`;
+  try {
+    const c = await fetch(COMPAT_URL, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (!c.ok) throw new Error(`app_compat HTTP ${c.status}`);
+    const compat = await c.json();
+    const roofline = (compat && compat.roofline) || {};
+    minAppBuild = Object.prototype.hasOwnProperty.call(roofline, version) ? roofline[version] : null;
+    if (minAppBuild != null) {
+      const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(60000) });
+      if (r.status === 404) bytes = null;
+      else if (!r.ok) throw new Error(`image HTTP ${r.status}`);
+      else if (Number(r.headers.get("content-length") || 0) > APP_SLOT_BYTES) bytes = Buffer.alloc(APP_SLOT_BYTES + 1);
+      else bytes = Buffer.from(await r.arrayBuffer());
+    }
+  } catch (e) {
+    console.error("firmwareCatalogAdd fetch failed", String(e && e.message).slice(0, 200));
+    throw new HttpsError("unavailable", "GitHub can't be read right now. Try again.");
+  }
+  if (!Number.isInteger(minAppBuild) || minAppBuild < 1) {
+    throw new HttpsError("failed-precondition",
+      `Add ${version} to app_compat.json first, with the app build it needs.`);
+  }
+  if (!bytes) throw new HttpsError("not-found", `No published file at fw2-${version}/afterglo2_roofline.bin.`);
+  if (bytes.length === 0 || bytes[0] !== 0xe9 || bytes.length > APP_SLOT_BYTES) {
+    throw new HttpsError("failed-precondition", "That file is not a firmware image that fits the controller.");
+  }
+  const sha256 = require("crypto").createHash("sha256").update(bytes).digest("hex");
+  const entry = {
+    url, sha256, size: bytes.length, minAppBuild, withdrawn: "",
+    addedBy: request.auth.token.email || uid, addedAtMs: Date.now(),
+  };
+  await db().runTransaction(async (tx) => {
+    const cat = await tx.get(catalogRef());
+    const versions = { ...(addedOf(cat) || {}) };
+    const before = versions[version] ? versions[version].sha256 : "";
+    versions[version] = entry;
+    tx.set(catalogRef(), { versions });
+    tx.set(db().collection("admin_audit").doc(), auditRow(request, uid, "firmware_catalog", version, "firmwareRollout",
+      `${before ? "read again" : "added"}, needs app build ${minAppBuild}`,
+      { sha256, size: bytes.length, minAppBuild, replacedSha256: before }));
+  });
+  return { ok: true, version, sha256, size: bytes.length, minAppBuild };
+});
+
+/** Stop (or allow again) a version added from the page: { version, reason }. */
+exports.firmwareCatalogWithdraw = onCall(ds.callOpts, async (request) => {
+  const uid = await ds.requireAdmin(request);
+  const version = String((request.data || {}).version || "");
+  const reason = String((request.data || {}).reason || "").trim().slice(0, 200);
+  return db().runTransaction(async (tx) => {
+    const cat = await tx.get(catalogRef());
+    const versions = { ...(addedOf(cat) || {}) };
+    if (!addedImage(versions, version)) throw new HttpsError("not-found", "That version can't be changed here.");
+    versions[version] = { ...versions[version], withdrawn: reason };
+    tx.set(catalogRef(), { versions });
+    tx.set(db().collection("admin_audit").doc(), auditRow(request, uid, "firmware_catalog", version, "firmwareRollout",
+      reason ? `withdrawn: ${reason}` : "allowed again", { withdrawn: reason }));
+    return { ok: true };
+  });
+});
+
 // Exposed for tests only.
 exports._test = {
+  COMPAT_URL, RELEASES, catalogOf, releasable,
   CATALOG, isNewer, manifestImage, choiceFor, imageFor, offerFor, strictest, parseAsk, impactOf,
   offeredVersion, resetMemo: () => { manifestMemo = null; },
 };

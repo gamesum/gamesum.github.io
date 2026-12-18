@@ -746,7 +746,8 @@
         </div>
       </div>
       <div class="panel">
-        <div class="panel-head"><div class="panel-title">Versions</div></div>
+        <div class="panel-head"><div class="panel-title">Versions</div>
+          <div class="panel-tools"><input type="text" id="fwAddVersion" class="ctl-input" placeholder="1.9.8" autocomplete="off" aria-label="Version to add" style="width:110px;" /><button class="btn btn-sm" id="fwAdd">Add version</button></div></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Version</th><th>Offered to</th><th>Controllers running it</th><th>Needs app build</th><th>Status</th></tr></thead>
@@ -754,7 +755,7 @@
           </table>
         </div>
       </div>
-      <div class="cell-sub" style="margin-top:12px;">To move a controller to another group, open it under Controllers. Counts cover controllers that have checked in at least once (firmware 1.4.0 or newer); any other controller counts as Normal. The app checks again within about 15 minutes of use. A controller is only ever offered a newer version, never an older one, and the customer still has to tap Update. A phone with no internet keeps the last answer it got, and reflashing by USB is not affected by groups. Every change is in the audit log.</div>
+      <div class="cell-sub" style="margin-top:12px;">To move a controller to another group, open it under Controllers. Counts cover controllers that have checked in at least once (firmware 1.4.0 or newer); any other controller counts as Normal. The app asks again when it next looks for controllers or the customer taps Check, at most every 15 minutes otherwise. A controller is only ever offered a newer version, never an older one, and the customer still has to tap Update. A phone with no internet keeps the last answer it got, and reflashing by USB is not affected by groups. Every change is in the audit log.<br><br><b>Testing a new version on chosen controllers:</b> 1. add it to app_compat.json and publish its GitHub release (fw2-version, with afterglo2_roofline.bin), leaving the public firmware list alone. 2. Add version, above. 3. Put the controllers in Test (Controllers, open one). 4. Release it to Test. Only phones on an app build at or above the one in "Needs app build" are offered it; older apps are told to update the app first.</div>
     </section>
 
     <!-- AUDIT LOG -->
@@ -1768,7 +1769,8 @@
       return '<tr><td>' + esc(v.version) + '</td><td>' + (to.length ? esc(to.join(', ')) : '<span class="cell-sub">nobody</span>') + '</td>'
         + '<td>' + esc(n) + '</td><td>' + esc(v.minAppBuild || '.') + '</td>'
         + '<td>' + (v.withdrawn ? '<span class="pill pill-rejected">withdrawn</span><div class="cell-sub">' + esc(v.withdrawn) + '</div>'
-          : isLive ? '<span class="pill pill-approved">public list</span>' : '<span class="pill pill-pending">not public</span>') + '</td></tr>';
+          : isLive ? '<span class="pill pill-approved">public list</span>' : '<span class="pill pill-pending">not public</span>')
+          + (v.added ? ' <button class="btn btn-sm" data-fw-withdraw="' + esc(v.version) + '" data-fw-on="' + (v.withdrawn ? '1' : '') + '">' + (v.withdrawn ? 'Allow again' : 'Withdraw') + '</button>' : '') + '</td></tr>';
     }).join('');
   }
   document.getElementById('fwRefresh').addEventListener('click', loadFirmware);
@@ -1792,6 +1794,42 @@
       if (!confirm(lines.join('\n'))) return;
       await call('firmwareRolloutSet', ask);
       toast(FW_GROUPS[group][0] + ' now gets: ' + fwChoiceText(choice) + '.', 'success');
+      await loadFirmware();
+    } catch (err) {
+      toast('Failed: ' + (err.message || 'error'), 'error');
+    } finally { btn.disabled = false; }
+  });
+
+  // Add a version: the server reads the published release file itself and
+  // works out its size and fingerprint; nothing typed here but the number.
+  document.getElementById('fwAdd').addEventListener('click', async (e) => {
+    const box = document.getElementById('fwAddVersion');
+    const version = box.value.trim();
+    if (!version) { toast('Type the version number first, like 1.9.8.'); return; }
+    if (!confirm('Add firmware ' + version + ' to the list?\n\nIt must already be in app_compat.json and published as GitHub release fw2-' + version + '. Adding it offers it to nobody: you choose a group for it afterwards.')) return;
+    e.target.disabled = true;
+    try {
+      const r = await call('firmwareCatalogAdd', { version });
+      box.value = '';
+      toast('Added ' + version + ' (needs app build ' + r.minAppBuild + '). Nobody is offered it yet.', 'success');
+      await loadFirmware();
+    } catch (err) {
+      toast('Failed: ' + (err.message || 'error'), 'error');
+    } finally { e.target.disabled = false; }
+  });
+  document.getElementById('fwVersions').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-fw-withdraw]');
+    if (!btn) return;
+    const version = btn.getAttribute('data-fw-withdraw');
+    let reason = '';
+    if (!btn.getAttribute('data-fw-on')) {
+      reason = (prompt('Withdraw ' + version + '? Nobody will be offered it, whatever their group says. Controllers already running it keep it.\n\nReason (shown here and in the audit log):') || '').trim();
+      if (!reason) return;
+    } else if (!confirm('Allow ' + version + ' again? Groups set to it will be offered it straight away.')) return;
+    btn.disabled = true;
+    try {
+      await call('firmwareCatalogWithdraw', { version, reason });
+      toast(reason ? version + ' withdrawn.' : version + ' can be offered again.', 'success');
       await loadFirmware();
     } catch (err) {
       toast('Failed: ' + (err.message || 'error'), 'error');
