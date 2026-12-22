@@ -1,83 +1,70 @@
 # AFTERGLO app theme: notes for the Ward Industries page
 
-Taken from the newest app UI: branch `feature/dec17-customer-fixes` in gamesum/Afterglo-Fable
-(app 5.5.3+118, Dec 17 design pass). Fable `main` still has the older "Midnight Command"
-liquid-glass theme, which is now out of date.
+**The full guide is `STYLE-GUIDE.md` in this folder.** It is the app's own style guide (written 2026-12-20,
+from the code of app 5.5.3, build 118). Its source is `Desktop/RIDGELINE/AFTERGLO-APP-CONTEXT.md` on
+Shane's PC. Only the style part was copied, because this repo is public; the app and firmware status part stays local.
+This file is the short version for building the web page. If the two disagree, the guide wins, and the
+app's code wins over both.
 
-Source files (all under `app/` on that branch):
-- `lib/theme/ag_theme.dart`: colours, type, radii, motion
-- `lib/widgets/glass.dart`: card/panel surface
-- `lib/widgets/wordmark.dart`: text wordmark
-- `lib/widgets/house_scene.dart`: LED light rendering
-- `lib/data/device_api.dart`: `kLedPalette`
-- `DESIGN_RULES.md` (repo root): the design rules
+Code: gamesum/Afterglo-Fable, branch `feature/dec17-customer-fixes`: `app/lib/theme/ag_theme.dart`,
+`app/lib/widgets/glass.dart`, `DESIGN_RULES.md`. Fable `main` still has the old liquid-glass theme, so don't use it.
 
-## Look in one line
-Dark, warm neutral surfaces. Depth comes from surface steps and hairlines, not glow. Gold is used
-only for the primary action, the current selection and the one key value. The house preview
-with real LED light is the one "moment" on screen.
+## The look
+Near-black, slightly warm, flat and quiet. Cards are solid dark gray with a one-pixel hairline: no glass,
+glow, shadow or gradient. Text is warm cream, never pure white. Gold is rare and always means something:
+one solid gold button per group, the selected thing, or the one key number. The lights themselves
+(the house photo and rows of LED dots) are the only bright, glowing, moving things. Dark only, no light theme.
 
-The Dec 17 redesign **removed** glass blur, gold glows, coloured shadows and the top gold
-gradient. The only glow left is the light from the LEDs.
+Don't use blue, purple or teal accents, UI gradients, blue-gray surfaces or the old brown gold `#C8921E`.
 
 ## Colours
-| Token | Hex | Use |
+| Token | Value | Use |
 |---|---|---|
-| void (canvas) | `#0C0C0E` | page background |
-| glass (card) | `#16161A` | cards, panels |
-| glassPill (raised) | `#1D1D22` | pills, inputs, raised rows |
-| glassBorder | `rgba(255,255,255,.09)` | 1px hairline on every card |
-| gold | `#D4A43A` | primary action, selection, key value |
-| goldBorder | `rgba(212,164,58,.60)` | border of the selected card |
-| goldFill | `rgba(212,164,58,.10)` | fill of the selected card |
-| goldGlow | `rgba(212,164,58,.12)` | used as a fill only, never as a blur |
-| onGold | `#171007` | text on a gold button |
-| cream | `#F5EFE2` | headings |
-| creamSoft | `#F2EAD8` | card titles |
+| canvas | `#0C0C0E` | page background |
+| card | `#16161A` | cards, panels |
+| dialog | `#1B1B20` | dialogs, sheets, toasts |
+| raised | `#1D1D22` | tab bar, chips, icon tiles, banners |
+| hairline | `rgba(255,255,255,.09)` | 1px border on every surface |
+| cream | `#F5EFE2` | page and dialog titles |
+| cream-soft | `#F2EAD8` | card titles, ghost button text |
 | body | `#EEE8DA` | body text |
-| textDim | white 70% | secondary text |
-| textFaint | white 58% | tertiary text |
-| textGhost | white 50% | hints |
-| online | `#59D97E` | controller online |
-| offline | `#FF5A5A` | controller offline |
+| text-dim / faint / ghost | white 70% / 58% / 50% | secondary text / captions and section labels / disabled |
+| gold | `#D4A43A` | main button, selected tab, toggle on, links, key value |
+| on-gold | `#171007` | text on gold (never white) |
+| gold-border | gold 60% | selected card, focused input |
+| card-selected | `#29241D` | selected card fill (gold 10% over card) |
+| online / offline | `#59D97E` / `#FF5A5A` | status, always with words |
 
-House card background: a vertical gradient from `#030409` to `#14161D`.
-
-For comparison, the site brand kit (`BRAND.md`) uses bg `#0F0F11`, gold `#D4A43A`,
-bright gold `#F0C04A`, text `#F2F2F4` and muted `#9A9AA2`. The gold is the same; the app canvas is a bit darker and its text is warmer (cream).
+`BRAND.md` in the website repo is older than this. It uses `#0F0F11`, `#F2F2F4`, `#9A9AA2` and `#F0C04A` for small gold text. To match the app, use the values above instead.
 
 ## Fonts
-| Role | Font | Weight / tracking |
-|---|---|---|
-| brand / wordmark | Outfit | 800, +0.06em |
-| display headings | Outfit | 700, -0.01em |
-| card titles | Outfit | 600 |
-| eyebrow (small section labels only) | Chakra Petch | 600, +0.16em, uppercase |
-| labels / buttons | Inter | 600 |
-| body | Inter | 500, line-height 1.45 |
-| numbers / specs | JetBrains Mono | tabular figures |
+- **Outfit**: wordmark (800, +0.06em), page titles (700, 30–32px, -0.01em), card titles (600, 15–16px)
+- **Inter**: everything you read or press. Body 500 at 14–15px, line height 1.45. Buttons 600 at 14.5px.
+- **Chakra Petch**: small section labels only (600, 11.5px, uppercase, 1.7px tracking, text-faint)
+- **JetBrains Mono**: numbers, times, specs (400, 12px, tabular figures)
 
-Labels are in sentence case. Minimum text size is 11px.
+Use sentence case everywhere. Section labels and the wordmark are the only caps. Nothing above weight 700 except the wordmark.
 
-## Shape and motion
-- Radii: chip 10, tile 16, sheet 20, pill 999.
-- Cards: solid `#16161A` with a 1px hairline. When selected, add the gold fill and gold border. On press, scale to 0.97.
-- Durations: press 120ms, fast 180ms, base 260ms, slow 340ms, tab swap 160ms.
-- Easing: `cubic-bezier(0.23,1,0.32,1)`. For moves: `cubic-bezier(0.77,0,0.175,1)`.
-- Spacing: 4px grid. Hit targets at least 44px. Contrast at least 4.5:1.
+## Shape, spacing, motion
+- Radii: chip and segment 10, input 12, card 16, dialog and sheet 20, buttons and pills 999.
+- Spacing: 4px grid, 20px page margin, 16px card padding, 12px between cards. One centred column, max 640px.
+- Gold button: solid gold, about 52px tall, padding 17×28, fully round. Ghost button: white 6% fill with a white 14% border.
+- Tab bar: a floating `raised` pill, words only (Home, Presets, Design, Timers, Setup). The current tab is a gold pill.
+- Motion: press 120ms (scale 0.97), tab 160, fast 180, base 260, sheet 300, slow 340.
+  Ease `cubic-bezier(.23,1,.32,1)`; for moves, `cubic-bezier(.77,0,.175,1)`. No bounce, no pulsing.
+- Ready-made CSS variables and classes: section 10 of `STYLE-GUIDE.md`.
 
-## The one glow: LED light (house_scene.dart)
-Each LED is drawn as two layers, both tinted with the LED's colour:
-- Bulb: a 64px radial gradient, white at 0 → `B3` (70%) at .22 → `33` (20%) at .55 → transparent at 1.
-- Beam: a 64×192 cone below the bulb, linear `CC` (80%) at 0 → `40` (25%) at .35 → transparent at 1, blurred 5px.
+## The one glow: the lights
+- House preview: a dark house photo with real light drawn on the roofline. Radius 16, about 16:11. Gold border when the lights are on.
+- LED dots: 5–7px dots in the pattern's real colours. These do glow and move.
+- How the app draws a light (`house_scene.dart`):
+  - Bulb: a 64px radial gradient, from white → colour 70% at .22 → 20% at .55 → transparent.
+  - Beam: a 64×192 cone below it, colour 80% → 25% at .35 → transparent, with a 5px blur.
+  - House card background: `#030409` → `#14161D`.
+- In CSS, the bulb is `radial-gradient(circle, #fff 0, color-mix(in srgb, C 70%, transparent) 22%, color-mix(in srgb, C 20%, transparent) 55%, transparent)`.
+- Where there are no lights to show, don't invent a glow. Use one strong photo or one key number.
 
-CSS equivalent:
-`radial-gradient(circle, #fff 0, color-mix(in srgb, C 70%, transparent) 22%, color-mix(in srgb, C 20%, transparent) 55%, transparent 100%)`
-
-## LED palette (kLedPalette)
-Approved colours. All presets snap to these. Screen hex is how each colour is drawn on screen,
-where it differs from the value sent to the LEDs.
-
+## LED palette (kLedPalette, screen colours)
 Red `#FF0000` · Deep red `#A00000` · Orange-red `#FF4500` · Orange `#FF8000` · Gold `#FFD700` ·
 Yellow `#FFE100` · Brown `#8B4513` · Lime `#64FF00` · Green `#00C800` · Deep green `#006400` ·
 Mint `#3CFFA0` · Teal `#00B4A0` · Cyan `#19C8D8` · Sky blue `#0080FF` · Blue `#0028FF` ·
@@ -87,36 +74,26 @@ Pastel green `#8CFFB4` · Lavender `#C88CFF` · Bright white `#FFFFFF` · Warm w
 Dim white `#606060`
 
 ## Logo, icon, fonts
-In this folder:
-- `app-icon.png`: app icon, 512×512 ("AG", with the A in white and the G in gold, on dark)
-- `afterglo-wordmark.webp`: "AFTERGLO / LIGHTING CO." wordmark, 1530×329, transparent
-
-In the app repo (`app/assets/` on the branch above):
-- `icon/app_icon.png`
-- `logos/afterglo.png`, `logos/logo.jpg` (1200×240), `logos/new_header.jpg`, `logos/icons.svg` (holiday icons)
-- `house/model_home.jpg` (house photo used behind the light preview)
-- `fonts/`: Outfit-Variable, Inter-Variable, JetBrainsMono-Variable, ChakraPetch (400/500/600/700)
-- Web icons are in `app/web/icons/` (192 and 512, plus maskable versions) and `app/web/favicon.png`.
-
-Inside the app, the wordmark is text, not an image: "AFTER" in cream `#F5EFE2` and "GLO" in gold `#D4A43A`,
-Outfit 800, +0.06em, no glow.
+- `app-icon.png` (512×512) and `afterglo-wordmark.webp` (1530×329, transparent) are in this folder.
+- In the app the wordmark is text: `AFTER` in cream and `GLO` in gold, Outfit 800, +0.06em, no glow.
+- App repo `app/assets/`: `icon/app_icon.png`, `logos/` (afterglo.png, logo.jpg, new_header.jpg, icons.svg),
+  `house/model_home.jpg`, `fonts/` (Outfit, Inter, JetBrains Mono, Chakra Petch).
+- Web icons: `app/web/icons/`.
 
 ## Screenshots in this folder
-All are from the Dec 17 2026 design-pass run (app 5.5.3+118, test mode with simulated controllers).
-They are WebP, quality 82. The debug ribbon was painted out of app-design and app-color-picker.
+All are from the final 5.5.3+118 build, rendered in test mode with simulated controllers. They are WebP, quality 82.
 
-| File | Shows |
-|---|---|
-| app-home.webp | Home, controller connected |
-| app-home-house.webp | Home with the house preview |
-| app-house-preview.webp | Full-screen house preview ("Gold and blue") |
-| app-presets.webp | Presets overview |
-| app-holidays.webp | Holidays folder |
-| app-design.webp | Design / build a pattern |
-| app-color-picker.webp | Colour picker grid |
-| app-timers-curated.webp | Timers, curated list |
-| app-new-timer.webp | New timer wizard |
-| app-setup.webp | Setup, LED settings |
+| File | Shows | Source |
+|---|---|---|
+| store-header.webp | Store feature graphic, 1600 wide | `Desktop/RIDGELINE/Afterglo-store-screenshots/header/` (Dec 18 00:13) |
+| app-home.webp | Home, house playing Christmas Chase | store set, iphone_6.9 (Dec 17 23:53) |
+| app-home-ipad.webp | Home on iPad | store set, ipad_13 |
+| app-house-preview.webp | Full-screen house, Golden Glow Full | store set |
+| app-presets.webp | Presets | store set |
+| app-holidays.webp | Holidays folder | store set |
+| app-game-day.webp | Game Day folder | store set |
+| app-design.webp | Design, Build tab | store set |
+| app-timers.webp | Timers with the location prompt | store set |
+| app-setup.webp | Setup, LED sections folded | Claude scratchpad `setupshots/phone_leds_folded.png` (Dec 17 23:26) |
 
-The full-size original PNGs are in a Claude temp scratchpad
-(`AppData\Local\Temp\claude\s\737513578997\scratchpad\final\`), which may be cleared.
+The full-size store PNGs (iPhone 6.9 and 6.3, iPad 13, Android) are in `Desktop/RIDGELINE/Afterglo-store-screenshots/`.
