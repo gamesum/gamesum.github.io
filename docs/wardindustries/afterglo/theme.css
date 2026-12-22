@@ -25,7 +25,8 @@
   color-scheme:dark;
 }
 
-.ag body{font-weight:500;line-height:1.55;color:var(--ink-2)}
+.ag body{font-weight:500;line-height:1.5;color:var(--ink-2)}
+.ag .spec dd,.ag .plist td{font-variant-numeric:tabular-nums}
 .ag ::selection{background:rgba(212,164,58,.35)}
 .ag h1,.ag h2,.ag h3,.ag .plist .name,.ag .pager strong,.ag .mark{font-family:"Outfit",ui-sans-serif,system-ui,sans-serif}
 
@@ -39,7 +40,7 @@
 /* Hero: the wordmark set as type, AFTER in cream, GLO in gold */
 .ag .hero h1{font-weight:800;letter-spacing:.04em;line-height:1}
 .ag .hero h1 .glo{color:var(--signal)}
-.ag .hero h1 .sub{display:block;margin-top:14px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.32em;color:var(--steel)}
+.ag .hero h1 .sub{display:block;margin-top:14px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.58)}
 .ag .titleblock{background:var(--card);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
 .ag .titleblock dt{font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.16em}
 
@@ -50,7 +51,7 @@
 .ag .hero-copy{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:24px 56px;align-items:end;padding:36px 0 0}
 .ag .hero-copy h1{margin:0;font-weight:800;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:.04em;line-height:1;color:var(--ink)}
 .ag .hero-copy h1 .glo{color:var(--signal)}
-.ag .hero-copy h1 .sub{display:block;margin-top:12px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.32em;color:var(--steel)}
+.ag .hero-copy h1 .sub{display:block;margin-top:12px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.58)}
 .ag .hero-copy .lede{margin:0;max-width:44ch;font-size:1.15rem;color:var(--ink-2)}
 
 /* Gallery */
@@ -59,7 +60,7 @@
 .ag .gallery .wide{grid-column:span 2}
 .ag .gallery .tall{grid-row:span 2}
 .ag .gallery img{display:block;width:100%;height:100%;object-fit:cover}
-.ag .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 10px;font-size:.84rem;color:#F5EFE2;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.ag .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:.8rem;color:#F5EFE2;background:rgba(12,12,14,.78)}
 
 /* App */
 .ag .pull{margin:28px 0 0;max-width:34ch;font-family:"Outfit",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(1.4rem,2.6vw,1.9rem);line-height:1.25;color:var(--ink)}
@@ -67,7 +68,7 @@
 
 /* Story */
 .ag .beats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
-.ag .beat{padding:22px;background:var(--card);border:1px solid var(--rule);border-radius:16px}
+.ag .beat{padding:20px;background:var(--card);border:1px solid var(--rule);border-radius:16px}
 .ag .beat h3{margin:0 0 8px;font-size:1.15rem;font-weight:600;color:var(--ink)}
 .ag .beat p{margin:0;color:var(--ink-2)}
 .ag .beat-photo{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--rule)}
@@ -84,7 +85,7 @@
 /* Cards: solid surface, 1px hairline, no shadow */
 .ag .spec,.ag .plist,.ag .revs,.ag .screens,.ag .pager a{background:var(--card);border-color:var(--rule);box-shadow:none}
 .ag .plist th{background:var(--paper-2);font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.16em}
-.ag .plist tr.linked:hover{background:var(--gold-fill)}
+.ag .plist tr.linked:hover{background:var(--paper-2)}
 .ag .spec dt{color:var(--steel)}
 .ag .spec dd,.ag .plist .desc,.ag .revs p,.ag .prose{color:var(--ink-2)}
 .ag .prose a,.ag .revs a,.ag .sec-head a{color:var(--signal);text-decoration:none}
@@ -93,9 +94,10 @@
 .ag .balloon{background:var(--paper-2);border-color:var(--rule);color:var(--steel)}
 .ag .status{background:var(--paper-2);color:var(--steel)}
 .ag .status.live{background:var(--green-bg);color:var(--green)}
-.ag .tri{background:var(--gold-fill);color:var(--signal);border:1px solid var(--gold-border)}
+.ag .tri{background:var(--paper-2);color:var(--steel);border:1px solid var(--rule)}
 .ag .pager a{transition:border-color .18s var(--ease),transform .12s var(--ease)}
-.ag .pager a:hover{border-color:var(--gold-border);transform:none}
+.ag .pager a:hover{background:var(--paper-2);transform:none}
+.ag .pager a:hover strong{color:var(--ink)}
 .ag .pager a:active{transform:scale(.97)}
 .ag .pager small{font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.16em}
 
