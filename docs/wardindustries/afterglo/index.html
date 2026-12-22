@@ -22,12 +22,13 @@
   <section class="hero sub">
     <div>
       <h1>AFTERGLO<br><span>Lighting</span></h1>
-      <p class="lede">Permanent roofline lighting in the Salt Lake Valley. It started as a rebranded open-source app and grew into its own board, firmware, app, and sales tools.</p>
+      <p class="lede">Permanent roofline lighting in the Salt Lake Valley. A pilot on family homes over Christmas 2025, then a first full season in 2026. The app is the part AFTERGLO builds itself; the hardware is chosen to stay simple and cheap to run.</p>
     </div>
     <dl class="titleblock">
       <div class="wide"><dt>Company</dt><dd>Ward Legacy Group LLC, doing business as AFTERGLO Lighting Co.</dd></div>
       <div><dt>Service area</dt><dd>Salt Lake Valley</dd></div>
-      <div><dt>Sub-assemblies</dt><dd>6</dd></div>
+      <div><dt>Started</dt><dd>Pilot, Christmas 2025</dd></div>
+      <div class="wide"><dt>Team</dt><dd>Shane Ward, sales. Connor Green, installs. Each helps on both.</dd></div>
       <div class="wide"><dt>Website</dt><dd><a href="https://afterglolighting.org">afterglolighting.org</a></dd></div>
     </dl>
   </section>
@@ -35,17 +36,49 @@
   <section class="sec">
     <div class="sec-head">
       <h2>Installed system</h2>
-      <p>What goes on the house.</p>
+      <p>What goes on the house. Close to the system on the first pilot install.</p>
     </div>
     <dl class="spec">
       <dt>Lights</dt><dd>12V and 24V RGB and RGBWW puck LEDs in powder-coated aluminum track</dd>
-      <dt>Control</dt><dd>Genius PRO 32-port controllers and long-range receivers</dd>
-      <dt>Power</dt><dd>Mean Well power supplies, solid-state relays, and power injection</dd>
-      <dt>Signal</dt><dd>Cat6 runs from the controller to each receiver</dd>
+      <dt>Controller</dt><dd>An off-the-shelf unit, about $20: a 5 to 24 V buck converter feeding an ESP32 (WROOM) with LED outputs. AFTERGLO's own <a href="controller.html">controller board</a> was started and is paused.</dd>
+      <dt>Controller power</dt><dd>A separate Mean Well DIN-rail supply runs the controller and a relay</dd>
+      <dt>Light power</dt><dd>The relay switches 120 V to the light power supply, so that supply is off whenever the lights are off</dd>
+      <dt>Software</dt><dd>The <a href="app.html">AFTERGLO app</a> and AFTERGLO's own <a href="firmware.html">firmware</a> on the controller</dd>
     </dl>
     <div class="photos">
       <figure><img src="img/puck-light.jpg" loading="lazy" alt="An AFTERGLO puck light"><figcaption>A puck light</figcaption></figure>
       <figure><img src="img/control-screen.jpg" loading="lazy" alt="The screen on the AFTERGLO controller box"><figcaption>The screen on the controller box</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>Power design</h2>
+      <p>Why the light supply sits behind a relay.</p>
+    </div>
+    <div class="prose">
+      <p>Many installers plug the controller box straight into the light power supply. That supply then stays on all year, and the WS2811 driver chips in the lights keep drawing current even when every light is dark. The supply also runs every hour of the year, which shortens its life.</p>
+      <p>AFTERGLO splits the power. A small Mean Well DIN-rail supply runs only the controller and a relay. The relay switches the 120 V side of the light supply, so that supply is off until the lights turn on. With the lights off, the box draws very little, and the light supply only runs when it is in use.</p>
+    </div>
+    <dl class="spec">
+      <dt>Idle draw of a WS2811</dt><dd>About 0.6 to 0.9 mA per chip with the lights dark, in bench tests. The WS2811 datasheet does not list a figure, so these are measurements, not a spec. Small per chip, but it runs on every chip of every run, all day, all year.</dd>
+      <dt>Sources</dt><dd><ul class="ticks">
+        <li><a class="textlink" href="https://www.pjrc.com/teensy/td_libs_OctoWS2811.html">PJRC, OctoWS2811 notes</a>: about 0.9 mA per WS2811 chip when off</li>
+        <li><a class="textlink" href="https://pjrc.com/how-much-current-do-ws2812-neopixel-leds-really-use">PJRC, WS2812 current test</a>: just under 1 mA per LED when dark (WS2812B, the same driver built into the LED)</li>
+        <li><a class="textlink" href="https://auschristmaslighting.com/threads/current-draws-and-voltage-drops-for-ws2811-5v-square-pixels.14521/">AusChristmasLighting forum, 400 WS2811 pixels</a>: 250 mA with no signal and 290 mA with black data, about 0.6 to 0.7 mA per pixel</li>
+      </ul></dd>
+    </dl>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>Why the app comes first</h2>
+      <p>The app is how a customer lives with the lights.</p>
+    </div>
+    <div class="prose">
+      <p>The cheap controllers sold with most systems are hard to use. You join the controller's own WiFi network to reach it, and the app is simple and blocky. Across the industry, lighting apps are the weak spot.</p>
+      <p>The AFTERGLO app opens already connected to the controller. Timers turn the lights on and off. Presets show a preview on the customer's own house, and one tap sets the roof to match. Making a new look is meant to be easy too. The test Shane uses on quotes: his grandmother is almost 80, and the app is built so she can run it.</p>
+      <p>The controller itself is an ESP32 with outputs, which is what a custom board would also be. So the work went into the software, and the custom board waits until it makes economic sense.</p>
     </div>
   </section>
 
@@ -78,9 +111,9 @@
         <tr class="linked">
           <td class="c-item"><span class="balloon">1.1</span></td>
           <td class="c-name"><a class="name" href="controller.html">Controller</a></td>
-          <td class="desc">Runs each install: wired Ethernet, four RGBW outputs, RS485, a status screen.</td>
+          <td class="desc">AFTERGLO's own board: wired Ethernet, four RGBW outputs, RS485, a status screen. Installs run on an off-the-shelf ESP32 controller for now.</td>
           <td class="built">ESP32-S3, KiCad 9</td>
-          <td><span class="status">Prototype</span></td>
+          <td><span class="status">Paused, cost</span></td>
         </tr>
         <tr class="linked">
           <td class="c-item"><span class="balloon">1.2</span></td>
@@ -123,6 +156,38 @@
 
   <section class="sec">
     <div class="sec-head">
+      <h2>How it started</h2>
+      <p>From a neighbor's show to a first season.</p>
+    </div>
+    <div class="prose">
+      <p>In middle school, a neighbor of Shane's ran a full DIY Christmas display: pixels on the roofline (WS2811 bullet pixels, as Shane remembers it), a tree and props, all set to music and broadcast on an FM transmitter. Shane's mom heard about it and sent him over to learn how it worked. The show ran from a Raspberry Pi with Vixen Lights, likely on Falcon controllers. Shane wanted to build one at home right away. The cost meant waiting.</p>
+      <p>Years later, while doing pest control in the summer of 2025, he decided to turn it into a business. After a lot of research he picked a system, and his parents bought the materials so he could install it on their house in Arvada, Colorado, for free. About 150 to 200 feet of lights went up over Christmas break 2025, with help from his wife Bree and his brother-in-law Joe. It mostly worked; one zone flickered and could not be fixed on that trip. The system AFTERGLO installs today is close to that first one. It was also the first job on 30-foot ladders.</p>
+      <p>One Instagram post brought six or seven people asking about lights. In January 2026 the pilot did more homes:</p>
+      <ul class="ticks">
+        <li>Johnny's house, a family friend. It took five or six return trips to get the lights working the way they should.</li>
+        <li>Johnny's neighbor, who signed on because Johnny recommended Shane.</li>
+        <li>A house in Eagle Mountain, from an Instagram message.</li>
+        <li>Shane's grandparents' whole house. They paid full price, the same as any customer, donated two ladders, and lent their truck and trailer.</li>
+      </ul>
+      <p>Many other quotes from that post were turned down. The pilot had no company name, no branding, no website, and no LLC of its own; it ran under Rocket Forge 3D's LLC. The biggest lesson was that the software was not good enough yet.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>2026</h2>
+      <p>Software, a coach, inventory, and a first season.</p>
+    </div>
+    <div class="prose">
+      <p>Through 2026, at night and between other work, Shane built the app and matched it to the hardware. Most of it was built with Claude, which also helped with the website, choosing hardware, and finding a parts manufacturer. Shane is a hardware person, not someone who writes code line by line, and that is what made the software possible. Early Meta ads tested the market.</p>
+      <p>Following advice from Alex Hormozi's podcast that paying for experience saves years, AFTERGLO paid a permanent-lighting coach $5,000. The coach helped most with quoting, the install side, and the display case used on quotes, and less with getting jobs than Shane hoped. That summer he also ordered about $4,800 of lights and track direct from China, shipped by boat, to be stocked for the season.</p>
+      <p>The fall started slow. Instagram posts and messages to about 20 people who had asked about lights brought no sales into early November, while 20 to 30 other lighting companies advertised in the area. Then a marketer named Nico reached out by text. He set up Meta ads at $50 a day, cut videos from clips Shane recorded plus B-roll, and waived his $2,000 setup fee. The week after launch, while Shane was in Costa Rica, about ten leads came in, and business partner Connor Green went out and gave the quotes.</p>
+      <p>From there the season filled with installs. Shane handles sales and Connor handles installs. The crew refined how to run wire, drill, and get through attics; bought about $9,000 of tools and equipment, including a 32-foot ladder; got the Suburban running with company decals; and hired its first employees, mostly high school friends. Customers and jobs are tracked in <a href="../porchlight/">Porchlight</a>, the CRM built for the business, which has its own page.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
       <h2>Latest releases</h2>
       <p>October to December 2026. More on the <a href="app.html">app</a> and <a href="firmware.html">firmware</a> pages.</p>
     </div>
@@ -140,9 +205,14 @@
   <section class="sec">
     <div class="sec-head">
       <h2>Revision history</h2>
-      <p>Same idea, three names.</p>
+      <p>Same idea, three names, after a pilot with none.</p>
     </div>
     <ol class="revs">
+      <li>
+        <span class="tri" aria-label="Pilot">P</span>
+        <div><h3>Pilot, no name</h3></div>
+        <p>Family installs, Christmas 2025 to January 2026, run under Rocket Forge 3D's LLC.</p>
+      </li>
       <li>
         <span class="tri" aria-label="Revision A">A</span>
         <div><h3>Ridgeline Lighting</h3></div>
@@ -156,7 +226,7 @@
       <li>
         <span class="tri" aria-label="Revision C">C</span>
         <div><h3>AFTERGLO Lighting Co.</h3></div>
-        <p>Custom controller board, one Flutter app replacing two native ones, a browser firmware installer, and <a href="../porchlight/">Porchlight</a> for sales.</p>
+        <p>One Flutter app replacing two native ones, its own firmware with a browser installer, a custom controller board (paused), and <a href="../porchlight/">Porchlight</a> for sales.</p>
       </li>
     </ol>
   </section>

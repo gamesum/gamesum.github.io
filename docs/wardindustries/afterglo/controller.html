@@ -22,14 +22,14 @@
   <section class="hero sub">
     <div>
       <h1>AFTERGLO<br><span>controller</span></h1>
-      <p class="lede">The board behind every AFTERGLO install. Wired Ethernet first, four RGBW outputs, and a screen that tells the installer what's wrong without a laptop.</p>
+      <p class="lede">AFTERGLO's own controller board: wired Ethernet first, four RGBW outputs, and a screen that tells the installer what's wrong without a laptop. Development is paused. A custom board is expensive to build, and the off-the-shelf ESP32 controllers AFTERGLO installs today, about $20 each, work well.</p>
     </div>
     <dl class="titleblock">
       <div class="wide"><dt>Part</dt><dd>Main controller, standard tier</dd></div>
       <div><dt>Chip</dt><dd>ESP32-S3</dd></div>
       <div><dt>Input</dt><dd>24 V DC</dd></div>
       <div><dt>Drawn in</dt><dd>KiCad 9</dd></div>
-      <div><dt>Status</dt><dd>Prototype</dd></div>
+      <div><dt>Status</dt><dd>Prototype, paused</dd></div>
     </dl>
   </section>
 
@@ -198,7 +198,8 @@
       <dt>The problem</dt><dd>Much of AFTERGLO's service work is replacing controllers that failed on other companies' installs</dd>
       <dt>Why they fail</dt><dd>Off-the-shelf boards lean on WiFi, lose their place on a flaky network, and show the installer nothing</dd>
       <dt>This board</dt><dd><ul class="ticks"><li>A cable first</li><li>Status on the front</li><li>A hardware watchdog that restarts it if the firmware hangs</li></ul></dd>
-      <dt>Next</dt><dd>A pro tier with SD storage for longer shows</dd>
+      <dt>Where it stands</dt><dd>Paused. The off-the-shelf controller is a 5 to 24 V buck converter and an ESP32 with outputs, which is what this board would also be at its core. For about $20 a unit it works well, so the effort went into the app and firmware first.</dd>
+      <dt>Next</dt><dd>Pick the board back up when it makes economic sense. Then a pro tier with SD storage for longer shows.</dd>
     </dl>
   </section>
 
