@@ -53,7 +53,7 @@
   background:radial-gradient(circle,#fff 0,color-mix(in srgb,var(--c) 70%,transparent) 22%,color-mix(in srgb,var(--c) 20%,transparent) 55%,transparent 100%)}
 .ag .roofline li::after{content:"";position:absolute;left:50%;top:40px;width:40px;height:96px;transform:translateX(-50%);
   clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(5px);
-  background:linear-gradient(color-mix(in srgb,var(--c) 80%,transparent),color-mix(in srgb,var(--c) 25%,transparent) 35%,transparent)}
+  background:linear-gradient(color-mix(in srgb,var(--c) 60%,transparent),color-mix(in srgb,var(--c) 18%,transparent) 35%,transparent)}
 .ag .roofline + .source{margin-top:8px}
 
 /* Section heads */
@@ -95,5 +95,5 @@
   .ag .app-feature{grid-template-columns:minmax(0,1fr)}
   .ag .app-feature figure{max-width:240px}
   .ag .roofline{height:96px}
-  .ag .roofline li:nth-child(even){display:none}
+  .ag .roofline li:nth-child(4n+3),.ag .roofline li:nth-child(4n+4){display:none}
 }
