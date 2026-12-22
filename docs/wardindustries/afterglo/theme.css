@@ -1,0 +1,99 @@
+/* AFTERGLO section theme, layered on ../assets/site.css.
+   Taken from the AFTERGLO app's Dec 17 2026 design pass (see assets/THEME.md):
+   dark warm neutrals, hairline cards, gold only for the key action or value,
+   and the only glow is LED light. Always dark, whatever the site theme. */
+
+:root.ag:root{
+  --paper:#0C0C0E;            /* void */
+  --card:#16161A;             /* glass */
+  --paper-2:#1D1D22;          /* glassPill */
+  --ink:#F5EFE2;              /* cream */
+  --ink-2:#EEE8DA;            /* body */
+  --steel:rgba(255,255,255,.70);
+  --faint:rgba(255,255,255,.50);
+  --rule:rgba(255,255,255,.09);
+  --rule-2:rgba(255,255,255,.16);
+  --signal:#D4A43A;           /* gold */
+  --signal-2:#F0C04A;
+  --gold-fill:rgba(212,164,58,.10);
+  --gold-border:rgba(212,164,58,.60);
+  --green:#59D97E;
+  --green-bg:rgba(89,217,126,.10);
+  --shadow:none;
+  --shadow-lift:none;
+  --ease:cubic-bezier(.23,1,.32,1);
+  color-scheme:dark;
+}
+
+.ag body{font-weight:500;line-height:1.55;color:var(--ink-2)}
+.ag ::selection{background:rgba(212,164,58,.35)}
+.ag h1,.ag h2,.ag h3,.ag .plist .name,.ag .pager strong,.ag .mark{font-family:"Outfit",ui-sans-serif,system-ui,sans-serif}
+
+/* Masthead: solid raised pill, no blur */
+.ag .masthead{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+.ag .mark::before{background:var(--signal);box-shadow:none}
+.ag .masthead nav a:last-child{background:var(--signal);color:#171007}
+.ag .masthead nav a:last-child:hover{background:var(--signal-2)}
+.ag .crumbs a:hover{color:var(--signal)}
+
+/* Hero: the wordmark set as type, AFTER in cream, GLO in gold */
+.ag .hero h1{font-weight:800;letter-spacing:.04em;line-height:1}
+.ag .hero h1 .glo{color:var(--signal)}
+.ag .hero h1 .sub{display:block;margin-top:14px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.32em;color:var(--steel)}
+.ag .titleblock{background:var(--card);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.ag .titleblock dt{font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.16em}
+
+/* The one glow: a run of LEDs along a fascia line, drawn like the app's house preview */
+.ag .roofline{position:relative;margin:8px 0 0;height:120px;overflow:hidden;border-radius:20px;
+  background:linear-gradient(#030409,#14161D);border:1px solid var(--rule)}
+.ag .roofline::before{content:"";position:absolute;left:0;right:0;top:34px;height:6px;background:#0a0b10;border-top:1px solid rgba(255,255,255,.06)}
+.ag .roofline ol{position:absolute;inset:0;display:flex;justify-content:space-around;list-style:none;margin:0;padding:0 8px}
+.ag .roofline li{position:relative;width:24px;flex:none}
+.ag .roofline li::before{content:"";position:absolute;left:50%;top:37px;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,#fff 0,color-mix(in srgb,var(--c) 70%,transparent) 22%,color-mix(in srgb,var(--c) 20%,transparent) 55%,transparent 100%)}
+.ag .roofline li::after{content:"";position:absolute;left:50%;top:40px;width:40px;height:96px;transform:translateX(-50%);
+  clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(5px);
+  background:linear-gradient(color-mix(in srgb,var(--c) 80%,transparent),color-mix(in srgb,var(--c) 25%,transparent) 35%,transparent)}
+.ag .roofline + .source{margin-top:8px}
+
+/* Section heads */
+.ag .sec-head h2{font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.ag .sec-head h2::before{font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.16em;color:var(--signal)}
+
+/* Cards: solid surface, 1px hairline, no shadow */
+.ag .spec,.ag .plist,.ag .revs,.ag .screens,.ag .pager a{background:var(--card);border-color:var(--rule);box-shadow:none}
+.ag .plist th{background:var(--paper-2);font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.16em}
+.ag .plist tr.linked:hover{background:var(--gold-fill)}
+.ag .spec dt{color:var(--steel)}
+.ag .spec dd,.ag .plist .desc,.ag .revs p,.ag .prose{color:var(--ink-2)}
+.ag .prose a,.ag .revs a,.ag .sec-head a{color:var(--signal);text-decoration:none}
+.ag .prose a:hover,.ag .spec a:hover{text-decoration:underline}
+.ag .spec .ticks li::before{border-color:var(--signal)}
+.ag .balloon{background:var(--paper-2);border-color:var(--rule);color:var(--steel)}
+.ag .status{background:var(--paper-2);color:var(--steel)}
+.ag .status.live{background:var(--green-bg);color:var(--green)}
+.ag .tri{background:var(--gold-fill);color:var(--signal);border:1px solid var(--gold-border)}
+.ag .pager a{transition:border-color .18s var(--ease),transform .12s var(--ease)}
+.ag .pager a:hover{border-color:var(--gold-border);transform:none}
+.ag .pager a:active{transform:scale(.97)}
+.ag .pager small{font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.16em}
+
+/* Photos and phone screens */
+.ag .photos img{background:var(--paper-2);border-color:var(--rule)}
+.ag .screen img{border-color:var(--rule);background:#0C0C0E}
+.ag .screens{align-items:start}
+.ag .app-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,240px);gap:40px;align-items:start;margin-top:28px}
+.ag .app-feature .prose{margin:0}
+.ag .app-feature figure{margin:0}
+.ag .app-feature img{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--rule)}
+.ag .app-feature figcaption{margin-top:10px;font-size:.84rem;color:var(--steel)}
+
+.ag .colophon{border-color:var(--rule)}
+.ag .colophon span:first-child{color:var(--ink)}
+
+@media (max-width:860px){
+  .ag .app-feature{grid-template-columns:minmax(0,1fr)}
+  .ag .app-feature figure{max-width:240px}
+  .ag .roofline{height:96px}
+  .ag .roofline li:nth-child(even){display:none}
+}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="ag">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%232F6FEB' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/fonts/fonts.css" />
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="theme.css">
+<meta name="theme-color" content="#0C0C0E">
 </head>
 <body>
 <div class="sheet" aria-hidden="true"></div>
@@ -21,7 +23,7 @@
 
   <section class="hero sub">
     <div>
-      <h1>AFTERGLO<br><span>Lighting</span></h1>
+      <h1>AFTER<span class="glo">GLO</span><span class="sub">Lighting Co.</span></h1>
       <p class="lede">Permanent roofline lighting in the Salt Lake Valley. A pilot on family homes over Christmas 2025, then a first full season in 2026. The app is the part AFTERGLO builds itself; the hardware is chosen to stay simple and cheap to run.</p>
     </div>
     <dl class="titleblock">
@@ -32,6 +34,9 @@
       <div class="wide"><dt>Website</dt><dd><a href="https://afterglolighting.org">afterglolighting.org</a></dd></div>
     </dl>
   </section>
+
+  <div class="roofline" aria-hidden="true"><ol><li style="--c:#FFD700"></li><li style="--c:#0028FF"></li><li style="--c:#FFD700"></li><li style="--c:#0028FF"></li><li style="--c:#FFD700"></li><li style="--c:#0028FF"></li><li style="--c:#FFD700"></li><li style="--c:#0028FF"></li><li style="--c:#FFD700"></li><li style="--c:#0028FF"></li><li style="--c:#FFD700"></li><li style="--c:#0028FF"></li><li style="--c:#FFD700"></li><li style="--c:#0028FF"></li><li style="--c:#FFD700"></li><li style="--c:#0028FF"></li><li style="--c:#FFD700"></li><li style="--c:#0028FF"></li><li style="--c:#FFD700"></li><li style="--c:#0028FF"></li><li style="--c:#FFD700"></li><li style="--c:#0028FF"></li><li style="--c:#FFD700"></li><li style="--c:#0028FF"></li></ol></div>
+  <p class="source">Gold and blue, drawn with the same LED glow as the app's house preview.</p>
 
   <section class="sec">
     <div class="sec-head">
@@ -75,10 +80,13 @@
       <h2>Why the app comes first</h2>
       <p>The app is how a customer lives with the lights.</p>
     </div>
-    <div class="prose">
+    <div class="app-feature">
+      <div class="prose">
       <p>The cheap controllers sold with most systems are hard to use. You join the controller's own WiFi network to reach it, and the app is simple and blocky. Across the industry, lighting apps are the weak spot. Trimlight's app, Trimlight Edge, is rated 2.6 stars on the <a class="textlink" href="https://apps.apple.com/us/app/trimlight-edge/id1576478247">App Store</a> (441 ratings) and 2.1 stars on <a class="textlink" href="https://play.google.com/store/apps/details?id=com.spled.trimlightv2">Google Play</a> (242 reviews), as of December 22, 2026.</p>
       <p>The AFTERGLO app opens already connected to the controller. Timers turn the lights on and off. Presets show a preview on the customer's own house, and one tap sets the roof to match. Making a new look is meant to be easy too. The test Shane uses on quotes: his grandmother is almost 80, and the app is built so she can run it.</p>
       <p>The controller itself is an ESP32 with outputs, which is what a custom board would also be. So the work went into the software, and the custom board waits until it makes economic sense.</p>
+    </div>
+      <figure><img src="assets/app-house-preview.webp" width="393" height="852" loading="lazy" alt="The AFTERGLO app showing a full-screen house preview in gold and blue"><figcaption>House preview, app 5.5.3</figcaption></figure>
     </div>
   </section>
 
@@ -191,14 +199,15 @@
       <h2>Latest releases</h2>
       <p>October to December 2026. More on the <a href="app.html">app</a> and <a href="firmware.html">firmware</a> pages.</p>
     </div>
-    <div class="screens"><figure class="screen"><img src="img/app5-home.jpg" width="600" height="1298" loading="lazy" alt="App home screen"><figcaption>Home</figcaption></figure><figure class="screen"><img src="img/app5-presets.jpg" width="600" height="1298" loading="lazy" alt="App presets screen"><figcaption>Presets</figcaption></figure><figure class="screen"><img src="img/app5-timers.jpg" width="600" height="1298" loading="lazy" alt="App timers screen"><figcaption>Timers</figcaption></figure><figure class="screen"><img src="img/app5-setup.jpg" width="600" height="1298" loading="lazy" alt="App setup screen"><figcaption>Setup</figcaption></figure></div><p class="source">App 5.4 in test mode, December 2026.</p>
+    <div class="screens"><figure class="screen"><img src="assets/app-home-house.webp" width="393" height="852" loading="lazy" alt="Home screen with the house preview and the connected controller"><figcaption>Home</figcaption></figure><figure class="screen"><img src="assets/app-presets.webp" width="393" height="852" loading="lazy" alt="Presets overview"><figcaption>Presets</figcaption></figure><figure class="screen"><img src="assets/app-holidays.webp" width="393" height="852" loading="lazy" alt="The holidays preset folder"><figcaption>Holidays</figcaption></figure><figure class="screen"><img src="assets/app-setup.webp" width="393" height="852" loading="lazy" alt="Setup screen with LED settings"><figcaption>Setup</figcaption></figure></div><p class="source">App 5.5.3, December 17, 2026 design pass, in test mode against simulated controllers.</p>
     <dl class="spec">
       <dt>Firmware 1.8.3</dt><dd>December 1. Fixes random flashes, survives low memory, reports crashes.</dd>
       <dt>Remote support</dt><dd>November 11. Controllers report their health to an admin panel, so support sees the problem before driving out.</dd>
       <dt>Sections</dt><dd>November. Named roofline sections, each with its own look and timer.</dd>
       <dt>Approved colors</dt><dd>November. LED-tested colors only, so the phone matches the roof.</dd>
       <dt>Timers v2</dt><dd>October 27. Sunset and sunrise timers, seasonal dates, and a run-hours warranty record.</dd>
-      <dt>App 5.4</dt><dd>In testing. Rebuilt setup and reconnect, and DIRECT connect on iPhone.</dd>
+      <dt>App 5.4</dt><dd>Rebuilt setup and reconnect, and DIRECT connect on iPhone.</dd>
+      <dt>App 5.5.3</dt><dd>December 17, in testing. Design pass: darker warm surfaces, gold only for the main action, and the house preview as the one lit element.</dd>
     </dl>
   </section>
 
