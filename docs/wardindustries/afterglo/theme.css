@@ -43,22 +43,43 @@
 .ag .titleblock{background:var(--card);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
 .ag .titleblock dt{font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.16em}
 
-/* The one glow: a run of LEDs along a fascia line, drawn like the app's house preview */
-.ag .roofline{position:relative;margin:8px 0 0;height:120px;overflow:hidden;border-radius:20px;
-  background:linear-gradient(#030409,#14161D);border:1px solid var(--rule)}
-.ag .roofline::before{content:"";position:absolute;left:0;right:0;top:34px;height:6px;background:#0a0b10;border-top:1px solid rgba(255,255,255,.06)}
-.ag .roofline ol{position:absolute;inset:0;display:flex;justify-content:space-around;list-style:none;margin:0;padding:0 8px}
-.ag .roofline li{position:relative;width:24px;flex:none}
-.ag .roofline li::before{content:"";position:absolute;left:50%;top:37px;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(circle,#fff 0,color-mix(in srgb,var(--c) 70%,transparent) 22%,color-mix(in srgb,var(--c) 20%,transparent) 55%,transparent 100%)}
-.ag .roofline li::after{content:"";position:absolute;left:50%;top:40px;width:40px;height:96px;transform:translateX(-50%);
-  clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(5px);
-  background:linear-gradient(color-mix(in srgb,var(--c) 60%,transparent),color-mix(in srgb,var(--c) 18%,transparent) 35%,transparent)}
-.ag .roofline + .source{margin-top:8px}
+/* Showcase hero: the house first */
+.ag .show-hero{padding:28px 0 0}
+.ag .hero-photo{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--rule);background:#030409}
+.ag .hero-photo img{display:block;width:100%;height:auto;aspect-ratio:1600/778;object-fit:cover}
+.ag .hero-copy{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:24px 56px;align-items:end;padding:36px 0 0}
+.ag .hero-copy h1{margin:0;font-weight:800;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:.04em;line-height:1;color:var(--ink)}
+.ag .hero-copy h1 .glo{color:var(--signal)}
+.ag .hero-copy h1 .sub{display:block;margin-top:12px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.32em;color:var(--steel)}
+.ag .hero-copy .lede{margin:0;max-width:44ch;font-size:1.15rem;color:var(--ink-2)}
+
+/* Gallery */
+.ag .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:220px;grid-auto-flow:dense;gap:14px;margin-top:28px}
+.ag .gallery figure{position:relative;margin:0;overflow:hidden;border-radius:16px;border:1px solid var(--rule);background:var(--paper-2)}
+.ag .gallery .wide{grid-column:span 2}
+.ag .gallery .tall{grid-row:span 2}
+.ag .gallery img{display:block;width:100%;height:100%;object-fit:cover}
+.ag .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 10px;font-size:.84rem;color:#F5EFE2;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+
+/* App */
+.ag .pull{margin:28px 0 0;max-width:34ch;font-family:"Outfit",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(1.4rem,2.6vw,1.9rem);line-height:1.25;color:var(--ink)}
+.ag .short{margin:16px 0 0;max-width:62ch;color:var(--ink-2)}
+
+/* Story */
+.ag .beats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.ag .beat{padding:22px;background:var(--card);border:1px solid var(--rule);border-radius:16px}
+.ag .beat h3{margin:0 0 8px;font-size:1.15rem;font-weight:600;color:var(--ink)}
+.ag .beat p{margin:0;color:var(--ink-2)}
+.ag .beat-photo{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--rule)}
+.ag .beat-photo img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* Technical section */
+.ag .tech .tech-h{margin:48px 0 0;font-size:1.2rem;font-weight:600;color:var(--ink)}
+.ag .tech .tech-h + .spec,.ag .tech .tech-h + .plist,.ag .tech .tech-h + .revs{margin-top:16px}
 
 /* Section heads */
 .ag .sec-head h2{font-weight:700;letter-spacing:-.01em;color:var(--ink)}
-.ag .sec-head h2::before{font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.16em;color:var(--signal)}
+.ag .sec-head h2::before{display:none}
 
 /* Cards: solid surface, 1px hairline, no shadow */
 .ag .spec,.ag .plist,.ag .revs,.ag .screens,.ag .pager a{background:var(--card);border-color:var(--rule);box-shadow:none}
@@ -78,22 +99,17 @@
 .ag .pager a:active{transform:scale(.97)}
 .ag .pager small{font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.16em}
 
-/* Photos and phone screens */
-.ag .photos img{background:var(--paper-2);border-color:var(--rule)}
+/* Phone screens */
 .ag .screen img{border-color:var(--rule);background:#0C0C0E}
 .ag .screens{align-items:start}
-.ag .app-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,240px);gap:40px;align-items:start;margin-top:28px}
-.ag .app-feature .prose{margin:0}
-.ag .app-feature figure{margin:0}
-.ag .app-feature img{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--rule)}
-.ag .app-feature figcaption{margin-top:10px;font-size:.84rem;color:var(--steel)}
 
 .ag .colophon{border-color:var(--rule)}
 .ag .colophon span:first-child{color:var(--ink)}
 
 @media (max-width:860px){
-  .ag .app-feature{grid-template-columns:minmax(0,1fr)}
-  .ag .app-feature figure{max-width:240px}
-  .ag .roofline{height:96px}
-  .ag .roofline li:nth-child(4n+3),.ag .roofline li:nth-child(4n+4){display:none}
+  .ag .hero-copy{grid-template-columns:minmax(0,1fr)}
+  .ag .gallery{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:170px}
+  .ag .beats{grid-template-columns:minmax(0,1fr)}
+  .ag .beat-photo{aspect-ratio:4/3}
+  .ag .screens{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}
 }
