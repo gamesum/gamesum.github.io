@@ -1,0 +1,96 @@
+/* Paddleboard thruster section theme, layered on ../assets/site.css.
+   Deep lake water for the page, the board's blue for links and active parts,
+   and the prop yellow only in the title. Always dark, whatever the site theme.
+   Same photo-first showcase layout as AFTERGLO and Beacon. */
+
+:root.pb:root{
+  --paper:#0A1218;
+  --card:#111C24;
+  --paper-2:#17252F;
+  --ink:#EEF4F8;
+  --ink-2:#D0DCE4;
+  --steel:rgba(255,255,255,.68);
+  --faint:rgba(255,255,255,.48);
+  --rule:rgba(255,255,255,.09);
+  --rule-2:rgba(255,255,255,.16);
+  --signal:#4FA3F0;
+  --signal-2:#78BBF5;
+  --prop:#F2C230;
+  --green:#59D97E;
+  --green-bg:rgba(89,217,126,.10);
+  --shadow:none;
+  --shadow-lift:none;
+  --ease:cubic-bezier(.23,1,.32,1);
+  color-scheme:dark;
+}
+
+.pb body{line-height:1.55;color:var(--ink-2)}
+.pb ::selection{background:rgba(79,163,240,.35)}
+.pb h1,.pb .show-hero h1{font-family:"Barlow Condensed",ui-sans-serif,system-ui,sans-serif}
+
+/* Masthead */
+.pb .masthead{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+.pb .mark::before{background:var(--signal);box-shadow:none}
+.pb .masthead nav a:last-child{background:var(--signal);color:#06121C}
+.pb .masthead nav a:last-child:hover{background:var(--signal-2)}
+.pb .crumbs a:hover{color:var(--signal)}
+
+/* Showcase hero: the board on the water first */
+.pb .show-hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px 48px;align-items:center;padding:28px 0 0}
+.pb .hero-photo{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--rule);background:#04090D}
+.pb .hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.pb .hero-copy h1{margin:0;font-weight:800;font-size:clamp(3rem,6.4vw,5rem);letter-spacing:.01em;line-height:.95;text-transform:uppercase;color:var(--ink)}
+.pb .hero-copy h1 .beam{color:var(--prop)}
+.pb .hero-copy .sub{display:block;margin-top:14px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.58)}
+.pb .hero-copy .lede{margin:26px 0 0;max-width:42ch;font-size:1.15rem;color:var(--ink-2)}
+.pb .hero-copy .status-line{margin:20px 0 0;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--rule-2);border-radius:999px;font-size:.85rem;color:var(--steel)}
+.pb .hero-copy .status-line::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--prop)}
+
+/* Gallery: bench and printer shots, then the two CAD views */
+.pb .gallery{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:28px}
+.pb .gallery figure{position:relative;margin:0;overflow:hidden;border-radius:16px;border:1px solid var(--rule);background:var(--paper-2);grid-column:span 2}
+.pb .gallery .half{grid-column:span 3}
+.pb .gallery img{display:block;width:100%;height:100%;aspect-ratio:3/4;object-fit:cover}
+.pb .gallery .half img{aspect-ratio:4/3;object-position:center 45%}
+.pb .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:.8rem;color:var(--ink);background:rgba(10,18,24,.8)}
+
+/* Words */
+.pb .pull{margin:28px 0 0;max-width:34ch;font-family:"Barlow Condensed",ui-sans-serif,sans-serif;font-weight:700;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.15;color:var(--ink)}
+.pb .beats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
+.pb .beat{padding:20px;background:var(--card);border:1px solid var(--rule);border-radius:16px}
+.pb .beat h3{margin:0 0 8px;font-size:1.15rem;font-weight:600;color:var(--ink)}
+.pb .beat p{margin:0;color:var(--ink-2)}
+.pb .beat:last-child:nth-child(odd){grid-column:1/-1}
+
+/* Technical section */
+.pb .tech .tech-h{margin:48px 0 0;font-size:1.2rem;font-weight:600;color:var(--ink)}
+.pb .tech .tech-h + .spec,.pb .tech .tech-h + .revs{margin-top:16px}
+.pb .tech .explode{margin-top:8px}
+
+/* Section heads */
+.pb .sec-head h2{font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.pb .sec-head h2::before{display:none}
+
+/* Cards */
+.pb .spec,.pb .revs,.pb .parts,.pb .pager a{background:var(--card);border-color:var(--rule);box-shadow:none}
+.pb .spec dt{color:var(--steel)}
+.pb .spec dd,.pb .revs p{color:var(--ink-2)}
+.pb .spec .ticks li::before{border-color:var(--signal)}
+.pb .balloon{background:var(--paper-2);border-color:var(--rule);color:var(--steel)}
+.pb .tri{background:var(--paper-2);color:var(--steel);border:1px solid var(--rule)}
+.pb .viewport{background:var(--paper)}
+.pb .parts button:hover{background:var(--paper-2)}
+.pb .pager a{transition:border-color .18s var(--ease)}
+.pb .pager a:hover{background:var(--paper-2);transform:none}
+.pb .pager a:hover strong{color:var(--ink)}
+.pb .colophon{border-color:var(--rule)}
+.pb .colophon span:first-child{color:var(--ink)}
+
+@media (max-width:860px){
+  .pb .show-hero{grid-template-columns:minmax(0,1fr)}
+  .pb .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pb .gallery figure{grid-column:span 1}
+  .pb .gallery .wide-sm,.pb .gallery .half{grid-column:span 2}
+  .pb .gallery .wide-sm img{aspect-ratio:4/3}
+  .pb .beats{grid-template-columns:minmax(0,1fr)}
+}
