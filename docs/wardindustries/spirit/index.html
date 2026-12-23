@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="sp">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spirit foam blaster | Ward Industries</title>
-<meta name="description" content="Flywheel foam blaster with custom control electronics.">
+<meta name="description" content="A fully custom Spirit foam blaster Shane Ward built for a customer: custom motors, 3D printed flywheels, a solenoid pusher and an OLED screen.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%232F6FEB' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/fonts/fonts.css" />
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="theme.css?v=1">
+<meta name="theme-color" content="#111214">
 </head>
 <body>
 <div class="sheet" aria-hidden="true"></div>
@@ -19,31 +21,47 @@
   </header>
   <p class="crumbs"><a href="../">Index</a> / Item 8</p>
 
-  <section class="hero sub">
-    <div>
-      <h1>Spirit<br><span>foam blaster</span></h1>
-      <p class="todo lede"><span>To be written</span>Spirit: what it is and why you built it (two sentences).</p>
+  <section class="show-hero">
+    <figure class="hero-photo"><img src="img/hero.jpg" width="1200" height="900" alt="The finished Spirit blaster in white, red and orange, with its clear magazine and spare muzzle tip on a countertop" fetchpriority="high"></figure>
+    <div class="hero-copy">
+      <h1>Spirit<br><span class="beam">foam blaster</span></h1>
+      <span class="sub">A fully custom build for a customer</span>
+      <p class="lede">Somebody reached out and asked if I could make the Spirit Blaster, which is somebody else's design. I said sure.</p>
+      <p class="status-line">Delivered</p>
     </div>
-    <dl class="titleblock">
-      <div class="wide"><dt>Part</dt><dd>Flywheel foam blaster</dd></div><div class="wide"><dt>Controller</dt><dd>Custom Arduino Nano-based board</dd></div><div><dt>Power</dt><dd>4S LiPo</dd></div><div><dt>Status</dt><dd>Stalled</dd></div>
-    </dl>
   </section>
 
   <section class="sec">
-    <div class="sec-head"><h2>Specifications</h2></div>
-    <dl class="spec" style="margin-top:8px"><dt>Control board</dt><dd>Custom board based on the Arduino Nano, programmed over ISP</dd><dt>Firmware</dt><dd>Custom, with an OLED display</dd><dt>Power</dt><dd>4S LiPo</dd><dt>Drive</dt><dd>Dual 30A ESCs driving flywheel motors</dd><dt>Body</dt><dd>Printed by <a href="../rocket-forge/">Rocket Forge</a></dd></dl>
+    <div class="sec-head"><h2>The build</h2><p>From the original design to the finished blaster.</p></div>
+    <div class="gallery">
+      <figure><img src="img/inspo.jpg" width="1077" height="814" loading="lazy" alt="Someone else's Spirit blaster in mint green and black, the design I was asked to build"><figcaption>The original design</figcaption></figure>
+      <figure><img src="img/cad.jpg" width="1200" height="900" loading="lazy" alt="The back section in CAD with the customer's tag cut into it"><figcaption>Custom back section in CAD</figcaption></figure>
+      <figure><img src="img/shell.jpg" width="1200" height="900" loading="lazy" alt="The printed white shell laid out on a desk, before assembly"><figcaption>Printed shell, before assembly</figcaption></figure>
+      <figure class="tall"><img src="img/built-2.jpg" width="900" height="1200" loading="lazy" alt="Looking down the sights, with the OLED screen and red flywheel cages below"><figcaption>Down the sights, OLED screen below</figcaption></figure>
+      <figure class="tall"><img src="img/built-3.jpg" width="900" height="1200" loading="lazy" alt="The finished blaster from the left side, with the stock folded and the tag on the back section"><figcaption>Finished, left side</figcaption></figure>
+    </div>
   </section>
+
   <section class="sec">
     <div class="sec-head"><h2>Demo</h2></div>
-    <figure class="video"><video controls preload="none" playsinline poster="img/demo-poster.jpg"><source src="img/demo.mp4" type="video/mp4"></video><figcaption>Demo</figcaption></figure>
+    <figure class="video"><video controls preload="none" playsinline poster="img/demo-poster.jpg" width="540" height="960"><source src="img/demo.mp4" type="video/mp4"></video><figcaption>Firing it outside</figcaption></figure>
   </section>
+
   <section class="sec">
-    <div class="sec-head"><h2>Build</h2></div>
-    <div class="photos"><figure><img src="img/inspo.jpg" loading="lazy" alt="The inspiration"><figcaption>The inspiration</figcaption></figure><figure><img src="img/cad.jpg" loading="lazy" alt="The shell in CAD"><figcaption>The shell in CAD</figcaption></figure><figure><img src="img/shell.jpg" loading="lazy" alt="Printed shell, before paint"><figcaption>Printed shell, before paint</figcaption></figure><figure><img src="img/built-1.jpg" loading="lazy" alt="Assembled"><figcaption>Assembled</figcaption></figure><figure><img src="img/built-2.jpg" loading="lazy" alt="From the rear"><figcaption>From the rear</figcaption></figure><figure><img src="img/built-3.jpg" loading="lazy" alt="Left side"><figcaption>Left side</figcaption></figure></div>
+    <div class="sec-head"><h2>How it went</h2><p>In my own words.</p></div>
+    <p class="pull">&ldquo;That was a pretty intense project, a little bit more intense than I originally thought.&rdquo;</p>
+    <div class="beats">
+      <div class="beat"><h3>The ask</h3><p>Somebody reached out and asked if I could make the Spirit Blaster. It's somebody else's design, and he had me build a fully custom one for him.</p></div>
+      <div class="beat"><h3>What's inside</h3><p>Custom motors with 3D printed flywheels, a solenoid that launches the dart, and an OLED screen.</p></div>
+      <div class="beat lesson"><h3>The lesson</h3><p>His tag was Posta. He paid for some of the parts, and it was my own mistake, but I sent him the blaster before I got the final payment. He never paid the rest and stopped answering, so I'm still down $100 to $200.</p><p class="take">If you build for other people: get the final payment before it ships.</p></div>
+    </div>
   </section>
-  <section class="sec">
-    <div class="sec-head"><h2>Where it stopped</h2></div>
-    <p class="todo"><span>To be written</span>The ESC failure during spin-up: what happened, in your words.</p><div class="shots"><figure class="shot"><span>Control board</span></figure><figure class="shot"><span>The failed ESC</span></figure></div>
+
+  <section class="sec tech">
+    <div class="sec-head"><h2>Under the hood</h2><p>The technical details, for anyone who wants them.</p></div>
+
+    <h3 class="tech-h">At a glance</h3>
+    <dl class="spec"><dt>Design</dt><dd>The Spirit blaster, someone else's design, customized for this build</dd><dt>Control board</dt><dd>Custom board based on the Arduino Nano, programmed over ISP</dd><dt>Firmware</dt><dd>Custom, with an OLED display</dd><dt>Drive</dt><dd>Custom flywheel motors with 3D printed flywheels, on dual 30A ESCs</dd><dt>Pusher</dt><dd>Solenoid</dd><dt>Power</dt><dd>4S LiPo</dd><dt>Body</dt><dd>Printed by <a href="../rocket-forge/">Rocket Forge</a></dd><dt>Status</dt><dd>Delivered to the customer</dd></dl>
   </section>
 
   <nav class="pager" aria-label="Pages">
