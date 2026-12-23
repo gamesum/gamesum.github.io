@@ -1,0 +1,86 @@
+/* Truck restorations section theme, layered on ../assets/site.css.
+   Garage-floor charcoal for the page, the Sierra's red for the title,
+   links and active parts. Always dark, whatever the site theme.
+   Same photo-first showcase layout as AFTERGLO, Beacon and the paddleboard. */
+
+:root.tr:root{
+  --paper:#111012;
+  --card:#1A181B;
+  --paper-2:#232024;
+  --ink:#F4F1EE;
+  --ink-2:#D9D3CE;
+  --steel:rgba(255,255,255,.68);
+  --faint:rgba(255,255,255,.48);
+  --rule:rgba(255,255,255,.09);
+  --rule-2:rgba(255,255,255,.16);
+  --signal:#F0605A;
+  --signal-2:#F58782;
+  --sierra:#E0453F;
+  --chrome:#C9CDD2;
+  --shadow:none;
+  --shadow-lift:none;
+  --ease:cubic-bezier(.23,1,.32,1);
+  color-scheme:dark;
+}
+
+.tr body{line-height:1.55;color:var(--ink-2)}
+.tr ::selection{background:rgba(224,69,63,.35)}
+.tr h1,.tr .show-hero h1{font-family:"Barlow Condensed",ui-sans-serif,system-ui,sans-serif}
+
+/* Masthead */
+.tr .masthead{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+.tr .mark::before{background:var(--sierra);box-shadow:none}
+.tr .masthead nav a:last-child{background:var(--sierra);color:#fff}
+.tr .masthead nav a:last-child:hover{background:#C8352F}
+.tr .crumbs a:hover{color:var(--signal)}
+
+/* Showcase hero: the Sierra first */
+.tr .show-hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px 48px;align-items:center;padding:28px 0 0}
+.tr .hero-photo{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--rule);background:#08080A}
+.tr .hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.tr .hero-copy h1{margin:0;font-weight:800;font-size:clamp(3rem,6.4vw,5rem);letter-spacing:.01em;line-height:.95;text-transform:uppercase;color:var(--ink)}
+.tr .hero-copy h1 .beam{color:var(--sierra)}
+.tr .hero-copy .sub{display:block;margin-top:14px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.58)}
+.tr .hero-copy .lede{margin:26px 0 0;max-width:42ch;font-size:1.15rem;color:var(--ink-2)}
+.tr .hero-copy .status-line{margin:20px 0 0;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--rule-2);border-radius:999px;font-size:.85rem;color:var(--steel)}
+.tr .hero-copy .status-line::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sierra)}
+
+/* Photo walls: portrait shots take one column, landscape shots two.
+   Dense packing keeps every row full on desktop and phone. */
+.tr .wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:340px;grid-auto-flow:row dense;gap:14px;margin-top:28px}
+.tr .wall figure{position:relative;margin:0;overflow:hidden;border-radius:16px;border:1px solid var(--rule);background:var(--paper-2)}
+.tr .wall .l{grid-column:span 2}
+.tr .wall img{display:block;width:100%;height:100%;object-fit:cover}
+.tr .wall figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:.8rem;color:var(--ink);background:rgba(17,16,18,.82)}
+
+/* Words: short, and after the photos */
+.tr .pull{margin:32px 0 0;max-width:30ch;font-family:"Barlow Condensed",ui-sans-serif,sans-serif;font-weight:700;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.15;color:var(--ink)}
+.tr .say{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;margin-top:24px;max-width:960px}
+.tr .say p{margin:0;font-size:1.02rem;color:var(--ink-2)}
+.tr .say p:only-child{grid-column:1/-1;max-width:62ch}
+.tr .say a{color:var(--signal);text-decoration:none;border-bottom:1px solid rgba(240,96,90,.4)}
+.tr .say a:hover{color:var(--signal-2)}
+
+/* Technical section */
+.tr .tech .tech-h{margin:40px 0 0;font-size:1.2rem;font-weight:600;color:var(--ink)}
+.tr .tech .tech-h + .spec{margin-top:16px}
+
+/* Section heads */
+.tr .sec-head h2{font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.tr .sec-head h2::before{display:none}
+
+/* Cards */
+.tr .spec,.tr .pager a{background:var(--card);border-color:var(--rule);box-shadow:none}
+.tr .spec dt{color:var(--steel)}
+.tr .spec dd{color:var(--ink-2)}
+.tr .pager a{transition:border-color .18s var(--ease)}
+.tr .pager a:hover{background:var(--paper-2);transform:none}
+.tr .pager a:hover strong{color:var(--ink)}
+.tr .colophon{border-color:var(--rule)}
+.tr .colophon span:first-child{color:var(--ink)}
+
+@media (max-width:860px){
+  .tr .show-hero{grid-template-columns:minmax(0,1fr)}
+  .tr .wall{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:230px;gap:10px}
+  .tr .say{grid-template-columns:minmax(0,1fr)}
+}
