@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="kd">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>K1500 digital dash | Ward Industries</title>
-<meta name="description" content="Custom digital gauge cluster for a 1998 K1500 Suburban.">
+<meta name="description" content="A digital gauge cluster Shane Ward designed for his 1998 K1500 Suburban: an ESP32 display fed by a custom board that reads the truck's analog signals.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%232F6FEB' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/fonts/fonts.css" />
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="theme.css?v=1">
+<meta name="theme-color" content="#0E0F11">
 </head>
 <body>
 <div class="sheet" aria-hidden="true"></div>
@@ -19,73 +21,92 @@
   </header>
   <p class="crumbs"><a href="../">Index</a> / Item 5</p>
 
-  <section class="hero sub">
-    <div>
-      <h1>K1500<br><span>digital dash</span></h1>
-      <p class="todo lede"><span>To be written</span>Dash: what it is and why you built it (two sentences).</p>
+  <section class="show-hero">
+    <figure class="hero-photo"><img src="img/board.jpg" width="1083" height="828" alt="3D render of the interface board Shane designed for the dash, with its connectors, optocouplers and ESP32 headers" fetchpriority="high"></figure>
+    <div class="hero-copy">
+      <h1>K1500<br><span class="beam">digital dash</span></h1>
+      <span class="sub">A digital cluster for my 1998 Suburban</span>
+      <p class="lede">The gauge cluster in my Suburban isn't working very well, so I designed a board to run a digital display in its place.</p>
+      <p class="status-line">Designed, waiting to build</p>
     </div>
-    <dl class="titleblock">
-      <div class="wide"><dt>Part</dt><dd>Digital gauge cluster, 1998 K1500 Suburban</dd></div><div><dt>Main</dt><dd>ESP32-P4</dd></div><div><dt>Wireless</dt><dd>ESP32-C6</dd></div><div><dt>Display</dt><dd>1024 × 600 IPS</dd></div><div><dt>Status</dt><dd>On the bench</dd></div>
-    </dl>
   </section>
 
-  <section class="explode" data-explode aria-label="Exploded view of the dash">
-    <div class="stage">
-      <div class="viewport">
-        <div class="rig-wrap">
-          <div class="rig">
-            <div class="layer" data-part="2" style="--z0:0;--z1:-90">
-              <svg viewBox="0 0 440 300" role="img" aria-label="Interface board">
-                <rect class="pl" x="80" y="84" width="280" height="132" rx="4"/>
-                <g class="hd"><line x1="100" y1="150" x2="340" y2="150"/></g>
-                <text class="tx" x="180" y="138">Interface board</text>
-                <circle class="bn" cx="370" cy="96" r="14"/><text class="bt" x="370" y="96">3</text>
-              </svg>
-            </div>
-            <div class="layer" data-part="1" style="--z0:12;--z1:90">
-              <svg viewBox="0 0 440 300" role="img" aria-label="Main board">
-                <rect class="pl" x="60" y="70" width="320" height="160" rx="4"/>
-                <rect class="pl" x="100" y="100" width="110" height="90" rx="2"/>
-                <text class="tx" x="126" y="150">ESP32-P4</text>
-                <rect class="pl" x="250" y="110" width="80" height="60" rx="2"/>
-                <text class="tx" x="264" y="144">ESP32-C6</text>
-                <g class="ln"><circle cx="72" cy="82" r="5"/><circle cx="368" cy="82" r="5"/><circle cx="72" cy="218" r="5"/><circle cx="368" cy="218" r="5"/></g>
-                <circle class="bn" cx="390" cy="80" r="14"/><text class="bt" x="390" y="80">2</text>
-              </svg>
-            </div>
-            <div class="layer" data-part="0" style="--z0:24;--z1:250">
-              <svg viewBox="0 0 440 300" role="img" aria-label="Display">
-                <rect class="pl" x="20" y="40" width="400" height="220" rx="8"/>
-                <rect class="ln" x="36" y="50" width="368" height="200"/>
-                <text class="tx" x="190" y="154">1024 × 600 IPS</text>
-                <circle class="bn" cx="410" cy="36" r="14"/><text class="bt" x="410" y="36">1</text>
-              </svg>
+  <section class="sec">
+    <div class="sec-head"><h2>The truck and the dash</h2><p>The cluster this is meant to replace.</p></div>
+    <div class="gallery">
+      <figure class="half"><img src="img/old-dash.jpg" width="960" height="723" loading="lazy" alt="The Suburban's original dash and gauge cluster, seen from the driver's seat"><figcaption>The cluster it would replace</figcaption></figure>
+      <figure class="half truck"><img src="img/suburban.jpg" width="723" height="960" loading="lazy" alt="The white 1998 K1500 Suburban parked on gravel"><figcaption>The 1998 K1500 Suburban</figcaption></figure>
+    </div>
+    <!-- Day and night layout screenshots and bench photos go here when Shane has them: add figures to the .gallery above with new images in img/ -->
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>How it started</h2><p>In my own words.</p></div>
+    <p class="pull">&ldquo;I figured, hey, I wonder how hard it would be to retrofit the Suburban with an electric display.&rdquo;</p>
+    <div class="beats">
+      <div class="beat"><h3>What's wrong with it</h3><p>The dash cluster on my 1998 K1500 LS 5.7 liter Suburban isn't working very well. The RPM gauge doesn't work, the speedometer isn't accurate, the gas needle shakes a lot, and the backlighting is weak.</p></div>
+      <div class="beat"><h3>The idea</h3><p>I wanted a digital display, much like the little Ford Maverick I was driving for pest control work.</p></div>
+      <div class="beat"><h3>Not just OBD2</h3><p>I thought I could pull most of it through the OBD2 port. You can't, because a lot of the signals are analog.</p></div>
+      <div class="beat"><h3>The board</h3><p>The board I designed takes those analog signals and converts them through optocouplers to a usable digital signal for the ESP32, which drives the display, the odometer and everything on the screen.</p></div>
+      <div class="beat"><h3>Where it is now</h3><p>I haven't ordered the board yet. It's about $120 to build, and I don't know if it'll work. It also means tying into a bunch of cables on the Suburban, so it's a lot of work. I'm waiting until the value outweighs the cost.</p></div>
+    </div>
+  </section>
+
+  <section class="sec tech">
+    <div class="sec-head"><h2>Under the hood</h2><p>The technical details, for anyone who wants them.</p></div>
+
+    <h3 class="tech-h">At a glance</h3>
+    <dl class="spec"><dt>Vehicle</dt><dd>1998 K1500 LS Suburban, 5.7 liter</dd><dt>Signals</dt><dd>Mostly analog, so the OBD2 port alone isn't enough</dd><dt>Interface board</dt><dd>Custom board. Optocouplers turn the truck's analog signals into digital signals for the ESP32.</dd><dt>Main controller</dt><dd>ESP32-P4, drives the display and odometer</dd><dt>Wireless</dt><dd>ESP32-C6, for OTA updates and a config and calibration web page</dd><dt>Display</dt><dd>1024 × 600 IPS, LVGL 9, RGB565</dd><dt>Controls</dt><dd>Physical buttons</dd><dt>UI</dt><dd>My own design, with day and night variants</dd><dt>Firmware</dt><dd>Data and UI split, so gauge layouts swap freely</dd></dl>
+
+    <section class="explode" data-explode aria-label="Exploded view of the dash">
+      <div class="stage">
+        <div class="viewport">
+          <div class="rig-wrap">
+            <div class="rig">
+              <div class="layer" data-part="2" style="--z0:0;--z1:-90">
+                <svg viewBox="0 0 440 300" role="img" aria-label="Interface board">
+                  <rect class="pl" x="80" y="84" width="280" height="132" rx="4"/>
+                  <g class="hd"><line x1="100" y1="150" x2="340" y2="150"/></g>
+                  <text class="tx" x="180" y="138">Interface board</text>
+                  <circle class="bn" cx="370" cy="96" r="14"/><text class="bt" x="370" y="96">3</text>
+                </svg>
+              </div>
+              <div class="layer" data-part="1" style="--z0:12;--z1:90">
+                <svg viewBox="0 0 440 300" role="img" aria-label="Main board">
+                  <rect class="pl" x="60" y="70" width="320" height="160" rx="4"/>
+                  <rect class="pl" x="100" y="100" width="110" height="90" rx="2"/>
+                  <text class="tx" x="126" y="150">ESP32-P4</text>
+                  <rect class="pl" x="250" y="110" width="80" height="60" rx="2"/>
+                  <text class="tx" x="264" y="144">ESP32-C6</text>
+                  <g class="ln"><circle cx="72" cy="82" r="5"/><circle cx="368" cy="82" r="5"/><circle cx="72" cy="218" r="5"/><circle cx="368" cy="218" r="5"/></g>
+                  <circle class="bn" cx="390" cy="80" r="14"/><text class="bt" x="390" y="80">2</text>
+                </svg>
+              </div>
+              <div class="layer" data-part="0" style="--z0:24;--z1:250">
+                <svg viewBox="0 0 440 300" role="img" aria-label="Display">
+                  <rect class="pl" x="20" y="40" width="400" height="220" rx="8"/>
+                  <rect class="ln" x="36" y="50" width="368" height="200"/>
+                  <text class="tx" x="190" y="154">1024 × 600 IPS</text>
+                  <circle class="bn" cx="410" cy="36" r="14"/><text class="bt" x="410" y="36">1</text>
+                </svg>
+              </div>
             </div>
           </div>
         </div>
+        <div class="panel">
+          <h2>Inside the dash</h2>
+          <p class="hint">Scroll to take it apart. Tap a part to jump to it.</p>
+          <ol class="parts">
+            <li><button type="button"><span class="balloon">1</span><span><strong>Display</strong><span class="d">1024 × 600 IPS panel. LVGL 9, RGB565.</span></span></button></li>
+            <li><button type="button"><span class="balloon">2</span><span><strong>Main board</strong><span class="d">ESP32-P4 drives the display and the odometer. ESP32-C6 handles OTA updates and the config and calibration web page.</span></span></button></li>
+            <li><button type="button"><span class="balloon">3</span><span><strong>Interface board</strong><span class="d">Takes the truck's analog signals through optocouplers and turns them into clean digital signals for the ESP32.</span></span></button></li>
+          </ol>
+        </div>
       </div>
-      <div class="panel">
-        <h2>Exploded view</h2>
-        <p class="hint">Scroll to take it apart. Tap a part to jump to it.</p>
-        <ol class="parts">
-          <li><button type="button"><span class="balloon">1</span><span><strong>Display</strong><span class="d">1024 × 600 IPS panel. LVGL 9, RGB565.</span></span></button></li>
-          <li><button type="button"><span class="balloon">2</span><span><strong>Main board</strong><span class="d">ESP32-P4 runs the dash. ESP32-C6 handles OTA updates and the config and calibration web page.</span></span></button></li>
-          <li><button type="button"><span class="balloon">3</span><span><strong>Interface board</strong><span class="d">Custom board between the truck and the controller.</span></span></button></li>
-        </ol>
-      </div>
-    </div>
-  </section>
-  <section class="sec">
-    <div class="sec-head"><h2>Specifications</h2></div>
-    <dl class="spec" style="margin-top:8px"><dt>Vehicle</dt><dd>1998 K1500 Suburban</dd><dt>Main controller</dt><dd>ESP32-P4</dd><dt>Wireless</dt><dd>ESP32-C6, for OTA updates and a config and calibration web page</dd><dt>Interface</dt><dd>Custom interface board</dd><dt>Display</dt><dd>1024 × 600 IPS, LVGL 9, RGB565</dd><dt>Controls</dt><dd>Physical buttons</dd><dt>UI</dt><dd>Shane's own design, with day and night variants</dd><dt>Firmware</dt><dd>Data and UI split, so gauge layouts swap freely</dd></dl>
-  </section>
-  <section class="sec">
-    <div class="sec-head"><h2>Status</h2></div>
-    <dl class="spec" style="margin-top:8px"><dt>Simulator</dt><dd>Working. The interface was prototyped in the browser first.</dd><dt>Hardware</dt><dd>Architecture defined</dd><dt>First milestone</dt><dd>Running on the bench with simulated data</dd><dt>In the truck</dt><dd>Not yet</dd></dl>
-  </section>
-  <section class="sec">
-    <div class="sec-head"><h2>How it got built</h2></div>
-    <p class="todo"><span>To be written</span>Why a custom dash for the Suburban, and how the gauge layouts were designed.</p><div class="photos"><figure><img src="img/board.jpg" loading="lazy" alt="Replacement cluster board, 3D render"><figcaption>Replacement cluster board, 3D render</figcaption></figure></div><div class="shots"><figure class="shot"><span>Day layout screenshot</span></figure><figure class="shot"><span>Night layout screenshot</span></figure><figure class="shot"><span>Bench setup</span></figure></div>
+    </section>
+
+    <h3 class="tech-h">Status</h3>
+    <dl class="spec"><dt>Interface</dt><dd>Prototyped in a browser simulator first</dd><dt>Board</dt><dd>Designed, not ordered yet</dd><dt>Cost to build</dt><dd>About $120, still unproven</dd><dt>In the truck</dt><dd>Not yet. It means tying into a lot of the Suburban's wiring.</dd></dl>
   </section>
 
   <nav class="pager" aria-label="Pages">

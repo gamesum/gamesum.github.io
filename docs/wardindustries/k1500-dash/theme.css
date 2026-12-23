@@ -1,0 +1,98 @@
+/* K1500 digital dash section theme, layered on ../assets/site.css.
+   Cab-black page, a gauge-backlight teal for links and active parts,
+   and the orange of the old needles only in the title. Always dark,
+   whatever the site theme. Same photo-first showcase layout as AFTERGLO,
+   Beacon and the paddleboard. */
+
+:root.kd:root{
+  --paper:#0E0F11;
+  --card:#16181B;
+  --paper-2:#1E2125;
+  --ink:#F1F1F2;
+  --ink-2:#D6D7DA;
+  --steel:rgba(255,255,255,.68);
+  --faint:rgba(255,255,255,.48);
+  --rule:rgba(255,255,255,.09);
+  --rule-2:rgba(255,255,255,.16);
+  --signal:#46C8B4;
+  --signal-2:#6FD8C7;
+  --needle:#F28A2E;
+  --green:#59D97E;
+  --green-bg:rgba(89,217,126,.10);
+  --shadow:none;
+  --shadow-lift:none;
+  --ease:cubic-bezier(.23,1,.32,1);
+  color-scheme:dark;
+}
+
+.kd body{line-height:1.55;color:var(--ink-2)}
+.kd ::selection{background:rgba(70,200,180,.35)}
+.kd h1,.kd .show-hero h1{font-family:"Barlow Condensed",ui-sans-serif,system-ui,sans-serif}
+
+/* Masthead */
+.kd .masthead{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+.kd .mark::before{background:var(--signal);box-shadow:none}
+.kd .masthead nav a:last-child{background:var(--signal);color:#06110F}
+.kd .masthead nav a:last-child:hover{background:var(--signal-2)}
+.kd .crumbs a:hover{color:var(--signal)}
+
+/* Showcase hero: the board render first */
+.kd .show-hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px 48px;align-items:center;padding:28px 0 0}
+.kd .hero-photo{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--rule);background:#070809}
+.kd .hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.kd .hero-copy h1{margin:0;font-weight:800;font-size:clamp(3rem,6.4vw,5rem);letter-spacing:.01em;line-height:.95;text-transform:uppercase;color:var(--ink)}
+.kd .hero-copy h1 .beam{color:var(--needle)}
+.kd .hero-copy .sub{display:block;margin-top:14px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.58)}
+.kd .hero-copy .lede{margin:26px 0 0;max-width:42ch;font-size:1.15rem;color:var(--ink-2)}
+.kd .hero-copy .status-line{margin:20px 0 0;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--rule-2);border-radius:999px;font-size:.85rem;color:var(--steel)}
+.kd .hero-copy .status-line::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--needle)}
+
+/* Gallery: the old dash and the Suburban */
+.kd .gallery{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:28px}
+.kd .gallery figure{position:relative;margin:0;overflow:hidden;border-radius:16px;border:1px solid var(--rule);background:var(--paper-2);grid-column:span 2}
+.kd .gallery .half{grid-column:span 3}
+.kd .gallery img{display:block;width:100%;height:100%;aspect-ratio:3/4;object-fit:cover}
+.kd .gallery .half img{aspect-ratio:4/3;object-position:center 45%}
+.kd .gallery .truck img{object-position:center 72%}
+.kd .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:.8rem;color:var(--ink);background:rgba(14,15,17,.82)}
+
+/* Words */
+.kd .pull{margin:28px 0 0;max-width:34ch;font-family:"Barlow Condensed",ui-sans-serif,sans-serif;font-weight:700;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.15;color:var(--ink)}
+.kd .beats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
+.kd .beat{padding:20px;background:var(--card);border:1px solid var(--rule);border-radius:16px}
+.kd .beat h3{margin:0 0 8px;font-size:1.15rem;font-weight:600;color:var(--ink)}
+.kd .beat p{margin:0;color:var(--ink-2)}
+.kd .beat:last-child:nth-child(odd){grid-column:1/-1}
+
+/* Technical section */
+.kd .tech .tech-h{margin:48px 0 0;font-size:1.2rem;font-weight:600;color:var(--ink)}
+.kd .tech .tech-h + .spec,.kd .tech .tech-h + .revs{margin-top:16px}
+.kd .tech .explode{margin-top:8px}
+
+/* Section heads */
+.kd .sec-head h2{font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.kd .sec-head h2::before{display:none}
+
+/* Cards */
+.kd .spec,.kd .revs,.kd .parts,.kd .pager a{background:var(--card);border-color:var(--rule);box-shadow:none}
+.kd .spec dt{color:var(--steel)}
+.kd .spec dd,.kd .revs p{color:var(--ink-2)}
+.kd .spec .ticks li::before{border-color:var(--signal)}
+.kd .balloon{background:var(--paper-2);border-color:var(--rule);color:var(--steel)}
+.kd .tri{background:var(--paper-2);color:var(--steel);border:1px solid var(--rule)}
+.kd .viewport{background:var(--paper)}
+.kd .parts button:hover{background:var(--paper-2)}
+.kd .pager a{transition:border-color .18s var(--ease)}
+.kd .pager a:hover{background:var(--paper-2);transform:none}
+.kd .pager a:hover strong{color:var(--ink)}
+.kd .colophon{border-color:var(--rule)}
+.kd .colophon span:first-child{color:var(--ink)}
+
+@media (max-width:860px){
+  .kd .show-hero{grid-template-columns:minmax(0,1fr)}
+  .kd .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kd .gallery figure{grid-column:span 1}
+  .kd .gallery .wide-sm,.kd .gallery .half{grid-column:span 2}
+  .kd .gallery .wide-sm img{aspect-ratio:4/3}
+  .kd .beats{grid-template-columns:minmax(0,1fr)}
+}
