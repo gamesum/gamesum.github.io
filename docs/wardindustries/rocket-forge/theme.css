@@ -1,0 +1,95 @@
+/* Rocket Forge 3D section theme, layered on ../assets/site.css.
+   The deep plum of the Rocket Forge banner for the page, its forge orange
+   for links and the title. Always dark, whatever the site theme.
+   Same photo-first showcase layout as AFTERGLO, Beacon and the paddleboard. */
+
+:root.rf:root{
+  --paper:#140C13;
+  --card:#1E121C;
+  --paper-2:#2A1826;
+  --ink:#F7EEF0;
+  --ink-2:#E2D2D6;
+  --steel:rgba(255,255,255,.68);
+  --faint:rgba(255,255,255,.48);
+  --rule:rgba(255,255,255,.09);
+  --rule-2:rgba(255,255,255,.16);
+  --signal:#F0773E;
+  --signal-2:#F59A66;
+  --forge:#F2A33A;
+  --green:#59D97E;
+  --green-bg:rgba(89,217,126,.10);
+  --shadow:none;
+  --shadow-lift:none;
+  --ease:cubic-bezier(.23,1,.32,1);
+  color-scheme:dark;
+}
+
+.rf body{line-height:1.55;color:var(--ink-2)}
+.rf ::selection{background:rgba(240,119,62,.35)}
+.rf h1,.rf .show-hero h1{font-family:"Barlow Condensed",ui-sans-serif,system-ui,sans-serif}
+.rf .spec a{color:var(--signal-2)}
+
+/* Masthead */
+.rf .masthead{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+.rf .mark::before{background:var(--signal);box-shadow:none}
+.rf .masthead nav a:last-child{background:var(--signal);color:#1A0A06}
+.rf .masthead nav a:last-child:hover{background:var(--signal-2)}
+.rf .crumbs a:hover{color:var(--signal)}
+
+/* Showcase hero: the printer first, the words beside it */
+.rf .show-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 48px;align-items:center;padding:28px 0 0}
+.rf .hero-photo{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--rule);background:#0A0509}
+.rf .hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 60%}
+.rf .hero-copy h1{margin:0;font-weight:800;font-size:clamp(3rem,6.4vw,5rem);letter-spacing:.01em;line-height:.95;text-transform:uppercase;color:var(--ink)}
+.rf .hero-copy h1 .beam{color:var(--forge)}
+.rf .hero-copy .sub{display:block;margin-top:14px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.58)}
+.rf .hero-copy .lede{margin:26px 0 0;max-width:44ch;font-size:1.15rem;color:var(--ink-2)}
+.rf .hero-copy .status-line{margin:20px 0 0;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--rule-2);border-radius:999px;font-size:.85rem;color:var(--steel)}
+.rf .hero-copy .status-line::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--forge)}
+.rf .hero-copy .banner{margin:28px 0 0;max-width:460px;border-radius:14px;overflow:hidden;border:1px solid var(--rule)}
+.rf .hero-copy .banner img{display:block;width:100%;height:auto}
+
+/* Galleries: a grid of prints, captions on the photo */
+.rf .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+.rf .gallery figure{position:relative;margin:0;overflow:hidden;border-radius:16px;border:1px solid var(--rule);background:var(--paper-2)}
+.rf .gallery img{display:block;width:100%;height:100%;aspect-ratio:3/4;object-fit:cover}
+.rf .gallery .wide{grid-column:span 2}
+.rf .gallery .wide img{aspect-ratio:auto;height:100%}
+.rf .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:.8rem;color:var(--ink);background:rgba(20,12,19,.82)}
+.rf .gallery.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* Words */
+.rf .pull{margin:28px 0 0;max-width:34ch;font-family:"Barlow Condensed",ui-sans-serif,sans-serif;font-weight:700;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.15;color:var(--ink)}
+.rf .beats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
+.rf .beat{padding:20px;background:var(--card);border:1px solid var(--rule);border-radius:16px}
+.rf .beat h3{margin:0 0 8px;font-size:1.15rem;font-weight:600;color:var(--ink)}
+.rf .beat p{margin:0;color:var(--ink-2)}
+.rf .beat:last-child:nth-child(odd){grid-column:1/-1}
+
+/* Technical section */
+.rf .tech .tech-h{margin:48px 0 0;font-size:1.2rem;font-weight:600;color:var(--ink)}
+.rf .tech .tech-h + .spec{margin-top:16px}
+
+/* Section heads */
+.rf .sec-head h2{font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.rf .sec-head h2::before{display:none}
+.rf .sec-head p{color:var(--steel)}
+
+/* Cards */
+.rf .spec,.rf .pager a{background:var(--card);border-color:var(--rule);box-shadow:none}
+.rf .spec dt{color:var(--steel)}
+.rf .spec dd{color:var(--ink-2)}
+.rf .spec .ticks li::before{border-color:var(--signal)}
+.rf .pager a{transition:border-color .18s var(--ease)}
+.rf .pager a:hover{background:var(--paper-2);transform:none}
+.rf .pager a small{color:var(--steel)}
+.rf .pager a strong,.rf .pager a:hover strong{color:var(--ink)}
+.rf .colophon{border-color:var(--rule);color:var(--steel)}
+.rf .colophon span:first-child{color:var(--ink)}
+
+@media (max-width:860px){
+  .rf .show-hero{grid-template-columns:minmax(0,1fr)}
+  .rf .hero-photo img{aspect-ratio:4/3}
+  .rf .gallery,.rf .gallery.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rf .beats{grid-template-columns:minmax(0,1fr)}
+}
