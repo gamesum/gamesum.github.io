@@ -34,9 +34,7 @@
 .px .crumbs a:hover{color:var(--signal)}
 
 /* Showcase hero: the app first */
-.px .show-hero{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:28px 64px;align-items:center;padding:28px 0 0}
-.px .hero-phone{margin:0 auto;max-width:300px;width:100%;padding:28px 0;border-radius:28px;background:linear-gradient(150deg,#5E1846,#8E2E68)}
-.px .hero-phone img{display:block;width:78%;margin:0 auto;height:auto;aspect-ratio:555/1200;object-fit:cover;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:#fff}
+.px .show-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 64px;align-items:center;padding:28px 0 0}
 .px .hero-copy h1{margin:0;font-weight:700;font-size:clamp(3rem,7vw,5.2rem);letter-spacing:-.02em;line-height:.95;color:var(--ink)}
 .px .hero-copy h1 span{color:var(--blush)}
 .px .hero-copy .sub{display:block;margin-top:14px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.58)}
@@ -44,10 +42,10 @@
 .px .hero-copy .status-line{margin:20px 0 0;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--rule-2);border-radius:999px;font-size:.85rem;color:var(--steel)}
 .px .hero-copy .status-line::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal)}
 
-/* The app: banner, then four phone screens */
-.px .banner{margin:28px 0 0;border-radius:18px;overflow:hidden;border:1px solid var(--rule)}
+/* The app: four phone screens */
+.px .banner{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--rule)}
 .px .banner img{display:block;width:100%;height:auto}
-.px .phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.px .phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
 .px .phones figure{margin:0;padding:14px 14px 0;border-radius:18px;background:var(--card);border:1px solid var(--rule)}
 .px .phones img{display:block;width:100%;height:auto;aspect-ratio:555/1200;object-fit:cover;border-radius:12px;background:#fff}
 .px .phones figcaption{padding:10px 2px 12px;font-size:.85rem;color:var(--steel)}
@@ -83,7 +81,6 @@
 
 @media (max-width:860px){
   .px .show-hero{grid-template-columns:minmax(0,1fr)}
-  .px .hero-phone{max-width:260px;order:2}
   .px .phones{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .px .phones figure{padding:10px 10px 0}
   .px .beats{grid-template-columns:minmax(0,1fr)}
