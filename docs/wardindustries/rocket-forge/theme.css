@@ -93,3 +93,12 @@
   .rf .gallery,.rf .gallery.three{grid-template-columns:repeat(2,minmax(0,1fr))}
   .rf .beats{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Full-width tile, and a first tile that spans the row on phones */
+.rf .gallery .full{grid-column:1/-1}
+.rf .gallery .full img{aspect-ratio:2/1;object-position:center 55%}
+@media (max-width:860px){
+  .rf .gallery .lead-sm{grid-column:span 2}
+  .rf .gallery .lead-sm img{aspect-ratio:4/3;object-position:center 50%}
+  .rf .gallery .full img{aspect-ratio:4/3}
+}
