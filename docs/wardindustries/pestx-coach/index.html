@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="px">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PestX Coach | Ward Industries</title>
-<meta name="description" content="Sales coaching app for door-to-door pest control reps.">
+<meta name="description" content="PestX Coach: a sales coaching app for door-to-door pest control reps. Shane Ward's own idea from summer 2026, built in Flutter.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%232F6FEB' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/fonts/fonts.css" />
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="theme.css?v=1">
+<meta name="theme-color" content="#0E0B0D">
 </head>
 <body>
 <div class="sheet" aria-hidden="true"></div>
@@ -19,31 +21,70 @@
   </header>
   <p class="crumbs"><a href="../">Index</a> / Item 3</p>
 
-  <section class="hero sub">
-    <div>
-      <h1>PestX<br><span>Coach</span></h1>
-      <p class="lede">AI coach for door-to-door pest control reps. Record a door call and get it scored against your team's own scripts and training.</p>
+  <section class="show-hero">
+    <div class="hero-copy">
+      <h1>PestX <span>Coach</span></h1>
+      <span class="sub">A coach for door-to-door reps</span>
+      <p class="lede">My own idea from summer 2026. You record yourself selling all day, and the app transcribes your doors and gives you feedback based on what your company actually teaches.</p>
+      <p class="status-line">Shelved. Still on the App Store.</p>
     </div>
-    <dl class="titleblock">
-      <div class="wide"><dt>Part</dt><dd>Sales coaching app</dd></div><div><dt>Built with</dt><dd>Flutter, Firebase</dd></div><div><dt>AI</dt><dd>Anthropic API</dd></div><div class="wide"><dt>Status</dt><dd>On the App Store</dd></div>
-    </dl>
+    <figure class="hero-phone"><img src="img/screen-3.jpg" width="555" height="1200" alt="PestX Coach coach screen with Record, Upload and Paste buttons and an Ask the coach box" fetchpriority="high"></figure>
   </section>
 
   <section class="sec">
-    <div class="sec-head"><h2>Screens</h2></div>
-    <figure class="feature"><img src="img/feature.jpg" width="1024" height="500" loading="lazy" alt="PestX Coach: AI sales coaching for door-to-door reps"></figure><div class="screens"><figure class="screen"><img src="img/screen-1.jpg" width="600" height="1298" loading="lazy" alt="Call history"><figcaption>Call history</figcaption></figure><figure class="screen"><img src="img/screen-2.jpg" width="600" height="1298" loading="lazy" alt="Recording a call"><figcaption>Recording a call</figcaption></figure><figure class="screen"><img src="img/screen-3.jpg" width="600" height="1298" loading="lazy" alt="Ask the coach"><figcaption>Ask the coach</figcaption></figure><figure class="screen"><img src="img/screen-4.jpg" width="600" height="1298" loading="lazy" alt="Manager knowledge base"><figcaption>Manager knowledge base</figcaption></figure></div><p class="source">Screenshots from the App Store listing.</p>
+    <div class="sec-head"><h2>The app</h2><p>Screenshots from the app.</p></div>
+    <figure class="banner"><img src="img/feature.jpg" width="1024" height="500" loading="lazy" alt="PestX Coach logo: AI sales coaching for door-to-door reps"></figure>
+    <div class="phones">
+      <figure><img src="img/screen-1.jpg" width="555" height="1200" loading="lazy" alt="A list of recorded door calls, each marked Ready"><figcaption>A day of recorded doors</figcaption></figure>
+      <figure><img src="img/screen-2.jpg" width="555" height="1200" loading="lazy" alt="Recording a call, with a timer and a Stop button"><figcaption>Recording a door</figcaption></figure>
+      <figure><img src="img/screen-3.jpg" width="555" height="1200" loading="lazy" alt="The coach screen with Record, Upload and Paste"><figcaption>Ask the coach</figcaption></figure>
+      <figure><img src="img/screen-4.jpg" width="555" height="1200" loading="lazy" alt="Manager knowledge base with training notes and an Add to Knowledge Base menu"><figcaption>The company's training</figcaption></figure>
+    </div>
   </section>
+
   <section class="sec">
-    <div class="sec-head"><h2>Specifications</h2></div>
-    <dl class="spec" style="margin-top:8px"><dt>Coaching</dt><dd>Scored on tone, objection handling, and pitch flow. Reps can also ask the coach anything.</dd><dt>History</dt><dd>Every call, with transcript and notes</dd><dt>Managers</dt><dd>Rep dashboard, and a knowledge base of scripts and training that coaches every rep</dd><dt>Pitch pipeline</dt><dd>Upload, trim silence, transcribe, then coach</dd><dt>Transcription</dt><dd>Google Speech-to-Text, with long calls kept whole</dd><dt>AI</dt><dd>Anthropic API through a server proxy</dd><dt>Stores</dt><dd>Live on the App Store. Android build signed and tested.</dd><dt>Brand</dt><dd>Black, white, plum</dd><dt>Goal</dt><dd>License it to other pest control companies</dd><dt>Released</dt><dd>App Store, June 2026</dd><dt>Get it</dt><dd><a href="https://apps.apple.com/us/app/pestx-sales-coach/id6774470480">App Store</a></dd></dl>
+    <div class="sec-head"><h2>How it went</h2><p>In my own words.</p></div>
+    <p class="pull">&ldquo;No project's a waste, truly, because you're always learning as you go.&rdquo;</p>
+    <div class="beats">
+      <div class="beat"><h3>My own idea</h3><p>This was summer of 2026, and it was my own idea and my own creation. I never really thought it would take off, and honestly, it hasn't. I just liked having it as a tool, and I wanted to offer it to the owners as an option.</p></div>
+      <div class="beat"><h3>What it does</h3><p>You record yourself selling all day. It transcribes the recordings and gives you feedback based on the instructions the company gave the AI, built from meeting notes and what they actually teach their reps. It also does training with the AI, badges for switch-overs from other companies, notes and logs, and stats for the owners on how their reps are doing.</p></div>
+      <div class="beat"><h3>Where it ended up</h3><p>I pitched it to the owners and they said they wanted to use it, but it never really got implemented. They ended up going with another app, made by a sales rep, that does better role-plays with AI. So the project got scrapped.</p></div>
+      <div class="beat"><h3>What I got out of it</h3><p>It wasn't a waste of time. It's how I learned Flutter, and a lot about app design and building in general.</p></div>
+    </div>
   </section>
-  <section class="sec">
-    <div class="sec-head"><h2>Scoped next</h2></div>
-    <dl class="spec" style="margin-top:8px"><dt>Team</dt><dd>Team messaging</dd><dt>Incentives</dt><dd>Incentive tracking with photo proof</dd><dt>Motivation</dt><dd>Leaderboards and goals</dd><dt>Integration</dt><dd>FieldRoutes</dd><dt>Practice</dt><dd>Voice roleplay</dd></dl>
-  </section>
-  <section class="sec">
-    <div class="sec-head"><h2>How it got built</h2></div>
-    <p class="todo"><span>To be written</span>How PestX Coach started, and what reps get out of it.</p>
+
+  <section class="sec tech">
+    <div class="sec-head"><h2>Under the hood</h2><p>The technical details, for anyone who wants them.</p></div>
+
+    <h3 class="tech-h">At a glance</h3>
+    <dl class="spec">
+      <dt>What it is</dt><dd>Sales coaching app for door-to-door pest control reps</dd>
+      <dt>Built with</dt><dd>Flutter, Firebase</dd>
+      <dt>Released</dt><dd>App Store, June 2026. Android build signed and tested.</dd>
+      <dt>Status</dt><dd>Shelved</dd>
+      <dt>Get it</dt><dd><a href="https://apps.apple.com/us/app/pestx-sales-coach/id6774470480">App Store</a></dd>
+    </dl>
+
+    <h3 class="tech-h">How the coaching works</h3>
+    <dl class="spec">
+      <dt>Pitch pipeline</dt><dd>Upload, trim silence, transcribe, then coach</dd>
+      <dt>Transcription</dt><dd>Google Speech-to-Text, with long calls kept whole</dd>
+      <dt>AI</dt><dd>Anthropic API through a server proxy</dd>
+      <dt>Feedback</dt><dd>Tone, objection handling, and pitch flow. Reps can also ask the coach anything.</dd>
+      <dt>Knowledge base</dt><dd>Managers add scripts, training docs, and meeting recordings, and the coach works from them</dd>
+      <dt>Managers</dt><dd>A dashboard of how each rep is doing</dd>
+      <dt>History</dt><dd>Every call, with transcript and notes</dd>
+      <dt>Brand</dt><dd>Black, white, plum</dd>
+    </dl>
+
+    <h3 class="tech-h">Planned, never built</h3>
+    <dl class="spec">
+      <dt>Team</dt><dd>Team messaging</dd>
+      <dt>Incentives</dt><dd>Incentive tracking with photo proof</dd>
+      <dt>Motivation</dt><dd>Leaderboards and goals</dd>
+      <dt>Integration</dt><dd>FieldRoutes</dd>
+      <dt>Practice</dt><dd>Voice role-play</dd>
+    </dl>
   </section>
 
   <nav class="pager" aria-label="Pages">

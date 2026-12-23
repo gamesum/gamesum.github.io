@@ -1,0 +1,90 @@
+/* PestX Coach section theme, layered on ../assets/site.css.
+   The app's own brand: near-black, white, and plum.
+   Always dark, whatever the site theme. Same showcase layout as AFTERGLO and Beacon. */
+
+:root.px:root{
+  --paper:#0E0B0D;
+  --card:#171216;
+  --paper-2:#20191E;
+  --ink:#F4EFF2;
+  --ink-2:#DCD3D8;
+  --steel:rgba(255,255,255,.66);
+  --faint:rgba(255,255,255,.46);
+  --rule:rgba(255,255,255,.09);
+  --rule-2:rgba(255,255,255,.16);
+  --signal:#C96FA6;
+  --signal-2:#DB8EBB;
+  --plum:#7B2559;
+  --blush:#F3D3E6;
+  --shadow:none;
+  --shadow-lift:none;
+  --ease:cubic-bezier(.23,1,.32,1);
+  color-scheme:dark;
+}
+
+.px body{line-height:1.55;color:var(--ink-2)}
+.px ::selection{background:rgba(201,111,166,.35)}
+.px h1,.px .show-hero h1{font-family:"Outfit",ui-sans-serif,system-ui,sans-serif}
+
+/* Masthead */
+.px .masthead{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+.px .mark::before{background:var(--signal);box-shadow:none}
+.px .masthead nav a:last-child{background:var(--plum);color:#fff}
+.px .masthead nav a:last-child:hover{background:#93306C}
+.px .crumbs a:hover{color:var(--signal)}
+
+/* Showcase hero: the app first */
+.px .show-hero{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:28px 64px;align-items:center;padding:28px 0 0}
+.px .hero-phone{margin:0 auto;max-width:300px;width:100%;padding:28px 0;border-radius:28px;background:linear-gradient(150deg,#5E1846,#8E2E68)}
+.px .hero-phone img{display:block;width:78%;margin:0 auto;height:auto;aspect-ratio:555/1200;object-fit:cover;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:#fff}
+.px .hero-copy h1{margin:0;font-weight:700;font-size:clamp(3rem,7vw,5.2rem);letter-spacing:-.02em;line-height:.95;color:var(--ink)}
+.px .hero-copy h1 span{color:var(--blush)}
+.px .hero-copy .sub{display:block;margin-top:14px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.58)}
+.px .hero-copy .lede{margin:28px 0 0;max-width:46ch;font-size:1.15rem;color:var(--ink-2)}
+.px .hero-copy .status-line{margin:20px 0 0;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--rule-2);border-radius:999px;font-size:.85rem;color:var(--steel)}
+.px .hero-copy .status-line::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal)}
+
+/* The app: banner, then four phone screens */
+.px .banner{margin:28px 0 0;border-radius:18px;overflow:hidden;border:1px solid var(--rule)}
+.px .banner img{display:block;width:100%;height:auto}
+.px .phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.px .phones figure{margin:0;padding:14px 14px 0;border-radius:18px;background:var(--card);border:1px solid var(--rule)}
+.px .phones img{display:block;width:100%;height:auto;aspect-ratio:555/1200;object-fit:cover;border-radius:12px;background:#fff}
+.px .phones figcaption{padding:10px 2px 12px;font-size:.85rem;color:var(--steel)}
+
+/* Words */
+.px .pull{margin:28px 0 0;max-width:34ch;font-family:"Outfit",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.2;color:var(--ink)}
+.px .beats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
+.px .beat{padding:20px;background:var(--card);border:1px solid var(--rule);border-radius:16px}
+.px .beat h3{margin:0 0 8px;font-size:1.15rem;font-weight:600;color:var(--ink)}
+.px .beat p{margin:0;color:var(--ink-2)}
+
+/* Technical section */
+.px .tech .tech-h{margin:48px 0 0;font-size:1.2rem;font-weight:600;color:var(--ink)}
+.px .tech .tech-h + .spec{margin-top:16px}
+
+/* Section heads */
+.px .sec-head h2{font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.px .sec-head h2::before{display:none}
+
+/* Cards */
+.px .spec,.px .pager a{background:var(--card);border-color:var(--rule);box-shadow:none}
+.px .spec dt{color:var(--steel)}
+.px .spec dd{color:var(--ink-2)}
+.px .spec a{color:var(--signal-2)}
+.px .spec a:hover{text-decoration:underline}
+.px .spec .ticks li::before{border-color:var(--signal)}
+.px .balloon{background:var(--paper-2);border-color:var(--rule);color:var(--steel)}
+.px .pager a{transition:border-color .18s var(--ease)}
+.px .pager a:hover{background:var(--paper-2);transform:none}
+.px .pager a:hover strong{color:var(--ink)}
+.px .colophon{border-color:var(--rule)}
+.px .colophon span:first-child{color:var(--ink)}
+
+@media (max-width:860px){
+  .px .show-hero{grid-template-columns:minmax(0,1fr)}
+  .px .hero-phone{max-width:260px;order:2}
+  .px .phones{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .px .phones figure{padding:10px 10px 0}
+  .px .beats{grid-template-columns:minmax(0,1fr)}
+}
