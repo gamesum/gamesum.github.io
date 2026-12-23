@@ -1,0 +1,98 @@
+/* Project Beacon section theme, layered on ../assets/site.css.
+   Dungeon-dark slate, hairline cards, torch gold only in the title,
+   and the blue of a puck's ring on your turn for links and active parts.
+   Always dark, whatever the site theme. Same showcase layout as AFTERGLO. */
+
+:root.bc:root{
+  --paper:#0D0F13;
+  --card:#151820;
+  --paper-2:#1C2029;
+  --ink:#EEF1F6;
+  --ink-2:#D3D8E2;
+  --steel:rgba(255,255,255,.68);
+  --faint:rgba(255,255,255,.48);
+  --rule:rgba(255,255,255,.09);
+  --rule-2:rgba(255,255,255,.16);
+  --signal:#6E9BFF;
+  --signal-2:#8FB2FF;
+  --torch:#E3B04B;
+  --green:#59D97E;
+  --green-bg:rgba(89,217,126,.10);
+  --shadow:none;
+  --shadow-lift:none;
+  --ease:cubic-bezier(.23,1,.32,1);
+  color-scheme:dark;
+}
+
+.bc body{line-height:1.55;color:var(--ink-2)}
+.bc ::selection{background:rgba(110,155,255,.35)}
+.bc h1,.bc .show-hero h1{font-family:"Barlow Condensed",ui-sans-serif,system-ui,sans-serif}
+
+/* Masthead */
+.bc .masthead{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+.bc .mark::before{background:var(--signal);box-shadow:none}
+.bc .masthead nav a:last-child{background:var(--signal);color:#0B1020}
+.bc .masthead nav a:last-child:hover{background:var(--signal-2)}
+.bc .crumbs a:hover{color:var(--signal)}
+
+/* Showcase hero: the puck first */
+.bc .show-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 56px;align-items:center;padding:28px 0 0}
+.bc .hero-photo{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--rule);background:#05060A}
+.bc .hero-photo img{display:block;width:100%;height:auto;aspect-ratio:904/1200;object-fit:cover}
+.bc .hero-copy h1{margin:0;font-weight:800;font-size:clamp(3rem,7vw,5.4rem);letter-spacing:.01em;line-height:.95;text-transform:uppercase;color:var(--ink)}
+.bc .hero-copy h1 .beam{color:var(--torch)}
+.bc .hero-copy .sub{display:block;margin-top:14px;font-family:"Chakra Petch",ui-sans-serif,sans-serif;font-weight:600;font-size:clamp(.8rem,1.6vw,1rem);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.58)}
+.bc .hero-copy .lede{margin:28px 0 0;max-width:44ch;font-size:1.15rem;color:var(--ink-2)}
+.bc .hero-copy .status-line{margin:20px 0 0;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--rule-2);border-radius:999px;font-size:.85rem;color:var(--steel)}
+.bc .hero-copy .status-line::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal)}
+
+/* Gallery: three upright shots, then the two CAD views */
+.bc .gallery{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:28px}
+.bc .gallery figure{position:relative;margin:0;overflow:hidden;border-radius:16px;border:1px solid var(--rule);background:var(--paper-2);grid-column:span 2}
+.bc .gallery .cad{grid-column:span 3}
+.bc .gallery img{display:block;width:100%;height:100%;aspect-ratio:3/4;object-fit:cover}
+.bc .gallery .cad img{aspect-ratio:824/660}
+.bc .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:.8rem;color:var(--ink);background:rgba(13,15,19,.8)}
+
+/* Words */
+.bc .pull{margin:28px 0 0;max-width:34ch;font-family:"Barlow Condensed",ui-sans-serif,sans-serif;font-weight:700;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.15;color:var(--ink)}
+.bc .short{margin:16px 0 0;max-width:62ch;color:var(--ink-2)}
+.bc .beats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
+.bc .beat{padding:20px;background:var(--card);border:1px solid var(--rule);border-radius:16px}
+.bc .beat h3{margin:0 0 8px;font-size:1.15rem;font-weight:600;color:var(--ink)}
+.bc .beat p{margin:0;color:var(--ink-2)}
+
+/* Technical section */
+.bc .tech .tech-h{margin:48px 0 0;font-size:1.2rem;font-weight:600;color:var(--ink)}
+.bc .tech .tech-h + .spec,.bc .tech .tech-h + .revs{margin-top:16px}
+.bc .tech .explode{margin-top:8px}
+
+/* Section heads */
+.bc .sec-head h2{font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.bc .sec-head h2::before{display:none}
+
+/* Cards */
+.bc .spec,.bc .revs,.bc .parts,.bc .pager a{background:var(--card);border-color:var(--rule);box-shadow:none}
+.bc .spec dt{color:var(--steel)}
+.bc .spec dd,.bc .revs p{color:var(--ink-2)}
+.bc .spec a:hover{text-decoration:underline}
+.bc .spec .ticks li::before{border-color:var(--signal)}
+.bc .balloon{background:var(--paper-2);border-color:var(--rule);color:var(--steel)}
+.bc .tri{background:var(--paper-2);color:var(--steel);border:1px solid var(--rule)}
+.bc .viewport{background:var(--paper)}
+.bc .parts button:hover{background:var(--paper-2)}
+.bc .pager a{transition:border-color .18s var(--ease)}
+.bc .pager a:hover{background:var(--paper-2);transform:none}
+.bc .pager a:hover strong{color:var(--ink)}
+.bc .colophon{border-color:var(--rule)}
+.bc .colophon span:first-child{color:var(--ink)}
+
+@media (max-width:860px){
+  .bc .show-hero{grid-template-columns:minmax(0,1fr)}
+  .bc .hero-photo img{aspect-ratio:4/5}
+  .bc .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bc .gallery figure,.bc .gallery .cad{grid-column:span 1}
+  .bc .gallery .wide-sm{grid-column:span 2}
+  .bc .gallery .wide-sm img{aspect-ratio:4/3}
+  .bc .beats{grid-template-columns:minmax(0,1fr)}
+}
