@@ -74,7 +74,6 @@
 .fl .route li:last-child .draw::before{width:70px}
 .fl .branch .draw::before{content:"";position:absolute;z-index:-1;left:69px;top:-46px;width:3px;height:80px;background:var(--pen)}
 .fl .route h3,.fl .branch h3{margin:18px 0 4px;font-size:1.1rem;font-weight:650;color:var(--ink)}
-.fl .nb{white-space:nowrap}
 .fl .route p,.fl .branch p{margin:0;font-size:.95rem;line-height:1.5}
 .fl .f{fill:var(--card)}.fl .f,.fl .l{stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.fl .l{fill:none}
 .fl .w{fill:var(--paper);stroke:var(--ink);stroke-width:1.8}
@@ -92,12 +91,6 @@
 .fl .msgs p{margin:0;max-width:85%;padding:10px 14px;border-radius:14px;font-size:1rem;line-height:1.45}
 .fl .msgs .me{align-self:flex-end;background:#C9DDBF;color:#16231C;border-bottom-right-radius:4px}
 .fl .msgs .cl{align-self:flex-start;background:#F5F9F1;color:#16231C;border-bottom-left-radius:4px}
-
-/* What I asked for */
-.fl .asks{list-style:none;margin:28px 0 0;padding:0;border-top:2px solid var(--ink)}
-.fl .asks li{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:8px 48px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--rule-2)}
-.fl .asks q{font-family:"Barlow Condensed",ui-sans-serif,sans-serif;font-weight:700;font-size:clamp(1.55rem,2.9vw,2.1rem);line-height:1.12;color:var(--ink);quotes:"\201C" "\201D"}
-.fl .asks p{margin:0;color:var(--ink-2)}
 
 /* Technical section */
 .fl .tech .tech-h{margin:48px 0 0;font-size:1.2rem;font-weight:600;color:var(--ink)}
@@ -121,5 +114,4 @@
   .fl .branch{grid-template-columns:104px minmax(0,1fr);gap:0 20px;margin:36px 0 0;padding:28px 0 0;border-top:1px solid var(--rule-2)}
   .fl .branch .draw{width:104px}
   .fl .uses{grid-template-columns:minmax(0,1fr)}
-  .fl .asks li{grid-template-columns:minmax(0,1fr)}
 }
